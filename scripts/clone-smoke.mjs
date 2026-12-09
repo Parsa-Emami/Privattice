@@ -36,7 +36,7 @@ async function waitForReady(base, child) {
         if (state.engineReady === true && state.scope === 'web-and-engine') return state;
       }
     } catch {}
-    await new Promise(accept => setTimeout(100, accept));
+    await new Promise(accept => setTimeout(accept, 100));
   }
   throw new Error('Clone-to-run web/engine readiness deadline exceeded.');
 }
@@ -58,7 +58,8 @@ try {
   run(process.execPath, [process.env.npm_execpath, 'run', 'setup'], checkout);
 
   const webPort = await freePort();
-  const enginePort = await freePort();
+  let enginePort = await freePort();
+  while (enginePort === webPort) enginePort = await freePort();
   server = spawn(process.execPath, [process.env.npm_execpath, 'start', '--', '--port', String(webPort), '--engine-port', String(enginePort)], {
     cwd: checkout, stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32',
   });
@@ -79,7 +80,7 @@ try {
   while (Date.now() < closeDeadline) {
     const [webClosed, engineClosed] = await Promise.all([isPortClosed(webPort), isPortClosed(enginePort)]);
     if (webClosed && engineClosed) break;
-    await new Promise(accept => setTimeout(100, accept));
+    await new Promise(accept => setTimeout(accept, 100));
   }
   if (!(await isPortClosed(webPort)) || !(await isPortClosed(enginePort))) throw new Error('Supervisor left a web or engine listener running after shutdown.');
   console.log(JSON.stringify({
