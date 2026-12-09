@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "bind_address": "0.0.0.0",
+  "web_port": 4303,
+  "engine_port": 4304,
+  "required_providers": []
+}
