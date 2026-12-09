@@ -70,6 +70,8 @@ The Node.js 24.x line remains blocked until the official December 2026 security 
 
 The updater is scripts/update-node-security-pin.mjs. It refuses to change pins unless the release is listed by the official advisory, the official release page identifies it as a security release, the exact release appears in the official distribution index, and the signed checksum manifest verifies against the pinned Node.js release keys. It updates the .nvmrc, package metadata, lockfile, toolchain lock, runtime requirements and notices together. It does not mark C02 verified or merge the PR; CI and evidence acceptance remain mandatory.
 
+The required resource-lock workflow is fail-closed. It records discovery and strict-gate outcomes, completes independent regression/artifact/runtime probes, then fails the required workflow status if the upstream security patch is still pending or a verified patch has not yet been applied to the repository pins. A green warning-only workflow is not acceptance evidence.
+
 Advisory: https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
 
 ## Explicit non-dependencies

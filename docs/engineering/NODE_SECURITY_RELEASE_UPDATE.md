@@ -17,10 +17,12 @@ The updater verifies the release checksum manifest with gpgv and the pinned acti
     git -C /tmp/nodejs-release-keys checkout 481637f813e912c4aa3622d7964ab426c97b8e8d
     node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx
 
-Exit codes:
-- 0: the official advisory does not yet list a newer patched Node 24 release.
-- 3: a patched release is published and verified; update the repository pins before C02 acceptance.
+Exit codes from `--check`:
+- 0: no newer patched Node 24 release is listed than the currently pinned version. This alone does not prove the pin is safe; the resource lock's strict security state is authoritative.
+- 3: a newer release is listed and its official release metadata and signed checksums verify; apply the synchronized pin update before C02 acceptance.
 - 1: source, signature, release metadata or checksum verification failed closed.
+
+The required `resource-lock` workflow captures this result and the strict-security result, completes independent artifact/runtime checks, and then fails its final acceptance step if a release update is required or the current pin remains blocked. It must not turn a pending HIGH-severity release into a successful warning-only check.
 
 ## Apply the synchronized pin update
 

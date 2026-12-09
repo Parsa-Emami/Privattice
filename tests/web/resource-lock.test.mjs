@@ -9,8 +9,25 @@ test('C02 validates exact runtime pins, npm inventory, source-build routes and f
  assert.ok(r.lock.runtimes.go.source.commands.some(x=>x.includes('sha256sum --check')));
  assert.ok(r.lock.runtimes.node.source.commands.some(x=>x.includes('sha256sum --check')));
 });
-test('strict security gate blocks a pending upstream security release',async()=>{
- const r=await validateRepository();assert.equal(strictSecurityBlocked(r.lock),true);const l=structuredClone(r.lock);l.security_freshness.blocking=false;assert.equal(strictSecurityBlocked(l),false);
+test('strict security gate follows explicit lock state, including patched and pending fixtures',async()=>{
+ const r=await validateRepository(),pending=structuredClone(r.lock),patched=structuredClone(r.lock);
+ pending.security_freshness.blocking=true;patched.security_freshness.blocking=false;
+ assert.equal(strictSecurityBlocked(pending),true);assert.equal(strictSecurityBlocked(patched),false);
+ assert.equal(strictSecurityBlocked(r.lock),r.lock.security_freshness.blocking);
+});
+test('resource CI fails closed after independent artifact probes when security acceptance is blocked',async()=>{
+ const workflow=await readFile(new URL('.github/workflows/resources.yml',root),'utf8');
+ const discovery=workflow.indexOf('- name: Detect published Node.js 24 security patch and verify signed checksums');
+ const gate=workflow.indexOf('- name: Record strict security acceptance result');
+ const probe=workflow.indexOf('- name: Probe installed Node, npm and Go versions and re-check artifact bytes');
+ const enforcement=workflow.indexOf('- name: Enforce C02 security acceptance gate');
+ assert.ok(discovery>=0&&gate>discovery&&probe>gate&&enforcement>probe);
+ assert.match(workflow,/id: node-security[\\s\\S]*result=update-required/);
+ assert.match(workflow,/id: security-gate[\\s\\S]*result=blocked/);
+ assert.match(workflow,/STRICT_SECURITY_RESULT: \\$\\{\\{ steps\\.security-gate\\.outputs\\.result \\}\\}/);
+ assert.match(workflow,/blocked\\)[\\s\\S]*exit 2/);
+ assert.match(workflow,/update-required[\\s\\S]*exit 3/);
+ assert.doesNotMatch(workflow,/::warning::.*C02 remains blocked/);
 });
 test('floating image tags and unsupported required resources are rejected',async()=>{
  const f=await readJson('tests/fixtures/privattice/C02/resource-floating-image.json'),u=await readJson('tests/fixtures/privattice/C02/resource-unsupported-required.json');

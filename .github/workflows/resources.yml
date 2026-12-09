@@ -30,14 +30,29 @@ jobs:
           git -C "$RUNNER_TEMP/nodejs-release-keys" fetch --depth=1 origin 481637f813e912c4aa3622d7964ab426c97b8e8d
           git -C "$RUNNER_TEMP/nodejs-release-keys" checkout --detach FETCH_HEAD
       - name: Detect published Node.js 24 security patch and verify signed checksums
-        run: node scripts/update-node-security-pin.mjs --check --keyring "$RUNNER_TEMP/nodejs-release-keys/gpg-only-active-keys/pubring.kbx"
+        id: node-security
+        shell: bash
+        run: |
+          set +e
+          node scripts/update-node-security-pin.mjs --check --keyring "$RUNNER_TEMP/nodejs-release-keys/gpg-only-active-keys/pubring.kbx"
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "result=no-newer-patch" >> "$GITHUB_OUTPUT"
+          elif [ "$code" -eq 3 ]; then
+            echo "result=update-required" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=verification-error" >> "$GITHUB_OUTPUT"
+            exit "$code"
+          fi
       - name: Install exact web dependencies
         run: npm ci --ignore-scripts
       - name: Validate repository plan
         run: npm run validate:plan
       - name: Validate resource lock and negative cases
         run: npm run verify:resources
-      - name: Enforce strict security gate when the upstream patch is pinned
+      - name: Record strict security acceptance result
+        id: security-gate
         shell: bash
         run: |
           set +e
@@ -45,10 +60,11 @@ jobs:
           code=$?
           set -e
           if [ "$code" -eq 0 ]; then
-            echo "Strict Node.js security gate passed."
+            echo "result=pass" >> "$GITHUB_OUTPUT"
           elif [ "$code" -eq 2 ]; then
-            echo "::warning::The official Node.js 24.x security release is not published yet; C02 remains blocked."
+            echo "result=blocked" >> "$GITHUB_OUTPUT"
           else
+            echo "result=verification-error" >> "$GITHUB_OUTPUT"
             exit "$code"
           fi
       - name: Run resource-lock regression tests
@@ -83,3 +99,32 @@ jobs:
           npm --version
           go version
           node scripts/verify-resources.mjs --probe --artifacts-dir "$RUNNER_TEMP/privattice-resource-artifacts"
+      - name: Enforce C02 security acceptance gate
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          NODE_SECURITY_RESULT: ${{ steps.node-security.outputs.result }}
+          STRICT_SECURITY_RESULT: ${{ steps.security-gate.outputs.result }}
+        run: |
+          set -euo pipefail
+          if [ "$NODE_SECURITY_RESULT" = "update-required" ]; then
+            echo "::error::A signed Node.js 24.x security release is available. Apply the synchronized pin update and rerun CI."
+            exit 3
+          fi
+          if [ "$NODE_SECURITY_RESULT" != "no-newer-patch" ]; then
+            echo "::error::Node.js security-release discovery did not complete successfully."
+            exit 1
+          fi
+          case "$STRICT_SECURITY_RESULT" in
+            pass)
+              echo "C02 Node.js security acceptance gate passed."
+              ;;
+            blocked)
+              echo "::error::C02 remains blocked: the pinned Node.js 24.x runtime is below the announced HIGH-severity security release."
+              exit 2
+              ;;
+            *)
+              echo "::error::C02 security acceptance result is missing or invalid."
+              exit 1
+              ;;
+          esac
