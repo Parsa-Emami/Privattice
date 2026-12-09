@@ -149,7 +149,9 @@ export function buildNodePinUpdates(files,release){
  notices=setTableRow(notices,'Node.js Linux x64 runtime','| Node.js Linux x64 runtime | '+version+' | MIT | '+node.artifacts.linux_x64.url+' | '+release.artifacts.binarySha256+' |');
  notices=setTableRow(notices,'Node.js source archive','| Node.js source archive | '+version+' | MIT | '+node.source.url+' | '+release.artifacts.sourceSha256+' |');
  notices=setTableRow(notices,'npm bundled with Node.js','| npm bundled with Node.js | '+npm+' | Artistic-2.0 | https://github.com/npm/cli/tree/v'+npm+' | Bundled in the official Node.js distribution; not separately redistributed |');
- const start=notices.indexOf('**Security freshness blocker:**'),end=notices.indexOf('\n## npm dependency inventory',start);
+ const blockerStart=notices.indexOf('**Security freshness blocker:**');
+ const currentStart=notices.indexOf('**Security freshness:**');
+ const start=blockerStart>=0?blockerStart:currentStart,end=notices.indexOf('\n## npm dependency inventory',start);
  if(start<0||end<0)throw new Error('Third-party security freshness paragraph is missing.');
  notices=notices.slice(0,start)+'**Security freshness:** Node.js '+version+' is the patched 24.x HIGH-severity release documented in the official nodejs/node changelog at the immutable release tag. Its release SHASUMS manifest was verified against the pinned Node.js release keyring; CI must still download and verify both committed artifacts and probe the installed runtime before C02 acceptance. See '+ADVISORY_URL+' and '+release.releasePageUrl+'.'+notices.slice(end);
  return{'.nvmrc':version+'\n','package.json':JSON.stringify(pkg,null,2)+'\n','package-lock.json':JSON.stringify(pkgLock,null,2)+'\n','docs/engineering/toolchain-lock.json':JSON.stringify(toolchain,null,2)+'\n','ops/runtime-requirements.json':JSON.stringify(runtime,null,2)+'\n','THIRD_PARTY_NOTICES.md':notices};
