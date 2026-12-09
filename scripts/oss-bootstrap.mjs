@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, rmSync, renameSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -45,21 +45,25 @@ export function setup(args = [], run = spawnSync, version = process.version, env
   if (args.some(argument => !['--check', '--skip-install'].includes(argument))) throw new Error('Supported setup options: --check, --skip-install');
   const goVersion = inspectGo(run, environment);
   const npmSteps = args.includes('--skip-install') ? [['run', 'build']] : [['ci', '--ignore-scripts', '--no-fund'], ['run', 'build']];
-  const steps = [...npmSteps, ['go', 'build', '-trimpath', '-buildvcs=false', '-ldflags', '-X main.version=' + packageVersion, '-o', engineBinary, './cmd/privattice']];
+  const temporaryEngineBinary = engineBinary + '.tmp-' + process.pid;
+  const buildArgs = ['build', '-trimpath', '-buildvcs=false', '-ldflags', '-X main.version=' + packageVersion, '-o', temporaryEngineBinary, './cmd/privattice'];
+  const steps = [...npmSteps, ['go', ...buildArgs]];
   const checkOnly = args.includes('--check');
   if (!checkOnly) {
-    rmSync(engineBinary, { force: true });
+    rmSync(temporaryEngineBinary, { force: true });
     if (!environment.npm_execpath) throw new Error('Run this command through npm run setup.');
     for (const step of npmSteps) {
       const result = run(process.execPath, [environment.npm_execpath, ...step], { cwd: root, stdio: 'inherit', env: environment });
       if (result.error || result.status !== 0) throw new Error('Setup failed at npm ' + step.join(' '));
     }
     mkdirSync(dirname(engineBinary), { recursive: true });
-    const result = run('go', steps.at(-1).slice(1), { cwd: root, stdio: 'inherit', env: goEnvironment(environment) });
-    if (result.error || result.status !== 0) {
-      rmSync(engineBinary, { force: true });
+    const result = run('go', buildArgs, { cwd: root, stdio: 'inherit', env: goEnvironment(environment) });
+    if (result.error || result.status !== 0 || !existsSync(temporaryEngineBinary)) {
+      rmSync(temporaryEngineBinary, { force: true });
       throw new Error('Setup failed while building the Go ' + goVersion + ' engine.');
     }
+    if (process.platform === 'win32') rmSync(engineBinary, { force: true });
+    renameSync(temporaryEngineBinary, engineBinary);
   }
   return {
     executed: !checkOnly,
