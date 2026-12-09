@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -9,27 +10,37 @@ const temp = await mkdtemp(join(tmpdir(), 'oss-clone-'));
 let server;
 
 function run(command, args, cwd, options = {}) {
-  const result = spawnSync(command, args, {
-    cwd, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, ...options,
-  });
-  if (result.status !== 0) {
-    throw new Error(`${command} failed: ${result.stdout ?? ''}${result.stderr ?? result.error?.message ?? ''}`);
-  }
+  const result = spawnSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, ...options });
+  if (result.status !== 0) throw new Error(command + ' failed: ' + (result.stdout ?? '') + (result.stderr ?? result.error?.message ?? ''));
   return result.stdout.trim();
+}
+async function freePort() {
+  const server = createServer();
+  await new Promise((accept, reject) => server.once('error', reject).listen(0, '127.0.0.1', accept));
+  const port = server.address().port;
+  await new Promise(accept => server.close(accept));
+  return port;
+}
+async function waitForReady(base, child) {
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null || child.signalCode !== null) throw new Error('Supervised local runtime exited during clone smoke.');
+    try {
+      const response = await fetch(base + '/readyz', { cache: 'no-store', signal: AbortSignal.timeout(500) });
+      if (response.ok) {
+        const state = await response.json();
+        if (state.engineReady === true && state.scope === 'web-and-engine') return state;
+      }
+    } catch {}
+    await new Promise(accept => setTimeout(100, accept));
+  }
+  throw new Error('Clone-to-run web/engine readiness deadline exceeded.');
 }
 
 try {
-  // Test the index so contributors can verify a proposed commit before pushing.
   const tree = run('git', ['write-tree'], root);
-  const identity = {
-    ...process.env,
-    GIT_AUTHOR_NAME: 'Clone smoke', GIT_AUTHOR_EMAIL: 'clone@example.invalid',
-    GIT_COMMITTER_NAME: 'Clone smoke', GIT_COMMITTER_EMAIL: 'clone@example.invalid',
-  };
+  const identity = { ...process.env, GIT_AUTHOR_NAME: 'Clone smoke', GIT_AUTHOR_EMAIL: 'clone@example.invalid', GIT_COMMITTER_NAME: 'Clone smoke', GIT_COMMITTER_EMAIL: 'clone@example.invalid' };
   const commit = run('git', ['commit-tree', tree, '-m', 'temporary staged source proof'], root, { env: identity });
-
-  // Advertise the snapshot from an isolated repository. No source refs change;
-  // a real transport clone collects every object, even from a shallow checkout.
   const source = join(temp, 'source.git');
   run('git', ['init', '--bare', '--quiet', source], temp);
   const objects = resolve(root, run('git', ['rev-parse', '--git-path', 'objects'], root));
@@ -42,35 +53,30 @@ try {
   if (!process.env.npm_execpath) throw new Error('Invoke through npm run test:clone.');
   run(process.execPath, [process.env.npm_execpath, 'run', 'setup'], checkout);
 
-  const launch = `
-    import { createWebServer } from './scripts/serve-web.mjs';
-    import fs from 'node:fs';
-    const config = JSON.parse(fs.readFileSync('ops/web/runtime-config.json'));
-    const instance = createWebServer({ root: 'dist/web', config, projectId: config.projectId });
-    instance.listen(0, '127.0.0.1', () => console.log(instance.address().port));
-  `;
-  server = spawn(process.execPath, ['--input-type=module', '-e', launch], {
-    cwd: checkout, stdio: ['ignore', 'pipe', 'pipe'],
+  const webPort = await freePort();
+  const enginePort = await freePort();
+  server = spawn(process.execPath, [process.env.npm_execpath, 'start', '--', '--port', String(webPort), '--engine-port', String(enginePort)], {
+    cwd: checkout, stdio: 'ignore', windowsHide: true,
   });
-  const port = await new Promise((accept, reject) => {
-    const timer = setTimeout(() => reject(new Error('Startup deadline')), 10000);
-    server.once('error', error => { clearTimeout(timer); reject(error); });
-    server.once('exit', () => { clearTimeout(timer); reject(new Error('Server exited')); });
-    server.stdout.once('data', data => { clearTimeout(timer); accept(Number(data.toString().trim())); });
-  });
-  const base = 'http://127.0.0.1:' + port;
-  const health = await fetch(base + '/readyz');
-  const state = await health.json();
-  if (!health.ok || state.engineReady !== false || (await fetch(base + '/api/v1/unimplemented')).status !== 503) {
-    throw new Error('Incorrect readiness boundary');
-  }
+  const base = 'http://127.0.0.1:' + webPort;
+  const state = await waitForReady(base, server);
   if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
+  const meta = await fetch(base + '/api/engine/v1/meta').then(response => response.json());
+  if (meta.service !== 'privattice-engine' || meta.domainReady !== false || meta.version !== '0.0.1') throw new Error('Unexpected engine metadata');
+  if ((await fetch(base + '/api/v1/inventory')).status !== 404) throw new Error('Unimplemented domain endpoint must not return success');
+  server.kill('SIGTERM');
+  const exit = await new Promise((accept, reject) => {
+    const timer = setTimeout(() => reject(new Error('Supervisor did not stop cleanly')), 8000);
+    server.once('exit', (code, signal) => { clearTimeout(timer); accept({ code, signal }); });
+  });
+  if (exit.code !== 0 && exit.signal !== 'SIGTERM') throw new Error('Supervisor shutdown was not clean: ' + JSON.stringify(exit));
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
-    proof: 'real git clone -> npm run setup -> web startup', coreReady: false,
+    proof: 'real git clone -> npm run setup -> npm start -> same-origin engine health -> graceful process-group shutdown',
+    engineReady: state.engineReady, domainReady: false, coreReady: false,
   }));
 } finally {
-  if (server && server.exitCode === null && server.pid) {
+  if (server && server.exitCode === null && server.signalCode === null) {
     server.kill('SIGTERM');
     await new Promise(accept => server.once('exit', accept));
   }

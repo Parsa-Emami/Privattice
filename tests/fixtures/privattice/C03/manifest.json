@@ -28,7 +28,10 @@
       "sha256": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
       "provenance": "repository_authored_synthetic",
       "license": "Apache-2.0",
-      "expected_error": "SNAPSHOT_ENDPOINT_MISSING"
+      "expected_errors": [
+        "SNAPSHOT_ENDPOINT_MISSING",
+        "SNAPSHOT_PROVENANCE_MISSING"
+      ]
     },
     {
       "id": "launch-valid",
