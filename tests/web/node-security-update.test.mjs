@@ -2,25 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
- ADVISORY_URL,NODE_RELEASES_API,NODE_RELEASES_URL,RELEASE_KEYS_COMMIT,
- compareVersions,parseAdvisoryNode24Version,parseGitHubSecurityNode24Release,
+ ADVISORY_URL,NODE_CHANGELOG_URL,RELEASE_KEYS_COMMIT,
+ compareVersions,parseAdvisoryNode24Version,parseNode24SecurityChangelog,
  parseChecksumManifest,discoverNodeSecurityRelease,buildNodePinUpdates
 } from '../../scripts/update-node-security-pin.mjs';
 
 const root=new URL('../../',import.meta.url),read=async path=>readFile(new URL(path,root),'utf8');
 const hashA='a'.repeat(64),hashB='b'.repeat(64);
-const releaseBody='This is a security release.\n\nCVE-2026-143941 – High\nCVE-2026-143942 – High';
-const releaseRecord={
- tag_name:'v24.24.0',draft:false,prerelease:false,published_at:'2026-12-09T08:56:39Z',
- html_url:'https://github.com/nodejs/node/releases/tag/v24.24.0',body:releaseBody
-};
-const tagSha='a'.repeat(40);
-const tagRef={ref:'refs/tags/v24.24.0',object:{sha:tagSha,type:'tag'}};
-const tagRecord={
- tag:'v24.24.0',tagger:{date:'2026-12-09T08:04:39Z'},
- message:'2026-12-09 Node.js v24.24.0 Krypton (LTS) Release\n\nThis is a security release.\n\nCVE-2026-143941 – High',
- verification:{verified:true,reason:'valid'}
-};
+const releaseSection='<a id="24.24.0"></a>\n\n## 2026-12-09, Version 24.24.0 Krypton (LTS)\n\nThis is a security release.\n\nCVE-2026-143941 – High\nCVE-2026-143942 – High\n\n<a id="24.23.0"></a>\n\n## 2026-11-30, Version 24.23.0 Krypton (LTS)\n\nRoutine release.\n';
+const tagPage='<h1>v24.24.0</h1><p>Verified</p><p>This tag was signed with the committer’s verified signature.</p>';
+const releasePageUrl='https://github.com/nodejs/node/releases/tag/v24.24.0';
+const pinnedChangelogUrl='https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md';
 
 test('advisory parser accepts only a newer exact Node 24 release',()=>{
  assert.equal(parseAdvisoryNode24Version('<a href="/en/blog/release/v24.23.1">Node.js v24.23.1 (LTS)</a>','24.23.0'),'24.23.1');
@@ -31,18 +23,14 @@ test('advisory parser accepts only a newer exact Node 24 release',()=>{
  assert.equal(compareVersions('24.23.10','24.23.9')>0,true);
 });
 
-test('GitHub release discovery accepts only newer stable v24 HIGH security releases published in the announced window',()=>{
- const releases=[
-  releaseRecord,
-  {...releaseRecord,tag_name:'v24.25.0',published_at:'2026-12-08T23:59:59Z'},
-  {...releaseRecord,tag_name:'v24.26.0',draft:true},
-  {...releaseRecord,tag_name:'v24.27.0',prerelease:true},
-  {...releaseRecord,tag_name:'v25.0.0'},
-  {...releaseRecord,tag_name:'v24.28.0',body:'This is a security release. Low severity only.'},
-  {...releaseRecord,tag_name:'v24.29.0',body:'Routine feature release. High performance.'}
- ];
- assert.deepEqual(parseGitHubSecurityNode24Release(releases,'24.23.0'),{version:'24.24.0',publishedAt:'2026-12-09T08:56:39Z'});
- assert.equal(parseGitHubSecurityNode24Release(releases,'24.24.0'),null);
+test('official v24 changelog parser accepts only newer dated HIGH security releases',()=>{
+ assert.deepEqual(parseNode24SecurityChangelog(releaseSection,'24.23.0'),{
+  version:'24.24.0',date:'2026-12-09',
+  body:'\nThis is a security release.\n\nCVE-2026-143941 – High\nCVE-2026-143942 – High\n\n'
+ });
+ assert.equal(parseNode24SecurityChangelog(releaseSection,'24.24.0'),null);
+ assert.equal(parseNode24SecurityChangelog(releaseSection.replace('This is a security release.','Routine release.'),'24.23.0'),null);
+ assert.equal(parseNode24SecurityChangelog(releaseSection.replace('2026-12-09','2026-12-08'),'24.23.0'),null);
 });
 
 test('checksum parser rejects empty and duplicate manifests',()=>{
@@ -51,28 +39,27 @@ test('checksum parser rejects empty and duplicate manifests',()=>{
  assert.throws(()=>parseChecksumManifest(hashA+'  artifact\n'+hashB+'  artifact'),/Duplicate filename/);
 });
 
-test('discovery remains pending when neither advisory nor official GitHub releases list a patched v24 release',async()=>{
+test('discovery remains pending when advisory and official v24 changelog have no newer HIGH security release',async()=>{
  const calls=[];
  const fetchImpl=async url=>{
   calls.push(url);
   if(url===ADVISORY_URL)return{ok:true,status:200,text:async()=>'The project will release new versions of the 26.x, 24.x and 22.x lines on or shortly after 2026-12-09.'};
-  if(url===NODE_RELEASES_URL)return{ok:true,status:200,json:async()=>[]};
+  if(url===NODE_CHANGELOG_URL)return{ok:true,status:200,text:async()=>'No newer security release.'};
   throw new Error('Unexpected URL '+url);
  };
  const result=await discoverNodeSecurityRelease({currentVersion:'24.23.0',fetchImpl});
  assert.equal(result.status,'pending');
- assert.deepEqual(calls,[ADVISORY_URL,NODE_RELEASES_URL]);
+ assert.deepEqual(calls,[ADVISORY_URL,NODE_CHANGELOG_URL]);
 });
 
-test('discovery verifies official GitHub release metadata, signed tag, security index and PGP checksum manifest',async()=>{
+test('discovery verifies immutable release changelog, GitHub signed tag, distribution index and PGP checksum manifest',async()=>{
  const checksums=hashA+'  node-v24.24.0-linux-x64.tar.xz\n'+hashB+'  node-v24.24.0.tar.gz',calls=[];
  const fetchImpl=async url=>{
   calls.push(url);
   if(url===ADVISORY_URL)return{ok:true,status:200,text:async()=>'The project will release new versions of the 26.x, 24.x and 22.x lines on or shortly after 2026-12-09.'};
-  if(url===NODE_RELEASES_URL)return{ok:true,status:200,json:async()=>[releaseRecord]};
-  if(url===NODE_RELEASES_API+'/releases/tags/v24.24.0')return{ok:true,status:200,json:async()=>releaseRecord};
-  if(url===NODE_RELEASES_API+'/git/ref/tags/v24.24.0')return{ok:true,status:200,json:async()=>tagRef};
-  if(url===NODE_RELEASES_API+'/git/tags/'+tagSha)return{ok:true,status:200,json:async()=>tagRecord};
+  if(url===NODE_CHANGELOG_URL)return{ok:true,status:200,text:async()=>releaseSection};
+  if(url===pinnedChangelogUrl)return{ok:true,status:200,text:async()=>releaseSection};
+  if(url===releasePageUrl)return{ok:true,status:200,text:async()=>tagPage};
   if(url==='https://nodejs.org/dist/index.json')return{ok:true,status:200,json:async()=>[{version:'v24.24.0',date:'2026-12-07',npm:'11.21.3',lts:'Krypton',security:true}]};
   if(url==='https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc')return{ok:true,status:200,arrayBuffer:async()=>Buffer.from('signed checksums')};
   throw new Error('Unexpected URL '+url);
@@ -88,27 +75,27 @@ test('discovery verifies official GitHub release metadata, signed tag, security 
  assert.equal(result.version,'24.24.0');
  assert.equal(result.npmVersion,'11.21.3');
  assert.equal(result.date,'2026-12-09');
- assert.equal(result.publishedAt,'2026-12-09T08:56:39Z');
  assert.equal(result.distributionDate,'2026-12-07');
  assert.equal(result.releaseTagVerified,true);
  assert.equal(result.releaseTagVerification,'valid');
  assert.equal(result.artifacts.binarySha256,hashA);
  assert.equal(result.artifacts.sourceSha256,hashB);
+ assert.ok(calls.includes(pinnedChangelogUrl));
+ assert.ok(calls.includes(releasePageUrl));
  assert.ok(calls.includes('https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc'));
 });
 
-test('discovery rejects an unverified release tag and an index entry not marked as a security release',async()=>{
- const makeFetch=({verified=true,security=true}={})=>async url=>{
+test('discovery rejects unsigned GitHub tags and distribution entries not marked security=true',async()=>{
+ const makeFetch=({tagVerified=true,security=true}={})=>async url=>{
   if(url===ADVISORY_URL)return{ok:true,status:200,text:async()=>'No linked release yet.'};
-  if(url===NODE_RELEASES_URL)return{ok:true,status:200,json:async()=>[releaseRecord]};
-  if(url===NODE_RELEASES_API+'/releases/tags/v24.24.0')return{ok:true,status:200,json:async()=>releaseRecord};
-  if(url===NODE_RELEASES_API+'/git/ref/tags/v24.24.0')return{ok:true,status:200,json:async()=>tagRef};
-  if(url===NODE_RELEASES_API+'/git/tags/'+tagSha)return{ok:true,status:200,json:async()=>({...tagRecord,verification:{verified,reason:verified?'valid':'unknown'}})};
+  if(url===NODE_CHANGELOG_URL)return{ok:true,status:200,text:async()=>releaseSection};
+  if(url===pinnedChangelogUrl)return{ok:true,status:200,text:async()=>releaseSection};
+  if(url===releasePageUrl)return{ok:true,status:200,text:async()=>tagVerified?tagPage:'<h1>v24.24.0</h1><p>Unverified</p>'};
   if(url==='https://nodejs.org/dist/index.json')return{ok:true,status:200,json:async()=>[{version:'v24.24.0',date:'2026-12-07',npm:'11.21.3',lts:'Krypton',security}]};
   if(url==='https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc')return{ok:true,status:200,arrayBuffer:async()=>Buffer.from('signature')};
   throw new Error('Unexpected URL '+url);
  };
- await assert.rejects(discoverNodeSecurityRelease({currentVersion:'24.23.0',fetchImpl:makeFetch({verified:false}),keyring:'/pinned/keyring.kbx',verifySignature:async()=>({text:hashA+'  node-v24.24.0-linux-x64.tar.xz\n'+hashB+'  node-v24.24.0.tar.gz',signerFingerprint:'5BE8A3F6C8A5C01D106C0ADAC7E7AC2F3A1B2C3D'})}),/tag signature is not verified/);
+ await assert.rejects(discoverNodeSecurityRelease({currentVersion:'24.23.0',fetchImpl:makeFetch({tagVerified:false}),keyring:'/pinned/keyring.kbx',verifySignature:async()=>({text:hashA+'  node-v24.24.0-linux-x64.tar.xz\n'+hashB+'  node-v24.24.0.tar.gz',signerFingerprint:'5BE8A3F6C8A5C01D106C0ADAC7E7AC2F3A1B2C3D'})}),/tag signature is not verified/);
  await assert.rejects(discoverNodeSecurityRelease({currentVersion:'24.23.0',fetchImpl:makeFetch({security:false}),keyring:'/pinned/keyring.kbx',verifySignature:async()=>({text:hashA+'  node-v24.24.0-linux-x64.tar.xz\n'+hashB+'  node-v24.24.0.tar.gz',signerFingerprint:'5BE8A3F6C8A5C01D106C0ADAC7E7AC2F3A1B2C3D'})}),/does not mark .* as a security release/);
 });
 
@@ -116,10 +103,9 @@ test('pin updater synchronizes all pins and metadata but does not claim C02 acce
  const paths=['.nvmrc','package.json','package-lock.json','docs/engineering/toolchain-lock.json','ops/runtime-requirements.json','THIRD_PARTY_NOTICES.md'];
  const files=Object.fromEntries(await Promise.all(paths.map(async path=>[path,await read(path)])));
  const release={
-  status:'available',version:'24.24.0',npmVersion:'11.21.3',date:'2026-12-09',
-  publishedAt:'2026-12-09T08:56:39Z',distributionDate:'2026-12-07',
-  releasePageUrl:'https://github.com/nodejs/node/releases/tag/v24.24.0',
-  releaseTagVerified:true,releaseTagVerification:'valid',releaseTagDate:'2026-12-09T08:04:39Z',
+  status:'available',version:'24.24.0',npmVersion:'11.21.3',date:'2026-12-09',distributionDate:'2026-12-07',
+  releasePageUrl,releaseChangelogUrl:pinnedChangelogUrl,
+  releaseTagVerified:true,releaseTagVerification:'valid',releaseTagDate:'2026-12-09',
   signatureUrl:'https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc',
   signerFingerprint:'5BE8A3F6C8A5C01D106C0ADAC7E7AC2F3A1B2C3D',
   artifacts:{binaryName:'node-v24.24.0-linux-x64.tar.xz',binarySha256:hashA,sourceName:'node-v24.24.0.tar.gz',sourceSha256:hashB}
