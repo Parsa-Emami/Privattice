@@ -1,6 +1,6 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "bd0e44d1d19bea58c17366235c07eddcdd00a040",
+  "reviewed_commit": "610a770d7642500e2b619d7aa43283a82fda9574",
   "readiness": "WEB_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -8,14 +8,14 @@
     "roadmap browser",
     "local bounded JSON structure preview",
     "C01 clone-to-value reference contract, nine hash-pinned synthetic fixtures, standalone validator and regression coverage",
-    "C02 implementation: exact Go/Node/npm pins, 70-package npm integrity/license inventory, four artifact digest checks, PGP-verified Node.js security-release updater, runtime probes, stable source-identity boundary and fail-closed acceptance gate"
+    "C02: exact Go/Node/npm resource pins, 70-package npm integrity/license inventory, four official artifact digest checks, PGP-verified Node.js security updater, runtime probes, stable source identity, and a fail-closed required CI acceptance gate that runs after independent checks"
   ],
   "engine": "not implemented",
   "next_task": "C02",
   "next_command": "node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C02: wait for the official patched Node.js 24.x release to be listed by the security advisory; run the signed-checksum updater, strict security gate, artifact/runtime probes and all CI before C02 acceptance.",
-    "C03: blocked by its mandatory C02 verified-evidence dependency; do not start engine setup/supervision until C02 is accepted."
+    "C02: official Node.js December 9, 2026 HIGH-severity advisory has not listed the exact patched 24.x release; the current 24.23.0 archive entry is marked security:false. Apply only the signed official release when published, then rerun CI and acceptance.",
+    "C03: blocked by its mandatory verified-C02 dependency; do not start engine setup/supervision until C02 is accepted."
   ]
 }

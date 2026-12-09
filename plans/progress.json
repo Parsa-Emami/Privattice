@@ -19,15 +19,15 @@
       "evidence": [
         "docs/evidence/C02.json"
       ],
-      "source_identity": "sha256:2b4f37243801da91ed20317292a3d84de19dcb6483b0e059c60a5217c2f68adf",
-      "notes": "C02 implementation and latest-head CI are green: signed-release discovery/update automation is committed; 70 npm package records, seven C02 fixtures, four official Go/Node binary/source SHA-256 checks, runtime probes, 24 tests, 2 browser tests, build, clone/setup/startup and packaging pass. Remains blocked/unmerged only because the announced HIGH-severity Node.js 24.x security release is not yet listed by the official advisory."
+      "source_identity": "sha256:50c52c369f4896b8d06a1ad037c74ed8af2c93e6b7d00b89c24fad8c84b16598",
+      "notes": "C02 implementation and independent checks pass: 70 npm package records, seven fixtures, Go/Node binary+source SHA-256 checks, runtime probes, 25 Node tests, 2 browser tests, build, clone/setup/startup and packaging. The resource-lock workflow now completes these checks then fails its required status with exit 2 while the official Node.js 24.x HIGH-severity security release remains unpublished/unlisted. C02 remains blocked; do not merge."
     },
     {
       "id": "C03",
       "status": "blocked",
       "evidence": [],
       "source_identity": null,
-      "notes": "C03 implementation has not started. Its mandatory entry requirement is verified C02 evidence. C02 remains blocked by the official HIGH-severity Node.js 24.x security release announced for December 9, 2026; the exact patched release is not yet listed by the official advisory. Do not implement or certify the engine supervisor against the blocked runtime. Resume C03 only after the signed release updater, strict security gate, artifact/runtime probes and C02 acceptance all pass."
+      "notes": "C03 has not started. Its mandatory entry requirement is verified C02 evidence. C02 remains blocked by the official HIGH-severity Node.js 24.x security release; resume C03 only after the signed release updater, strict security gate, artifact/runtime probes and all CI pass."
     },
     {
       "id": "C04",

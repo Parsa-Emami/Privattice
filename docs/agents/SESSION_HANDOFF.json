@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-09",
-  "base_commit": "bd0e44d1d19bea58c17366235c07eddcdd00a040",
-  "scope": "C02 — Reproducible Open-Source Resource & Toolchain Lock; implementation, signed Node.js security-release updater, stable source-identity boundary, tests and CI verification committed on PR #14. Final acceptance remains blocked by the external Node.js 24.x HIGH-severity security release not yet being listed.",
+  "base_commit": "610a770d7642500e2b619d7aa43283a82fda9574",
+  "scope": "C02 — Reproducible resource/toolchain lock and fail-closed security acceptance. Updated resource-lock CI to collect security outcomes, complete independent checks and fail the required status when the announced Node.js 24.x HIGH-severity patch is pending. C03 remains blocked by verified-C02 dependency.",
   "core_tasks_verified": [
     "C01"
   ],
@@ -11,25 +11,26 @@
     "npm ci --ignore-scripts",
     "npm run validate:plan",
     "npm run verify:resources",
-    "node scripts/verify-resources.mjs --strict-security",
     "npm test",
-    "download Go 1.27.5 Linux amd64 binary and source archives; verify both SHA-256 digests",
-    "download Node.js 24.23.0 Linux x64 binary and source archives; verify both SHA-256 digests",
+    "download Go 1.27.5 binary and source; verify SHA-256",
+    "download Node.js 24.23.0 binary and source; verify SHA-256",
     "node --version && npm --version && go version",
     "node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>",
+    "node scripts/verify-resources.mjs --strict-security",
     "npm run build",
     "npm run test:browser",
     "npm run test:clone",
     "npm run package:web"
   ],
   "validation_results": "docs/evidence/C02.json",
-  "final_source_identity": "sha256:2b4f37243801da91ed20317292a3d84de19dcb6483b0e059c60a5217c2f68adf (captured on tested implementation commit bd0e44d1d19bea58c17366235c07eddcdd00a040; evidence/progress/handoff bookkeeping is excluded from source identity).",
+  "final_source_identity": "sha256:50c52c369f4896b8d06a1ad037c74ed8af2c93e6b7d00b89c24fad8c84b16598 (computed in web-foundation CI on 610a770d7642500e2b619d7aa43283a82fda9574).",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C02",
   "next_command": "node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx",
-  "continuation": "C02 implementation is committed on PR #14 at bd0e44d1d19bea58c17366235c07eddcdd00a040. Latest-head CI is green: plan consistency, contracts, resource-lock, web foundation, 24/24 Node tests, 2/2 browser tests, TypeScript/Vite build, real clone/setup/startup, release packaging, Go binary+source checksums, Node binary+source checksums, and actual Node/npm/Go probes. The official release monitor currently reports PENDING. The strict security gate correctly exits 2 and CI treats that explicit blocker as expected; do not mark C02 verified or merge PR #14 until the official Node.js 24.x patch is listed, PGP-verified with the pinned release-key keyring, pinned, downloaded, probed and all CI rerun. Go engine remains unimplemented; C03 starts after C02 closes.",
+  "continuation": "Implementation commit 610a770d7642500e2b619d7aa43283a82fda9574 has source identity sha256:50c52c369f4896b8d06a1ad037c74ed8af2c93e6b7d00b89c24fad8c84b16598. Plan consistency, contracts and web foundation pass. Web CI: build, 25/25 Node tests, 2/2 browser tests, clean clone/setup/startup and packaging all pass. Resource-lock CI runs 25/25 tests, downloads and verifies Go/Node binary+source archives, probes Node/npm/Go, then intentionally fails the final required C02 security gate with exit 2 because the official HIGH-severity Node.js 24.x security patch is still not listed. C02 remains blocked; do not merge PR #14 or start C03 until the official signed release is applied and all required statuses pass.",
   "blockers": [
-    "The official Node.js December 2026 security advisory still lists only a planned 24.x security release, not an exact patched release. Wait for the exact release link, run the PGP-verified updater, then rerun all CI and strict security acceptance."
+    "Official Node.js December 9 HIGH-severity advisory still has no exact patched 24.x release. Official dist index marks current 24.23.0 as security:false. Keep C02 blocked until signed release is listed, pinned and artifact/runtime checks pass.",
+    "C03 requires verified C02 evidence and has not started."
   ]
 }
