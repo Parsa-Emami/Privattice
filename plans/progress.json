@@ -6,10 +6,12 @@
   "commits": [
     {
       "id": "C01",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C01.json"
+      ],
+      "source_identity": "sha256:ba889a02f53f47bb196eb02e65564d4294d7e497c89219cf3157539fab3ba7c0",
+      "notes": "Verified specification and fixture-integrity scope only: six-step reference workflow, nine hash-pinned synthetic fixtures, standalone validator and regression tests. CI passed; domain engine and restart/restore were not executed."
     },
     {
       "id": "C02",

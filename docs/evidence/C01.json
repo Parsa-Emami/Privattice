@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-09",
+  "commit_id": "C01",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Repository-owned synthetic reference specification and fixture integrity only. No domain engine, importer, persistence, graph query, simulation runtime, or restart/restore execution is certified.",
+  "source_identity": "sha256:ba889a02f53f47bb196eb02e65564d4294d7e497c89219cf3157539fab3ba7c0",
+  "source_identity_method": "scripts/source_identity.py; SHA-256 of sorted tracked/untracked repository source paths and file contents, excluding docs/evidence/ and SHA256SUMS.txt.",
+  "tested_commit": "bf35fc39a22ef78da9a112fdb324aa22d353a0bb",
+  "merge_commit": "576e0a1a88fb6ee75124b63e6f09f6a6867a6692",
+  "pull_request": {
+    "number": 13,
+    "url": "https://github.com/Parsa-Emami/Privattice/pull/13",
+    "merged": true
+  },
+  "source_tree_sha": "5ba8fd4bf284a994102e9db4d2065ca267aaf3f1",
+  "tools": {
+    "os": "ubuntu-26.04",
+    "runner_image": "20261129.15.1",
+    "node": "v24.19.0",
+    "npm": "11.9.0 (packageManager pin)",
+    "playwright": "1.64.1",
+    "browser": "Chromium Headless Shell 156.0.8078.4"
+  },
+  "hardware": {
+    "runner": "GitHub-hosted ubuntu-latest",
+    "cpu_ram_disk": "Not measured in this run",
+    "full_engine_target_from_C01_contract": "2 vCPU / 2048 MiB RAM / 10240 MiB free disk; not measured because C01 is a specification task"
+  },
+  "fixture_provenance": {
+    "kind": "repository_authored_synthetic",
+    "license": "Apache-2.0",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixture_hashes": {
+    "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+    "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+    "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+    "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+    "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+    "expected-simulation": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+    "expected-rebuild": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+    "expected-cycle-query": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+    "expected-branching-query": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea"
+  },
+  "results": {
+    "plan_consistency": "PASS",
+    "contracts": "PASS",
+    "web_foundation": "PASS",
+    "node_tests": {
+      "passed": 12,
+      "failed": 0
+    },
+    "browser_tests": {
+      "passed": 2,
+      "failed": 0
+    },
+    "clone_smoke": {
+      "passed": true,
+      "core_ready": false
+    },
+    "web_package": {
+      "passed": true,
+      "engine_ready": false
+    }
+  },
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 48253079791,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48253079791"
+    },
+    {
+      "name": "contracts",
+      "run_id": 48253080060,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48253080060"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 48253080139,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48253080139"
+    },
+    {
+      "name": "main-web-foundation",
+      "run_id": 48253237528,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48253237528"
+    },
+    {
+      "name": "main-contracts",
+      "run_id": 48253237280,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48253237280"
+    },
+    {
+      "name": "main-plan-consistency",
+      "run_id": 48253237355,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48253237355"
+    },
+    {
+      "name": "scorecard-supply-chain-security",
+      "run_id": 48253237299,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48253237299"
+    }
+  ],
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Added 28 packages; audited 29 packages; 0 vulnerabilities."
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Validated 40 detailed tasks, resources, references and progress; no runtime capability inferred."
+    },
+    {
+      "command": "node scripts/verify-reference.mjs",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS; validated 9 repository-authored synthetic fixtures and all workflow references. Engine execution and restart/restore were not performed."
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "sha256:ba889a02f53f47bb196eb02e65564d4294d7e497c89219cf3157539fab3ba7c0"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Web build and TypeScript checks completed successfully."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "12 tests passed; 0 failed."
+    },
+    {
+      "command": "npx --no-install playwright install --with-deps chromium",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Chromium Headless Shell 156.0.8078.4 installed."
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "2 browser tests passed."
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Real git clone -> npm run setup -> web startup passed; coreReady=false."
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Web-only release packaged; source dirty=false; engineReady=false."
+    }
+  ],
+  "engine_execution": false,
+  "restart_restore_executed": false,
+  "core_ready": false,
+  "market_validation": "UNVALIDATED",
+  "protected_paths_changed": [],
+  "source_identity_scope_note": "This identity records the C01 implementation source tree tested at the PR head; the merge commit has the same source tree. The later evidence/progress bookkeeping commit retains this historical tested-source identity."
+}

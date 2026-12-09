@@ -1,20 +1,28 @@
 {
   "project": "Privattice",
-  "date": "2026-10-16",
-  "base_commit": "5e2f7ce508fec277a5386afce73d361b671c0e5a",
-  "scope": "Repair CI for all main and Dependabot heads: historical source records, exact current Git checkout and real regression tests",
-  "core_tasks_verified": [],
-  "commands": [
-    "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
-    "python3 scripts/verify_ci_source.py",
-    "npm run check",
-    "npm run test:clone"
+  "date": "2026-12-09",
+  "base_commit": "576e0a1a88fb6ee75124b63e6f09f6a6867a6692",
+  "scope": "C01 — Repository-Owned Synthetic Reference Workflow; implementation merged and verified for specification/fixture integrity only.",
+  "core_tasks_verified": [
+    "C01"
   ],
-  "validation_results": "docs/evidence/ci-integrity-repair.json",
-  "final_source_identity": "Read the source_identity in docs/evidence/oss-roadmap.json; it excludes evidence and SHA256SUMS.txt to avoid recursive hashing. This is a source digest, not a fabricated remote commit ID.",
+  "commands": [
+    "npm ci --ignore-scripts",
+    "npm run validate:plan",
+    "node scripts/verify-reference.mjs",
+    "python3 scripts/source_identity.py",
+    "npm run build",
+    "npm test",
+    "npx --no-install playwright install --with-deps chromium",
+    "npm run test:browser",
+    "npm run test:clone",
+    "npm run package:web"
+  ],
+  "validation_results": "docs/evidence/C01.json",
+  "final_source_identity": "sha256:ba889a02f53f47bb196eb02e65564d4294d7e497c89219cf3157539fab3ba7c0 (captured on the tested C01 implementation tree; historical identity retained after evidence/progress bookkeeping).",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C01",
+  "next_task": "C02",
   "next_command": "npm run plan -- next",
-  "continuation": "See docs/engineering/CI_SOURCE_INTEGRITY.md for source proof scope. Historical evidence retains its original source; current runtime results are the actual new CI jobs. Core implementation remains at the existing next task."
+  "continuation": "C01 is verified and merged. Nine synthetic fixtures, their SHA-256 manifest, the six-step workflow contract, validator and 12 regression tests are present. This proves specification and fixture integrity only. The domain engine remains unimplemented; no import, graph query, simulation, persistence or restart/restore runtime was executed. Proceed to C02 to resolve and pin the actual engine/toolchain and official sources."
 }
