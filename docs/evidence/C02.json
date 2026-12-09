@@ -15,7 +15,7 @@
     "url": "https://github.com/Parsa-Emami/Privattice/pull/14",
     "state": "open",
     "merged": false,
-    "head_sha": "bd0e44d1d19bea58c17366235c07eddcdd00a040",
+    "head_sha": "2a77b4ad1f97f39b0a454788f684c0c66ad4b11c",
     "base_branch": "main",
     "base_sha": "a20b07b17f676af3d92af197628a4d3d4365d113"
   },
@@ -249,9 +249,38 @@
       "pinned_line": "24.x",
       "pinned_version": "24.23.0",
       "announced_window": "on or shortly after 2026-12-09",
-      "last_checked_by_ci": "2026-12-09T08:17:44Z",
+      "last_checked_by_ci": "2026-12-09T08:25:11Z",
       "required_action": "When the official advisory links an exact patched Node.js 24 release, run scripts/update-node-security-pin.mjs --apply with the pinned active release-key keyring. Then rerun the strict security gate, all CI, runtime/artifact probes and refresh evidence before merging."
     }
   ],
-  "acceptance_note": "The C02 implementation, integrity metadata, PGP-verified Node.js security-release updater and all currently executable checks pass. The latest head has green plan consistency, contracts, resource-lock and web-foundation CI. CI verified all four Go/Node binary/source archives, exact runtime probes, 24 Node tests, 2 browser tests, build, clean clone/setup/startup and release packaging. C02 remains deliberately NOT VERIFIED and PR #14 remains unmerged because the official Node.js project has announced a HIGH-severity 24.x security release but the exact patched release is not yet listed. The updater fails closed and is ready to apply the official signed release metadata when it becomes available."
+  "acceptance_note": "The C02 implementation, integrity metadata, PGP-verified Node.js security-release updater and all currently executable checks pass. The latest branch head 2a77b4ad1f97f39b0a454788f684c0c66ad4b11c has green plan consistency, contracts, resource-lock and web-foundation CI. Resource-lock logs confirm the updater still reports PENDING and the strict security gate is blocked as expected; the workflow continues remaining checks and exits successfully with a warning. C02 remains deliberately NOT VERIFIED and PR #14 remains unmerged because the official Node.js project has announced a HIGH-severity 24.x security release but the exact patched release is not yet listed. C03 remains blocked by the mandatory verified-C02 dependency.",
+  "latest_ci_head": "2a77b4ad1f97f39b0a454788f684c0c66ad4b11c",
+  "latest_ci_checked_at": "2026-12-09T08:25:11Z",
+  "latest_ci_runs": [
+    {
+      "name": "resource-lock",
+      "run_id": 48260557671,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48260557671",
+      "security_gate": "blocked_as_expected; workflow emits warning and continues remaining verification"
+    },
+    {
+      "name": "plan-consistency",
+      "run_id": 48260557680,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48260557680"
+    },
+    {
+      "name": "contracts",
+      "run_id": 48260558134,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48260558134"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 48260558412,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48260558412"
+    }
+  ]
 }
