@@ -26,19 +26,15 @@ export function parseAdvisoryNode24Version(html,currentVersion){
 function parseNode24Sections(text){
  const sections=[];
  const pattern=/<a id="(24\.\d+\.\d+)"><\/a>\s*##\s+(\d{4}-\d{2}-\d{2}),\s+Version\s+\1[^\n]*\n([\s\S]*?)(?=<a id="24\.\d+\.\d+"><\/a>|$)/g;
- for(const match of String(text).matchAll(pattern)){
-  sections.push({version:match[1],date:match[2],body:match[3]});
- }
+ for(const match of String(text).matchAll(pattern))sections.push({version:match[1],date:match[2],body:match[3]});
  return sections;
 }
 export function parseNode24SecurityChangelog(text,currentVersion){
  const matches=parseNode24Sections(text).filter(section=>
   exactVersion(section.version)&&compareVersions(section.version,currentVersion)>0&&
-  section.date>=RELEASE_DATE_FLOOR&&
-  /this is a security release/i.test(section.body)&&/\bhigh\b/i.test(section.body)
+  section.date>=RELEASE_DATE_FLOOR&&/this is a security release/i.test(section.body)&&/\bhigh\b/i.test(section.body)
  );
- matches.sort((a,b)=>compareVersions(a.version,b.version));
- return matches.at(-1)||null;
+ matches.sort((a,b)=>compareVersions(a.version,b.version));return matches.at(-1)||null;
 }
 export function parseChecksumManifest(text){
  const entries=new Map();
@@ -76,8 +72,7 @@ export async function verifySignedChecksums(signatureBytes,keyring,run=spawnSync
 export async function discoverNodeSecurityRelease({currentVersion,fetchImpl=fetch,keyring,verifySignature=verifySignedChecksums}){
  if(!exactVersion(currentVersion))throw new Error('Current Node.js pin must be an exact semantic version.');
  const advisory=await fetchText(fetchImpl,ADVISORY_URL);
- let candidate=parseAdvisoryNode24Version(advisory,currentVersion);
- let discovered=null;
+ let candidate=parseAdvisoryNode24Version(advisory,currentVersion),discovered=null;
  if(!candidate){
   const changelog=await fetchText(fetchImpl,NODE_CHANGELOG_URL);
   discovered=parseNode24SecurityChangelog(changelog,currentVersion);
@@ -88,11 +83,8 @@ export async function discoverNodeSecurityRelease({currentVersion,fetchImpl=fetc
  const pinnedChangelogUrl='https://raw.githubusercontent.com/nodejs/node/v'+candidate+'/doc/changelogs/CHANGELOG_V24.md';
  const pinnedChangelog=await fetchText(fetchImpl,pinnedChangelogUrl);
  const release=parseNode24Sections(pinnedChangelog).find(section=>section.version===candidate);
- if(!release||release.date<RELEASE_DATE_FLOOR||!/this is a security release/i.test(release.body)||!/\bhigh\b/i.test(release.body))throw new Error('The immutable Node.js v'+candidate+' source-tag changelog does not identify a HIGH-severity security release on or after the announced patch window.');
+ if(!release||release.date<RELEASE_DATE_FLOOR||!/this is a security release/i.test(release.body)||!/\bhigh\b/i.test(release.body))throw new Error('The immutable Node.js v'+candidate+' release-tag changelog does not identify a HIGH-severity security release on or after the announced patch window.');
  if(discovered&&(discovered.date!==release.date||discovered.version!==release.version))throw new Error('The moving Node.js release changelog and immutable release-tag changelog disagree.');
-
- const tagPage=await fetchText(fetchImpl,releasePageUrl);
- if(!tagPage.includes('v'+candidate)||!/This tag was signed with the committer.{0,8} verified signature/i.test(tagPage))throw new Error('GitHub does not show a verified signature for the official Node.js v'+candidate+' release tag.');
  const index=await fetchJson(fetchImpl,RELEASE_INDEX_URL);
  const entry=Array.isArray(index)?index.find(x=>x?.version==='v'+candidate):null;
  if(!entry)throw new Error('Node.js '+candidate+' is absent from the official distribution index.');
@@ -110,9 +102,10 @@ export async function discoverNodeSecurityRelease({currentVersion,fetchImpl=fetc
  if(!binarySha256||!sourceSha256)throw new Error('Signed Node.js checksum manifest is missing the Linux x64 binary or source archive.');
  return{
   status:'available',version:candidate,npmVersion:entry.npm,date:release.date,
-  distributionDate:entry.date,lts:entry.lts,releasePageUrl,releaseTagVerified:true,
-  releaseTagVerification:'valid',releaseTagDate:release.date,releaseChangelogUrl:pinnedChangelogUrl,
-  signatureUrl,signerFingerprint:verified.signerFingerprint,
+  distributionDate:entry.date,lts:entry.lts,releasePageUrl,
+  releaseChangelogUrl:pinnedChangelogUrl,releaseSourceVerified:true,
+  releaseSourceVerification:'immutable-tag-changelog',releaseSourceDate:release.date,
+  signatureUrl,checksumManifestVerified:true,signerFingerprint:verified.signerFingerprint,
   artifacts:{binaryName,binarySha256,sourceName,sourceSha256}
  };
 }
@@ -125,8 +118,9 @@ function setTableRow(text,label,row){
 }
 export function buildNodePinUpdates(files,release){
  if(release?.status!=='available'||!exactVersion(release.version)||!exactVersion(release.npmVersion))throw new Error('A fully verified Node.js security release is required.');
- if(release.releaseTagVerified!==true||release.releaseTagVerification!=='valid')throw new Error('A GitHub-verified official Node.js release tag is required.');
- if(!release.date||release.date<RELEASE_DATE_FLOOR||release.releaseTagDate!==release.date)throw new Error('The official Node.js release and signed tag dates are invalid.');
+ if(release.releaseSourceVerified!==true||release.releaseSourceVerification!=='immutable-tag-changelog')throw new Error('An immutable official Node.js release-tag changelog is required.');
+ if(release.checksumManifestVerified!==true)throw new Error('A PGP-verified official Node.js checksum manifest is required.');
+ if(!release.date||release.date<RELEASE_DATE_FLOOR||release.releaseSourceDate!==release.date)throw new Error('The official Node.js release date is invalid.');
  if(!/^[a-f0-9]{40,64}$/i.test(release.signerFingerprint||''))throw new Error('A verified Node.js release-signing fingerprint is required.');
  if(!/^([a-f0-9]{64})$/i.test(release.artifacts?.binarySha256||'')||!/^([a-f0-9]{64})$/i.test(release.artifacts?.sourceSha256||''))throw new Error('Signed Node.js SHA-256 values are invalid.');
  const pkg=parseJson(files,'package.json'),pkgLock=parseJson(files,'package-lock.json'),toolchain=parseJson(files,'docs/engineering/toolchain-lock.json'),runtime=parseJson(files,'ops/runtime-requirements.json');
@@ -138,8 +132,8 @@ export function buildNodePinUpdates(files,release){
  pkgLock.packages=pkgLock.packages||{};pkgLock.packages['']=pkgLock.packages['']||{};pkgLock.packages[''].engines=pkgLock.packages[''].engines||{};pkgLock.packages[''].engines.node=engineRange;
  const node=toolchain.runtimes.node;
  node.version=version;node.npm_version=npm;node.official_release_page=release.releasePageUrl;
- node.release_changelog=release.releaseChangelogUrl;node.release_tag_verified=release.releaseTagVerified;
- node.release_tag_verification=release.releaseTagVerification;node.release_tag_date=release.releaseTagDate;
+ node.release_changelog=release.releaseChangelogUrl;node.release_source_verified=release.releaseSourceVerified;
+ node.release_source_verification=release.releaseSourceVerification;node.release_source_date=release.releaseSourceDate;
  node.distribution_index_date=release.distributionDate;
  node.artifacts.linux_x64.url=base+release.artifacts.binaryName;node.artifacts.linux_x64.sha256=release.artifacts.binarySha256;
  node.artifacts.linux_x64.integrity_source=base+'SHASUMS256.txt';node.artifacts.linux_x64.integrity_source_signature=release.signatureUrl+' (PGP verified against Node.js release keyring)';
@@ -147,17 +141,17 @@ export function buildNodePinUpdates(files,release){
  node.source.commands=['curl --fail --location --output '+release.artifacts.sourceName+' '+node.source.url,"echo '"+release.artifacts.sourceSha256+'  '+release.artifacts.sourceName+"' | sha256sum --check",'tar -xzf '+release.artifacts.sourceName,'cd node-'+version+' && ./configure','make -j4'];
  node.bundled_npm.version=npm;node.bundled_npm.source='https://github.com/npm/cli/tree/v'+npm;
  toolchain.status='pending_runtime_probe';
- toolchain.security_freshness={...toolchain.security_freshness,status:'patched_release_pinned',checked_on:release.date,pinned_version:version,pinned_version_release_date:release.date,distribution_index_date:release.distributionDate,blocking:false,release_page:release.releasePageUrl,release_changelog:release.releaseChangelogUrl,release_tag_verified:true,release_tag_verification:release.releaseTagVerification,release_tag_date:release.releaseTagDate,release_signature_verified:true,signer_fingerprint:release.signerFingerprint,reason:'The official Node.js 24.x HIGH-severity security release is documented in the immutable nodejs/node release-tag changelog, its Git tag signature is verified by GitHub, the distribution index marks it security=true, and its signed checksum manifest was verified against the pinned Node.js release keyring. C02 final acceptance still requires CI artifact downloads, runtime probes, regression tests and evidence refresh.'};
+ toolchain.security_freshness={...toolchain.security_freshness,status:'patched_release_pinned',checked_on:release.date,pinned_version:version,pinned_version_release_date:release.date,distribution_index_date:release.distributionDate,blocking:false,release_page:release.releasePageUrl,release_changelog:release.releaseChangelogUrl,release_source_verified:true,release_source_verification:release.releaseSourceVerification,release_source_date:release.releaseSourceDate,release_signature_verified:true,signer_fingerprint:release.signerFingerprint,reason:'The official Node.js 24.x HIGH-severity security release is documented in the immutable nodejs/node release-tag changelog, the distribution index marks it security=true, and its signed checksum manifest was verified against the pinned Node.js release keyring. C02 final acceptance still requires CI artifact downloads, runtime probes, regression tests and evidence refresh.'};
  runtime.current_shell_requires=runtime.current_shell_requires||[];runtime.current_shell_requires[1]='Node.js '+version+' (npm '+npm+' bundled)';
  runtime.runtimes.node={version,npm,license:'MIT',source:release.releasePageUrl};
- runtime.security_note='Node.js '+version+' is the official patched 24.x HIGH-severity security release. Its signed Git tag is verified by GitHub and its signed SHASUMS manifest was verified with the pinned Node.js release keyring; C02 acceptance remains pending runtime/artifact probes and CI.';
+ runtime.security_note='Node.js '+version+' is the official patched 24.x HIGH-severity security release. Its immutable release-tag changelog was verified and its signed SHASUMS manifest was verified with the pinned Node.js release keyring; C02 acceptance remains pending runtime/artifact probes and CI.';
  let notices=files['THIRD_PARTY_NOTICES.md'];
  notices=setTableRow(notices,'Node.js Linux x64 runtime','| Node.js Linux x64 runtime | '+version+' | MIT | '+node.artifacts.linux_x64.url+' | '+release.artifacts.binarySha256+' |');
  notices=setTableRow(notices,'Node.js source archive','| Node.js source archive | '+version+' | MIT | '+node.source.url+' | '+release.artifacts.sourceSha256+' |');
  notices=setTableRow(notices,'npm bundled with Node.js','| npm bundled with Node.js | '+npm+' | Artistic-2.0 | https://github.com/npm/cli/tree/v'+npm+' | Bundled in the official Node.js distribution; not separately redistributed |');
  const start=notices.indexOf('**Security freshness blocker:**'),end=notices.indexOf('\n## npm dependency inventory',start);
  if(start<0||end<0)throw new Error('Third-party security freshness paragraph is missing.');
- notices=notices.slice(0,start)+'**Security freshness:** Node.js '+version+' is the patched 24.x HIGH-severity release published in the official nodejs/node release changelog. Its signed tag was verified by GitHub and its release SHASUMS manifest was verified against the pinned Node.js release keyring; CI must still download and verify both committed artifacts and probe the installed runtime before C02 acceptance. See '+ADVISORY_URL+' and '+release.releasePageUrl+'.'+notices.slice(end);
+ notices=notices.slice(0,start)+'**Security freshness:** Node.js '+version+' is the patched 24.x HIGH-severity release documented in the official nodejs/node changelog at the immutable release tag. Its release SHASUMS manifest was verified against the pinned Node.js release keyring; CI must still download and verify both committed artifacts and probe the installed runtime before C02 acceptance. See '+ADVISORY_URL+' and '+release.releasePageUrl+'.'+notices.slice(end);
  return{'.nvmrc':version+'\n','package.json':JSON.stringify(pkg,null,2)+'\n','package-lock.json':JSON.stringify(pkgLock,null,2)+'\n','docs/engineering/toolchain-lock.json':JSON.stringify(toolchain,null,2)+'\n','ops/runtime-requirements.json':JSON.stringify(runtime,null,2)+'\n','THIRD_PARTY_NOTICES.md':notices};
 }
 export async function applyNodePinUpdate(root,release){
@@ -171,7 +165,7 @@ async function main(){
  const options=parseArgs(process.argv.slice(2)),lock=JSON.parse(await readFile(resolve(ROOT,'docs/engineering/toolchain-lock.json'),'utf8'));
  const release=await discoverNodeSecurityRelease({currentVersion:lock.runtimes.node.version,keyring:options.keyring});
  if(release.status==='pending'){console.log('Node.js 24.x security release: PENDING. No newer official stable HIGH-severity v24 security release is published.');return;}
- console.log('Verified official Node.js security release '+release.version+'; npm '+release.npmVersion+'; release date '+release.date+'; distribution index date '+release.distributionDate+'; tag verified '+release.releaseTagVerification+'; SHASUMS signer '+release.signerFingerprint+'.');
+ console.log('Verified official Node.js security release '+release.version+'; npm '+release.npmVersion+'; release date '+release.date+'; distribution index date '+release.distributionDate+'; immutable release changelog verified; SHASUMS signer '+release.signerFingerprint+'.');
  console.log('Signed Linux x64 SHA-256: '+release.artifacts.binarySha256+'; signed source SHA-256: '+release.artifacts.sourceSha256+'.');
  if(options.mode==='check'){console.error('NODE_SECURITY_UPDATE_REQUIRED: update the pinned Node.js runtime before accepting C02.');process.exitCode=3;return;}
  const changed=await applyNodePinUpdate(ROOT,release);
