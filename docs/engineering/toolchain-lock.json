@@ -38,8 +38,10 @@
         "license": "BSD-3-Clause",
         "build_documentation": "https://go.dev/doc/install/source",
         "commands": [
-          "git clone --branch go1.27.5 --depth 1 https://go.googlesource.com/go goroot",
-          "cd goroot && GOROOT_BOOTSTRAP=/opt/go1.26.12 ./src/make.bash"
+          "curl --fail --location --output go1.27.5.src.tar.gz https://go.dev/dl/go1.27.5.src.tar.gz",
+          "echo '72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779  go1.27.5.src.tar.gz' | sha256sum --check",
+          "tar -xzf go1.27.5.src.tar.gz",
+          "cd go && GOROOT_BOOTSTRAP=/opt/go ./src/make.bash"
         ]
       },
       "bootstrap": {
@@ -49,7 +51,12 @@
         "url": "https://go.dev/dl/go1.26.12.linux-amd64.tar.gz",
         "sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
         "license": "BSD-3-Clause",
-        "rationale": "Go 1.27 source builds require a bootstrap compiler at least 1.24.6 and earlier than 1.27; 1.26.12 satisfies the upstream rule."
+        "rationale": "Go 1.27 source builds require a bootstrap compiler at least 1.24.6 and earlier than 1.27; 1.26.12 satisfies the upstream rule.",
+        "commands": [
+          "curl --fail --location --output go1.26.12.linux-amd64.tar.gz https://go.dev/dl/go1.26.12.linux-amd64.tar.gz",
+          "echo '625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  go1.26.12.linux-amd64.tar.gz' | sha256sum --check",
+          "mkdir -p /opt && tar -C /opt -xzf go1.26.12.linux-amd64.tar.gz"
+        ]
       }
     },
     "node": {
@@ -74,7 +81,10 @@
         "license": "MIT",
         "build_documentation": "https://github.com/nodejs/node/blob/v24.23.0/BUILDING.md",
         "commands": [
-          "./configure",
+          "curl --fail --location --output node-v24.23.0.tar.gz https://nodejs.org/dist/v24.23.0/node-v24.23.0.tar.gz",
+          "echo '5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e  node-v24.23.0.tar.gz' | sha256sum --check",
+          "tar -xzf node-v24.23.0.tar.gz",
+          "cd node-v24.23.0 && ./configure",
           "make -j4"
         ]
       },
@@ -83,7 +93,9 @@
         "license": "Artistic-2.0",
         "source": "https://github.com/npm/cli/tree/v11.21.3",
         "distribution": "Bundled with Node.js; Privattice does not redistribute the runtime."
-      }
+      },
+      "support_stage": "Maintenance LTS",
+      "support_end": "2028-04-30"
     }
   },
   "web_dependencies": {

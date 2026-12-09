@@ -5,6 +5,9 @@ import { validateRepository, validateResourceDescriptor, validateResourceLock, v
 const root=new URL('../../',import.meta.url),readJson=async path=>JSON.parse(await readFile(new URL(path,root),'utf8'));
 test('C02 validates exact runtime pins, npm inventory, source-build routes and fixture hashes',async()=>{
  const r=await validateRepository();assert.deepEqual(r.errors,[]);assert.equal(r.packageCount,70);assert.ok(r.warnings.some(x=>x.includes('official security release')));assert.equal(r.lock.runtimes.go.version,'1.27.5');assert.equal(r.lock.runtimes.node.version,'24.23.0');
+ assert.ok(r.lock.runtimes.go.bootstrap.commands.some(x=>x.includes('sha256sum --check')));
+ assert.ok(r.lock.runtimes.go.source.commands.some(x=>x.includes('sha256sum --check')));
+ assert.ok(r.lock.runtimes.node.source.commands.some(x=>x.includes('sha256sum --check')));
 });
 test('strict security gate blocks a pending upstream security release',async()=>{
  const r=await validateRepository();assert.equal(strictSecurityBlocked(r.lock),true);const l=structuredClone(r.lock);l.security_freshness.blocking=false;assert.equal(strictSecurityBlocked(l),false);

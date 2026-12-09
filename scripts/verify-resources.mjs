@@ -46,7 +46,8 @@ export function validateResourceLock(lock,packageJson,packageLock){
   const descriptors=[['Go binary',binary&&{id:'go-binary',kind:'runtime',required:true,supported:true,version:go.version,source_url:binary.url,sha256:binary.sha256,license:go.license}],['Go source',source&&{id:'go-source',kind:'runtime',required:true,supported:true,version:go.version,source_url:source.url,sha256:source.sha256,license:source.license}],['Go bootstrap',bootstrap&&{id:'go-bootstrap',kind:'runtime',required:true,supported:true,version:bootstrap.version,source_url:bootstrap.url,sha256:bootstrap.sha256,license:bootstrap.license}]];
   for(const [label,d] of descriptors)if(!d)fail(label+' artifact metadata is missing');else errors.push(...validateResourceDescriptor(d));
   if(go.license!=='BSD-3-Clause')fail('Go toolchain license must be BSD-3-Clause');
-  if(!source?.build_documentation||!isOfficialHttpsUrl(source.build_documentation)||!Array.isArray(source.commands)||!source.commands.length)fail('Go source-build route is incomplete');
+  if(!source?.build_documentation||!isOfficialHttpsUrl(source.build_documentation)||!Array.isArray(source.commands)||!source.commands.some(c=>c.includes('sha256sum --check')))fail('Go source-build route must include source checksum verification');
+  if(!Array.isArray(bootstrap?.commands)||!bootstrap.commands.some(c=>c.includes('sha256sum --check')))fail('Go bootstrap route must include checksum verification');
   if(!bootstrap||compareVersions(bootstrap.version,bootstrap.minimum_version)<0||compareVersions(bootstrap.version,go.version)>=0||compareVersions(bootstrap.minimum_version,'1.24.6')<0)fail('Go bootstrap version does not satisfy the official Go source-build minimum');
  }
  if(node){
@@ -54,7 +55,7 @@ export function validateResourceLock(lock,packageJson,packageLock){
   const descriptors=[['Node binary',binary&&{id:'node-binary',kind:'runtime',required:true,supported:true,version:node.version,source_url:binary.url,sha256:binary.sha256,license:node.license}],['Node source',source&&{id:'node-source',kind:'runtime',required:true,supported:true,version:node.version,source_url:source.url,sha256:source.sha256,license:node.license}]];
   for(const [label,d] of descriptors)if(!d)fail(label+' artifact metadata is missing');else errors.push(...validateResourceDescriptor(d));
   if(node.license!=='MIT')fail('Node.js runtime license must be MIT');
-  if(!source?.build_documentation||!isOfficialHttpsUrl(source.build_documentation)||!Array.isArray(source.commands)||!source.commands.length)fail('Node.js source-build route is incomplete');
+  if(!source?.build_documentation||!isOfficialHttpsUrl(source.build_documentation)||!Array.isArray(source.commands)||!source.commands.some(c=>c.includes('sha256sum --check')))fail('Node.js source-build route must include source checksum verification');
   if(!isRecord(npm)||!isExactVersion(npm.version)||npm.license!=='Artistic-2.0'||npm.version!==node.npm_version)fail('bundled npm version/license does not match the Node release record');
   const advisory=lock.security_freshness;
   if(!isRecord(advisory)||typeof advisory.blocking!=='boolean'||!isOfficialHttpsUrl(advisory.advisory_url))fail('Node.js security freshness status and official advisory are required');
