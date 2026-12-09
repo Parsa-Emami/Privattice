@@ -1,21 +1,101 @@
 import { spawnSync } from 'node:child_process';
-import { readFile, access } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
-const root=fileURLToPath(new URL('../',import.meta.url));
-const minimumNodeVersion=readFileSync(new URL('../.nvmrc',import.meta.url),'utf8').trim();
-function parseVersion(version){const m=/^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(version));return m?m.slice(1).map(Number):null;}
-function compareVersion(a,b){for(let i=0;i<3;i++){if(a[i]!==b[i])return a[i]-b[i];}return 0;}
-export const supportedNode=(version,minimum=minimumNodeVersion)=>{const actual=parseVersion(version),floor=parseVersion(minimum);return Boolean(actual&&floor&&actual[0]===24&&floor[0]===24&&compareVersion(actual,floor)>=0);};
-export function setup(args=[],run=spawnSync,version=process.version){
- if(!supportedNode(version))throw new Error('Use Node.js '+minimumNodeVersion+' or a newer Node 24 release.');
- if(args.some(a=>!['--check','--skip-install'].includes(a)))throw new Error('Supported setup options: --check, --skip-install');
- const steps=args.includes('--skip-install')?[['run','build']]:[['ci','--ignore-scripts','--no-fund'],['run','build']];
- if(!args.includes('--check'))for(const step of steps){if(!process.env.npm_execpath)throw new Error('Run this command through npm run setup.');const r=run(process.execPath,[process.env.npm_execpath,...step],{cwd:root,stdio:'inherit'});if(r.error||r.status!==0)throw new Error('Setup failed at npm '+step.join(' '));}
- return{executed:!args.includes('--check'),steps,capability:'web-foundation',engineReady:false,minimumNodeVersion};
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const minimumNodeVersion = readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim();
+const pinnedGoVersion = readFileSync(new URL('../.go-version', import.meta.url), 'utf8').trim();
+const packageVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+const engineBinary = resolve(root, 'dist/engine/privattice' + (process.platform === 'win32' ? '.exe' : ''));
+
+function parseVersion(version) {
+  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(version));
+  return match ? match.slice(1).map(Number) : null;
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){try{
- if(process.argv[2]==='doctor'){let built=false;try{await access(new URL('../dist/web/index.html',import.meta.url));built=true;}catch{}const state=JSON.parse(await readFile(new URL('../plans/project-state.json',import.meta.url),'utf8'));console.log(JSON.stringify({nodeSupported:supportedNode(process.version),minimumNodeVersion,webAssetsBuilt:built,readiness:state.readiness,engineReady:state.core_ready,start:'npm start',next:'npm run plan -- next'},null,2));if(!built||!supportedNode(process.version))process.exitCode=1;}
- else console.log(JSON.stringify({...setup(process.argv.slice(3)),start:'npm start',note:'Full product usability requires the C30 workflow; complete OSS v1 requires C40.'},null,2));
-}catch(e){console.error(e.message);process.exitCode=1;}}
+function compareVersion(a, b) {
+  for (let index = 0; index < 3; index += 1) {
+    if (a[index] !== b[index]) return a[index] - b[index];
+  }
+  return 0;
+}
+export const supportedNode = (version, minimum = minimumNodeVersion) => {
+  const actual = parseVersion(version), floor = parseVersion(minimum);
+  return Boolean(actual && floor && actual[0] === 24 && floor[0] === 24 && compareVersion(actual, floor) >= 0);
+};
+export function supportedGo(output, expected = pinnedGoVersion) {
+  const actual = /^go version go(\d+\.\d+\.\d+)\b/m.exec(String(output))?.[1];
+  return actual === expected;
+}
+function goEnvironment(environment) {
+  return { ...environment, GOTOOLCHAIN: 'local', GOWORK: 'off', GOPROXY: 'off', GOSUMDB: 'off' };
+}
+function inspectGo(run, environment) {
+  const result = run('go', ['version'], { cwd: root, encoding: 'utf8', env: goEnvironment(environment) });
+  if (result.error || result.status !== 0) {
+    throw new Error('Go ' + pinnedGoVersion + ' is required. Install the exact version from https://go.dev/dl/ and retry.');
+  }
+  if (!supportedGo(result.stdout, pinnedGoVersion)) {
+    throw new Error('Expected Go ' + pinnedGoVersion + ' but found: ' + String(result.stdout || '').trim());
+  }
+  return pinnedGoVersion;
+}
+export function setup(args = [], run = spawnSync, version = process.version, environment = process.env) {
+  if (!supportedNode(version)) throw new Error('Use Node.js ' + minimumNodeVersion + ' or a newer Node 24 release.');
+  if (args.some(argument => !['--check', '--skip-install'].includes(argument))) throw new Error('Supported setup options: --check, --skip-install');
+  const goVersion = inspectGo(run, environment);
+  const npmSteps = args.includes('--skip-install') ? [['run', 'build']] : [['ci', '--ignore-scripts', '--no-fund'], ['run', 'build']];
+  const steps = [...npmSteps, ['go', 'build', '-trimpath', '-buildvcs=false', '-ldflags', '-X main.version=' + packageVersion, '-o', engineBinary, './cmd/privattice']];
+  const checkOnly = args.includes('--check');
+  if (!checkOnly) {
+    rmSync(engineBinary, { force: true });
+    if (!environment.npm_execpath) throw new Error('Run this command through npm run setup.');
+    for (const step of npmSteps) {
+      const result = run(process.execPath, [environment.npm_execpath, ...step], { cwd: root, stdio: 'inherit', env: environment });
+      if (result.error || result.status !== 0) throw new Error('Setup failed at npm ' + step.join(' '));
+    }
+    mkdirSync(dirname(engineBinary), { recursive: true });
+    const result = run('go', steps.at(-1).slice(1), { cwd: root, stdio: 'inherit', env: goEnvironment(environment) });
+    if (result.error || result.status !== 0) {
+      rmSync(engineBinary, { force: true });
+      throw new Error('Setup failed while building the Go ' + goVersion + ' engine.');
+    }
+  }
+  return {
+    executed: !checkOnly,
+    steps,
+    capability: 'local-web-and-go-engine',
+    engineBuilt: !checkOnly,
+    engineVersion: packageVersion,
+    goVersion,
+    engineOutput: 'dist/engine/' + (process.platform === 'win32' ? 'privattice.exe' : 'privattice'),
+    minimumNodeVersion,
+  };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    if (process.argv[2] === 'doctor') {
+      const nodeSupported = supportedNode(process.version);
+      let goSupported = false, goError = null;
+      try { inspectGo(spawnSync, process.env); goSupported = true; }
+      catch (error) { goError = error.message; }
+      const webAssetsBuilt = existsSync(resolve(root, 'dist/web/index.html'));
+      const engineBuilt = existsSync(engineBinary);
+      let engineVersion = null;
+      if (engineBuilt) {
+        const result = spawnSync(engineBinary, ['--version'], { cwd: root, encoding: 'utf8' });
+        if (result.status === 0) engineVersion = String(result.stdout).trim();
+      }
+      const state = JSON.parse(readFileSync(new URL('../plans/project-state.json', import.meta.url), 'utf8'));
+      const report = { nodeSupported, minimumNodeVersion, goSupported, pinnedGoVersion, goError, webAssetsBuilt, engineBuilt, engineVersion, readiness: state.readiness, coreReady: state.core_ready, start: 'npm start', next: 'npm run plan -- next' };
+      console.log(JSON.stringify(report, null, 2));
+      if (!nodeSupported || !goSupported || !webAssetsBuilt || !engineBuilt || !engineVersion) process.exitCode = 1;
+    } else {
+      console.log(JSON.stringify({ ...setup(process.argv.slice(3)), start: 'npm start', note: 'The engine exposes health metadata only; full product usability requires C30 and complete OSS v1 requires C40.' }, null, 2));
+    }
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

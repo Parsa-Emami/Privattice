@@ -17,14 +17,16 @@ import (
 	"time"
 )
 
-var version = "0.1.0-dev"
+var version = "0.0.1-dev"
 
 type engineMeta struct {
-	Service      string   `json:"service"`
-	Status       string   `json:"status"`
-	Version      string   `json:"version"`
-	Capabilities []string `json:"capabilities"`
-	DomainReady  bool     `json:"domainReady"`
+	SchemaVersion int      `json:"schemaVersion"`
+	APIVersion    string   `json:"apiVersion"`
+	Service       string   `json:"service"`
+	Status        string   `json:"status"`
+	Version       string   `json:"version"`
+	Capabilities  []string `json:"capabilities"`
+	DomainReady   bool     `json:"domainReady"`
 }
 
 func loopbackAddress(host string) bool {
@@ -44,11 +46,13 @@ func requestHostIsLoopback(hostHeader string) bool {
 
 func metadata() engineMeta {
 	return engineMeta{
-		Service:      "privattice-engine",
-		Status:       "ready",
-		Version:      version,
-		Capabilities: []string{"health"},
-		DomainReady:  false,
+		SchemaVersion: 1,
+		APIVersion:    "v1",
+		Service:       "privattice-engine",
+		Status:        "ready",
+		Version:       version,
+		Capabilities:  []string{"health"},
+		DomainReady:   false,
 	}
 }
 

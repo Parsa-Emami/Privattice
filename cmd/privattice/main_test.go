@@ -24,23 +24,28 @@ func TestEngineMetadataIsHealthOnly(t *testing.T) {
 			if err := json.Unmarshal(response.Body.Bytes(), &value); err != nil {
 				t.Fatalf("decode metadata: %v", err)
 			}
-			if value.Service != "privattice-engine" || value.Status != "ready" || value.Version != version {
+			if value.SchemaVersion != 1 || value.APIVersion != "v1" || value.Service != "privattice-engine" || value.Status != "ready" || value.Version != version {
 				t.Fatalf("unexpected metadata: %#v", value)
 			}
 			if value.DomainReady || len(value.Capabilities) != 1 || value.Capabilities[0] != "health" {
 				t.Fatalf("engine must expose health only: %#v", value)
+			}
+			if response.Header().Get("Cache-Control") != "no-store" {
+				t.Fatal("health metadata must not be cached")
 			}
 		})
 	}
 }
 
 func TestRejectNonLoopbackHost(t *testing.T) {
-	request := httptest.NewRequest(http.MethodGet, "/readyz", nil)
-	request.Host = "attacker.example"
-	response := httptest.NewRecorder()
-	engineHandler().ServeHTTP(response, request)
-	if response.Code != http.StatusForbidden {
-		t.Fatalf("status = %d, want 403", response.Code)
+	for _, host := range []string{"attacker.example", "127.0.0.1.evil", "0.0.0.0:4304"} {
+		request := httptest.NewRequest(http.MethodGet, "/readyz", nil)
+		request.Host = host
+		response := httptest.NewRecorder()
+		engineHandler().ServeHTTP(response, request)
+		if response.Code != http.StatusForbidden {
+			t.Errorf("host %q status = %d, want 403", host, response.Code)
+		}
 	}
 }
 
@@ -55,12 +60,14 @@ func TestOnlyReadMethodsAreAllowed(t *testing.T) {
 }
 
 func TestDomainEndpointsAreNotPlaceholderSuccess(t *testing.T) {
-	request := httptest.NewRequest(http.MethodGet, "/api/v1/inventory", nil)
-	request.Host = "127.0.0.1:4304"
-	response := httptest.NewRecorder()
-	engineHandler().ServeHTTP(response, request)
-	if response.Code != http.StatusNotFound {
-		t.Fatalf("unimplemented domain route returned %d, want 404", response.Code)
+	for _, path := range []string{"/api/v1/inventory", "/api/v1/query", "/api/v1/simulate"} {
+		request := httptest.NewRequest(http.MethodGet, path, nil)
+		request.Host = "127.0.0.1:4304"
+		response := httptest.NewRecorder()
+		engineHandler().ServeHTTP(response, request)
+		if response.Code != http.StatusNotFound {
+			t.Errorf("unimplemented domain route %s returned %d, want 404", path, response.Code)
+		}
 	}
 }
 

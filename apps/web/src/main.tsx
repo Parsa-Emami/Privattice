@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import project from './generated/project.json';
 import { validateRuntimeConfig } from './lib/runtime-config.mjs';
 import { inspectJson } from './lib/preview.mjs';
+import { fetchEngineMeta, type EngineMeta } from './lib/engine-client';
 import './styles.css';
 
-type Runtime = { projectId: string; apiBasePath: string; engineEnabled: false; maxPreviewBytes: number };
+type Runtime = { projectId: string; apiBasePath: string; engineEnabled: boolean; maxPreviewBytes: number };
+type EngineState = { state: 'checking' | 'ready' | 'unavailable' | 'disabled'; meta?: EngineMeta };
 type Route = 'workspace' | 'roadmap';
 function route(): Route { return location.hash === '#roadmap' ? 'roadmap' : 'workspace'; }
 
@@ -17,6 +19,16 @@ function App({ config }: { config: Runtime }) {
   const [error, setError] = useState('');
   const busy = useRef(false);
   const generation = useRef(0);
+  const [engine, setEngine] = useState<EngineState>({ state: config.engineEnabled ? 'checking' : 'disabled' });
+  useEffect(() => {
+    if (!config.engineEnabled) { setEngine({ state: 'disabled' }); return; }
+    const controller = new AbortController();
+    setEngine({ state: 'checking' });
+    fetchEngineMeta(config.apiBasePath, controller.signal)
+      .then(meta => setEngine({ state: 'ready', meta }))
+      .catch(() => { if (!controller.signal.aborted) setEngine({ state: 'unavailable' }); });
+    return () => controller.abort();
+  }, [config.apiBasePath, config.engineEnabled]);
   useEffect(() => {
     const onRoute = () => { setPage(route()); document.getElementById('content')?.focus(); };
     addEventListener('hashchange', onRoute);
@@ -44,7 +56,8 @@ function App({ config }: { config: Runtime }) {
       <h1>{page === 'workspace' ? project.title : 'A clear path to release.'}</h1>
       <p className="intro">{page === 'workspace' ? project.description : 'Track the product plan separately from the web foundation. Each task includes an acceptance target.'}</p>
       {page === 'workspace' ? <>
-        <section className="notice" aria-label="Availability"><span className="dot"/>The workspace is available. The {project.name} engine is awaiting integration; this release does not produce security results.</section>
+        <section className="notice" aria-label="Availability"><span className="dot"/>The workspace is available.</section>
+        <section className="notice" aria-label="Engine status"><span className="dot"/>{engine.state === 'ready' && engine.meta ? `Engine ready · v${engine.meta.version} · health capability only; domain workflows are not implemented.` : engine.state === 'checking' ? 'Checking the local engine…' : engine.state === 'unavailable' ? 'The local engine is unavailable. Restart the workspace with npm start.' : 'The engine is not enabled in this web-only serving mode.'}</section>
         <div className="grid"><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON file to inspect its top-level fields. The file stays in memory in this tab and is not uploaded or saved.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · JSON structure only</p>
           {error && <p role="alert" className="error">{error}</p>}
           {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><p className="muted">JSON structure checked. Domain validation requires the engine.</p><button onClick={() => { generation.current++; setPreview(null); }}>Clear preview</button></div>}
