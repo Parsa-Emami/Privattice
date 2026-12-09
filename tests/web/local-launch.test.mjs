@@ -20,7 +20,7 @@ async function freePort() {
 async function isClosed(port) {
   try {
     const response = await fetch('http://127.0.0.1:' + port + '/healthz', { signal: AbortSignal.timeout(300) });
-    return !response.ok;
+    return false;
   } catch { return true; }
 }
 async function startOptions(extra = {}) {

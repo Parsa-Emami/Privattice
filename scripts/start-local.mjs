@@ -17,8 +17,7 @@ function launchError(code, message) {
 
 function isLoopback(host) {
   if (isIP(host) === 0) return false;
-  if (host === '::1') return true;
-  return host.startsWith('127.');
+  return host === '127.0.0.1' || host === '::1';
 }
 
 export function validateLaunchConfig(value) {
@@ -156,6 +155,12 @@ export async function startLocal(options = {}) {
     ...(options.enginePort !== undefined ? { engine_port: Number(options.enginePort) } : {}),
   });
   if (options.signal?.aborted) throw launchError('STARTUP_CANCELLED', 'Local engine startup was cancelled.');
+  const startupTimeoutMs = options.startupTimeoutMs ?? 10000;
+  if (!Number.isSafeInteger(startupTimeoutMs) || startupTimeoutMs < 1000 || startupTimeoutMs > 60000) {
+    throw launchError('INVALID_STARTUP_TIMEOUT', 'Startup timeout must be between 1000 and 60000 milliseconds.');
+  }
+  try { await access(resolve(root, options.webRoot ?? 'dist/web', 'index.html')); }
+  catch { throw launchError('WEB_ASSETS_MISSING', 'Built web assets are missing. Run npm run setup before npm start.'); }
 
   const executable = options.engineBinary ?? resolve(root, 'dist/engine/privattice' + (process.platform === 'win32' ? '.exe' : ''));
   try {
@@ -178,7 +183,6 @@ export async function startLocal(options = {}) {
 
   let webServer;
   try {
-    const startupTimeoutMs = options.startupTimeoutMs ?? 10000;
     const meta = await waitForEngine({ url: engineUrl, childExit, child, signal: options.signal, timeoutMs: startupTimeoutMs });
     const brand = JSON.parse(await readFile(resolve(root, 'ops/web/brand.json'), 'utf8'));
     const rawWebConfig = JSON.parse(await readFile(resolve(root, 'ops/web/runtime-config.json'), 'utf8'));
@@ -209,6 +213,7 @@ function supervise({ child, childExit, webServer, launchConfig, engineUrl, meta,
   let stopping = false;
   let stopPromise;
   let resolved = false;
+  let fatalError = null;
   let resolveClosed;
   const closed = new Promise(accept => { resolveClosed = accept; });
   const finish = value => {
@@ -219,7 +224,7 @@ function supervise({ child, childExit, webServer, launchConfig, engineUrl, meta,
   const abortListener = () => { void stop(); };
   const exitHandler = async outcome => {
     if (stopping) {
-      finish({ unexpected: false, ...outcome });
+      finish(fatalError ? { unexpected: true, error: fatalError.message, ...outcome } : { unexpected: false, ...outcome });
       return;
     }
     stopping = true;
@@ -230,7 +235,8 @@ function supervise({ child, childExit, webServer, launchConfig, engineUrl, meta,
   void childExit.then(exitHandler);
   webServer.on('error', error => {
     if (!stopping) {
-      void stop().then(() => finish({ unexpected: true, error: error.message }));
+      fatalError = error;
+      void stop();
     }
   });
   async function stop() {
@@ -282,36 +288,37 @@ async function main() {
     console.log('Usage: npm start -- [--host 127.0.0.1] [--port 4303] [--engine-port 4304] [--config ops/local-runtime.json]');
     return;
   }
-  const instance = await startLocal(options);
-  console.log(JSON.stringify({
-    service: 'privattice-local',
-    web: instance.webAddress,
-    engine: instance.engineAddress,
-    engineReady: true,
-    engineVersion: instance.engineMeta.version,
-    domainReady: false,
-    shutdown: 'SIGINT/SIGTERM',
-  }));
-  let receivedSignal = false;
-  const shutdown = () => {
-    if (receivedSignal) return;
-    receivedSignal = true;
-    void instance.stop();
-  };
-  process.once('SIGINT', shutdown);
-  process.once('SIGTERM', shutdown);
-  const outcome = await instance.closed;
-  process.removeListener('SIGINT', shutdown);
-  process.removeListener('SIGTERM', shutdown);
-  if (outcome.unexpected) {
-    console.error('Local engine stopped unexpectedly; the web process was closed.');
-    process.exitCode = 1;
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  process.once('SIGINT', abort);
+  process.once('SIGTERM', abort);
+  try {
+    const instance = await startLocal({ ...options, signal: controller.signal });
+    console.log(JSON.stringify({
+      service: 'privattice-local',
+      web: instance.webAddress,
+      engine: instance.engineAddress,
+      engineReady: true,
+      engineVersion: instance.engineMeta.version,
+      domainReady: false,
+      shutdown: 'SIGINT/SIGTERM',
+    }));
+    const outcome = await instance.closed;
+    if (outcome.unexpected) {
+      console.error('Local engine stopped unexpectedly; the web process was closed.');
+      process.exitCode = 1;
+    }
+  } finally {
+    process.removeListener('SIGINT', abort);
+    process.removeListener('SIGTERM', abort);
   }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => {
-    console.error((error.code ? error.code + ': ' : '') + error.message);
-    process.exitCode = 1;
+    if (error.code !== 'STARTUP_CANCELLED') {
+      console.error((error.code ? error.code + ': ' : '') + error.message);
+      process.exitCode = 1;
+    }
   });
 }

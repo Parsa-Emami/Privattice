@@ -28,7 +28,7 @@
     "test:clone": "node scripts/clone-smoke.mjs",
     "verify:resources": "node scripts/verify-resources.mjs",
     "verify:c03-fixtures": "node scripts/verify-c03-fixtures.mjs",
-    "test:engine": "go test ./..."
+    "test:engine": "go mod verify && go test ./..."
   },
   "dependencies": {
     "react": "19.3.1",

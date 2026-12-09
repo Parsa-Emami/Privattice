@@ -74,7 +74,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         const response = await fetch(engineBase + '/readyz', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1500) });
         if (!response.ok) { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); return; }
         const meta = await response.json();
-        if (meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || meta?.domainReady !== false) {
+        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 1 || meta.capabilities[0] !== 'health' || meta?.domainReady !== false) {
           send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}');
           return;
         }
