@@ -17,6 +17,7 @@ test('strict security gate follows explicit lock state, including patched and pe
 });
 test('resource CI fails closed after independent artifact probes when security acceptance is blocked',async()=>{
  const workflow=await readFile(new URL('.github/workflows/resources.yml',root),'utf8');
+ assert.ok(workflow.includes('group: resources-${{ github.event.pull_request.head.ref || github.ref_name }}'));
  const discovery=workflow.indexOf('- name: Detect published Node.js 24 security patch and verify signed checksums');
  const gate=workflow.indexOf('- name: Record strict security acceptance result');
  const probe=workflow.indexOf('- name: Probe installed Node, npm and Go versions and re-check artifact bytes');
