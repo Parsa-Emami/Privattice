@@ -97,6 +97,9 @@ test('discovery rejects a distribution entry not marked as a security release',a
 test('pin updater synchronizes all pins and metadata but does not claim C02 acceptance',async()=>{
  const paths=['.nvmrc','package.json','package-lock.json','docs/engineering/toolchain-lock.json','ops/runtime-requirements.json','THIRD_PARTY_NOTICES.md'];
  const files=Object.fromEntries(await Promise.all(paths.map(async path=>[path,await read(path)])));
+ const preUpdateLock=JSON.parse(files['docs/engineering/toolchain-lock.json']);
+ preUpdateLock.runtimes.node.version='24.23.0';
+ files['docs/engineering/toolchain-lock.json']=JSON.stringify(preUpdateLock,null,2)+'\n';
  const release={
   status:'available',version:'24.24.0',npmVersion:'11.21.3',date:'2026-12-09',distributionDate:'2026-12-07',
   releasePageUrl,releaseChangelogUrl:pinnedChangelogUrl,
