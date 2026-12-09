@@ -13,14 +13,13 @@ Privattice source is licensed under Apache-2.0. No Go or Node runtime binaries a
 | Go Linux amd64 toolchain | 1.27.5 | BSD-3-Clause | https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 |
 | Go source archive | 1.27.5 | BSD-3-Clause | https://go.dev/dl/go1.27.5.src.tar.gz | 72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779 |
 | Go source-build bootstrap | 1.26.12 | BSD-3-Clause | https://go.dev/dl/go1.26.12.linux-amd64.tar.gz | 625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f |
-| Node.js Linux x64 runtime | 24.23.0 | MIT | https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz | 2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369 |
-| Node.js source archive | 24.23.0 | MIT | https://nodejs.org/dist/v24.23.0/node-v24.23.0.tar.gz | 5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e |
+| Node.js Linux x64 runtime | 24.24.0 | MIT | https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz | e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17 |
+| Node.js source archive | 24.24.0 | MIT | https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz | df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180 |
 | npm bundled with Node.js | 11.21.3 | Artistic-2.0 | https://github.com/npm/cli/tree/v11.21.3 | Bundled in the official Node.js distribution; not separately redistributed |
 
 Go binary/source checksums are published on the official Go downloads page. Node.js release checksums are published in the official release's SHASUMS256 file and PGP-signed release notes. CI downloads the primary Linux artifacts and compares their bytes with these pinned SHA-256 values.
 
-**Security freshness blocker:** The official Node.js project announced HIGH-severity security releases for 22.x, 24.x and 26.x on or shortly after 2026-12-09. The pinned v24 release must not be treated as current until the official advisory lists the patched release, its signed SHASUMS manifest verifies against the pinned Node.js release keyring, and CI downloads and hashes both the Linux binary and source archive. See https://nodejs.org/en/blog/vulnerability/december-2026-security-releases.
-
+**Security freshness:** Node.js 24.24.0 is the patched 24.x HIGH-severity release documented in the official nodejs/node changelog at the immutable release tag. The official distribution index marks it security=true and LTS=Krypton. CI verified the PGP-signed SHASUMS256 manifest against the pinned Node.js release keyring; CI must still download and verify both committed artifacts and probe the installed runtime before C02 acceptance. See https://nodejs.org/en/blog/vulnerability/december-2026-security-releases and https://github.com/nodejs/node/releases/tag/v24.24.0.
 ## npm dependency inventory
 
 The following 70 locked packages are resolved exclusively from the official npm registry. Every entry has an exact version, a declared SPDX license, a registry tarball URL and a SHA-512 integrity value in package-lock.json.

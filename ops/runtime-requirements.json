@@ -13,7 +13,7 @@
   },
   "current_shell_requires": [
     "Git",
-    "Node.js 24.x (use the exact release pinned in .nvmrc; npm is bundled with that official release)"
+    "Node.js 24.24.0 (npm 11.21.3 bundled)"
   ],
   "engine_build_requires": [
     "Go 1.27.5 (Linux amd64 toolchain)"
@@ -23,10 +23,10 @@
   ],
   "runtimes": {
     "node": {
-      "version": "24.23.0",
+      "version": "24.24.0",
       "npm": "11.21.3",
       "license": "MIT",
-      "source": "https://nodejs.org/en/blog/release/v24.23.0"
+      "source": "https://github.com/nodejs/node/releases/tag/v24.24.0"
     },
     "go": {
       "version": "1.27.5",
@@ -56,5 +56,5 @@
       "paid_or_cloud_required": false
     }
   ],
-  "security_note": "Node.js 24.x must remain blocked until the official December 2026 security advisory lists a patched release, its PGP-signed SHASUMS manifest verifies with the pinned Node.js release keyring, and CI downloads and probes the exact runtime."
+  "security_note": "Node.js 24.24.0 is the official patched 24.x HIGH-severity security release. Its immutable release-tag changelog was verified and its signed SHASUMS manifest was verified with the pinned Node.js release keyring; C02 acceptance remains pending runtime/artifact probes and CI."
 }

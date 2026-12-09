@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Privattice",
-  "status": "pending_node_security_release",
+  "status": "pending_runtime_probe",
   "reviewed_on": "2026-12-09",
   "policy": {
     "exact_versions_required": true,
@@ -60,31 +60,31 @@
       }
     },
     "node": {
-      "version": "24.23.0",
+      "version": "24.24.0",
       "npm_version": "11.21.3",
       "lts": true,
       "version_file": ".nvmrc",
       "license": "MIT",
-      "official_release_page": "https://nodejs.org/en/blog/release/v24.23.0",
+      "official_release_page": "https://github.com/nodejs/node/releases/tag/v24.24.0",
       "artifacts": {
         "linux_x64": {
           "platform": "linux/x64",
-          "url": "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz",
-          "sha256": "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369",
-          "integrity_source": "https://nodejs.org/dist/v24.23.0/SHASUMS256.txt",
-          "integrity_source_signature": "PGP signature published with the official Node.js v24.23.0 release notes"
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+          "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+          "integrity_source": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "integrity_source_signature": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc (PGP verified against Node.js release keyring)"
         }
       },
       "source": {
-        "url": "https://nodejs.org/dist/v24.23.0/node-v24.23.0.tar.gz",
-        "sha256": "5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e",
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz",
+        "sha256": "df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180",
         "license": "MIT",
-        "build_documentation": "https://github.com/nodejs/node/blob/v24.23.0/BUILDING.md",
+        "build_documentation": "https://github.com/nodejs/node/blob/v24.24.0/BUILDING.md",
         "commands": [
-          "curl --fail --location --output node-v24.23.0.tar.gz https://nodejs.org/dist/v24.23.0/node-v24.23.0.tar.gz",
-          "echo '5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e  node-v24.23.0.tar.gz' | sha256sum --check",
-          "tar -xzf node-v24.23.0.tar.gz",
-          "cd node-v24.23.0 && ./configure",
+          "curl --fail --location --output node-v24.24.0.tar.gz https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz",
+          "echo 'df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180  node-v24.24.0.tar.gz' | sha256sum --check",
+          "tar -xzf node-v24.24.0.tar.gz",
+          "cd node-24.24.0 && ./configure",
           "make -j4"
         ]
       },
@@ -95,7 +95,12 @@
         "distribution": "Bundled with Node.js; Privattice does not redistribute the runtime."
       },
       "support_stage": "Maintenance LTS",
-      "support_end": "2028-04-30"
+      "support_end": "2028-04-30",
+      "release_changelog": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
+      "release_source_verified": true,
+      "release_source_verification": "immutable-tag-changelog",
+      "release_source_date": "2026-12-09",
+      "distribution_index_date": "2026-12-07"
     }
   },
   "web_dependencies": {
@@ -175,7 +180,7 @@
     }
   },
   "security_freshness": {
-    "status": "announced_release_pending",
+    "status": "patched_release_pinned",
     "checked_on": "2026-12-09",
     "advisory_url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
     "affected_release_lines": [
@@ -185,10 +190,18 @@
     ],
     "highest_severity": "HIGH",
     "pinned_line": "24.x",
-    "pinned_version": "24.23.0",
-    "pinned_version_release_date": "2026-11-30",
-    "blocking": true,
-    "reason": "The official Node.js project announced a HIGH-severity security release for the 24.x line on or shortly after 2026-12-09. The exact patched release is not yet listed by the official advisory. Keep this pin blocked until the release is listed, its signed SHASUMS manifest verifies against the pinned Node.js release keyring, and CI probes both binary and source artifacts."
+    "pinned_version": "24.24.0",
+    "pinned_version_release_date": "2026-12-09",
+    "blocking": false,
+    "reason": "The official Node.js 24.x HIGH-severity security release is documented in the immutable nodejs/node release-tag changelog, the distribution index marks it security=true, and its signed checksum manifest was verified against the pinned Node.js release keyring. C02 final acceptance still requires CI artifact downloads, runtime probes, regression tests and evidence refresh.",
+    "distribution_index_date": "2026-12-07",
+    "release_page": "https://github.com/nodejs/node/releases/tag/v24.24.0",
+    "release_changelog": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
+    "release_source_verified": true,
+    "release_source_verification": "immutable-tag-changelog",
+    "release_source_date": "2026-12-09",
+    "release_signature_verified": true,
+    "signer_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
   },
   "distribution": {
     "official_runtime_binaries_redistributed_by_project": false,
