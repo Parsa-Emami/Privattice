@@ -20,14 +20,14 @@
         "docs/evidence/C02.json"
       ],
       "source_identity": "sha256:50c52c369f4896b8d06a1ad037c74ed8af2c93e6b7d00b89c24fad8c84b16598",
-      "notes": "C02 implementation and independent checks pass: 70 npm package records, seven fixtures, Go/Node binary+source SHA-256 checks, runtime probes, 25 Node tests, 2 browser tests, build, clone/setup/startup and packaging. The resource-lock workflow now completes these checks then fails its required status with exit 2 while the official Node.js 24.x HIGH-severity security release remains unpublished/unlisted. C02 remains blocked; do not merge."
+      "notes": "C02 implementation and independent checks pass: 70 npm package records, seven fixtures, Go/Node binary+source SHA-256 checks, runtime probes, 25 Node tests, 2 browser tests, build, clone/setup/startup and packaging. Current official index lists v24.24.0 dated Dec 7 with security=true, but this predates the Dec 9 advisory window and is not linked as the advisory's exact patch. The updater remains pending; resource-lock CI correctly fails closed with exit 2. C02 remains blocked; do not merge."
     },
     {
       "id": "C03",
       "status": "blocked",
       "evidence": [],
       "source_identity": null,
-      "notes": "C03 has not started. Its mandatory entry requirement is verified C02 evidence. C02 remains blocked by the official HIGH-severity Node.js 24.x security release; resume C03 only after the signed release updater, strict security gate, artifact/runtime probes and all CI pass."
+      "notes": "C03 has not started. Its contract requires verified C02 evidence. The exact Node.js 24.x release for the December 9 HIGH-severity advisory is not yet identified by the official advisory-linked release page and signed checksum flow. Do not bypass C02 or start C03 until C02 passes."
     },
     {
       "id": "C04",

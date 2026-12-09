@@ -1,6 +1,6 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "610a770d7642500e2b619d7aa43283a82fda9574",
+  "reviewed_commit": "22b715b35f18626969535eb5d37fe7d408a87c21",
   "readiness": "WEB_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -15,7 +15,7 @@
   "next_command": "node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C02: official Node.js December 9, 2026 HIGH-severity advisory has not listed the exact patched 24.x release; the current 24.23.0 archive entry is marked security:false. Apply only the signed official release when published, then rerun CI and acceptance.",
-    "C03: blocked by its mandatory verified-C02 dependency; do not start engine setup/supervision until C02 is accepted."
+    "C02: Node.js December 9, 2026 HIGH-severity advisory has no exact patched 24.x release linked yet. The official index contains v24.24.0 dated Dec 7 with security=true, but it predates the advisory window and is not identified as that advisory's patch. Keep C02 blocked until the exact advisory-linked release and signed manifest are verified and CI passes.",
+    "C03: blocked by its mandatory verified-C02 dependency; no Go engine or supervisor implementation exists yet."
   ]
 }
