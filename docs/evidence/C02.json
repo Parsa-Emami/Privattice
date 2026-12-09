@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-09",
+  "commit_id": "C02",
+  "status": "blocked_pending_node_security_release",
+  "passed": false,
+  "planning_template": false,
+  "scope": "C02 reproducible resource/toolchain metadata, exact web dependency inventory, source-build instructions, fixture integrity, artifact SHA-256 verification and installed toolchain version probes. No Go domain engine is implemented or executed.",
+  "tested_commit": "252be5f4c690611a5f143fa75a37fd179d978296",
+  "source_identity": "sha256:273039cbe4d90ca9c02801a6e0b887611977511b142865dea5159f0fee6a7509",
+  "source_identity_method": "scripts/source_identity.py; repository source SHA-256 from the tested C02 implementation commit. This identity predates this evidence/progress bookkeeping commit; docs/evidence is excluded from the source identity calculation.",
+  "pull_request": {
+    "number": 14,
+    "url": "https://github.com/Parsa-Emami/Privattice/pull/14",
+    "state": "open",
+    "merged": false,
+    "head_sha": "252be5f4c690611a5f143fa75a37fd179d978296",
+    "base_branch": "main",
+    "base_sha": "a20b07b17f676af3d92af197628a4d3d4365d113"
+  },
+  "main_branch_updated": false,
+  "tools": {
+    "node": "v24.23.0",
+    "npm": "11.21.3",
+    "go": "go version go1.27.5 linux/amd64",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "playwright": "1.64.1",
+    "chromium": "156.0.8078.4",
+    "runner": "GitHub-hosted ubuntu-latest"
+  },
+  "runtime_pins": {
+    "go": {
+      "version": "1.27.5",
+      "license": "BSD-3-Clause",
+      "linux_amd64_sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+      "source_sha256": "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779",
+      "bootstrap": "1.26.12",
+      "bootstrap_linux_amd64_sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f"
+    },
+    "node": {
+      "version": "24.23.0",
+      "npm": "11.21.3",
+      "license": "MIT",
+      "linux_x64_sha256": "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369",
+      "source_sha256": "5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e",
+      "support_stage": "Maintenance LTS",
+      "support_end": "2028-04-30"
+    }
+  },
+  "dependency_inventory": {
+    "lockfile": "package-lock.json",
+    "lockfile_version": 3,
+    "locked_package_count": 70,
+    "all_locked_entries_have_exact_versions": true,
+    "official_npm_registry_only": true,
+    "sha512_integrity_present": true,
+    "spdx_license_metadata_present": true
+  },
+  "fixtures": {
+    "C01": {
+      "count": 9,
+      "license": "Apache-2.0",
+      "provenance": "repository_authored_synthetic"
+    },
+    "C02": {
+      "count": 7,
+      "license": "Apache-2.0",
+      "provenance": "repository_authored_synthetic"
+    }
+  },
+  "results": {
+    "plan_consistency": "PASS",
+    "contracts": "PASS",
+    "resource_lock_metadata_and_negative_cases": "PASS",
+    "go_artifact_download_sha256": "PASS",
+    "node_artifact_download_sha256": "PASS",
+    "installed_runtime_probes": "PASS",
+    "node": "v24.23.0",
+    "npm": "11.21.3",
+    "go": "go version go1.27.5 linux/amd64",
+    "node_tests": {
+      "passed": 19,
+      "failed": 0
+    },
+    "web_build": "PASS",
+    "browser_tests": {
+      "passed": 2,
+      "failed": 0
+    },
+    "clean_clone_setup_startup": "PASS",
+    "clone_core_ready": false,
+    "release_packaging": "PASS",
+    "strict_security_gate": {
+      "status": "BLOCKED_AS_EXPECTED",
+      "exit_code": 2,
+      "reason": "Pending official Node.js 24.x security release."
+    }
+  },
+  "ci_runs": [
+    {
+      "name": "resource-lock-pull-request",
+      "run_id": 48256321620,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48256321620"
+    },
+    {
+      "name": "resource-lock-push",
+      "run_id": 48256311157,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48256311157"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 48256321477,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48256321477"
+    },
+    {
+      "name": "plan-consistency",
+      "run_id": 48256321499,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48256321499"
+    },
+    {
+      "name": "contracts",
+      "run_id": 48256321633,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48256321633"
+    }
+  ],
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "Added 28 packages; audited 29 packages."
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "Plan consistency passed."
+    },
+    {
+      "command": "npm run verify:resources",
+      "exit_code": 0,
+      "output": "Validated 70 npm package records, source/license/digest metadata and 16 synthetic fixture files across C01/C02; Node security freshness warning emitted."
+    },
+    {
+      "command": "node scripts/verify-resources.mjs --strict-security",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "output": "Intentionally blocked until patched Node.js 24.x release is published."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "19 tests passed; 0 failed."
+    },
+    {
+      "command": "download Go 1.27.5 Linux amd64 archive and sha256sum --check",
+      "exit_code": 0,
+      "output": "Official archive checksum matched."
+    },
+    {
+      "command": "download Node.js 24.23.0 Linux x64 archive and sha256sum --check",
+      "exit_code": 0,
+      "output": "Official archive checksum matched."
+    },
+    {
+      "command": "node --version && npm --version && go version",
+      "exit_code": 0,
+      "output": "v24.23.0; 11.21.3; go version go1.27.5 linux/amd64."
+    },
+    {
+      "command": "node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>",
+      "exit_code": 0,
+      "output": "Installed runtime versions and downloaded archive bytes matched the lock."
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "output": "TypeScript and Vite production build passed."
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "2 browser tests passed."
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "Real clone, setup and web startup passed; coreReady=false."
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "Web release package generated successfully."
+    }
+  ],
+  "source_build_routes": {
+    "go_documented": true,
+    "node_documented": true,
+    "checksum_commands_included": true,
+    "source_build_executed": false
+  },
+  "external_dependencies": {
+    "mandatory_providers": 0,
+    "mandatory_container_images": 0,
+    "external_grammars": 0,
+    "external_rulesets": 0,
+    "external_datasets": 0,
+    "paid_or_cloud_account_required": false,
+    "optional_report_importer_required": false
+  },
+  "hardware": {
+    "target": "2 vCPU / 2048 MiB RAM / 10240 MiB free disk",
+    "measured": false,
+    "measurement_due": "C28"
+  },
+  "engine_execution": false,
+  "restart_restore_executed": false,
+  "core_ready": false,
+  "market_validation": "UNVALIDATED",
+  "blockers": [
+    {
+      "id": "C02-NODE-SECURITY-RELEASE",
+      "severity": "HIGH",
+      "status": "external_release_pending",
+      "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+      "affected_lines": [
+        "22.x",
+        "24.x",
+        "26.x"
+      ],
+      "pinned_line": "24.x",
+      "pinned_version": "24.23.0",
+      "announced_window": "on or shortly after 2026-12-09",
+      "required_action": "After the patched v24 release appears, update .nvmrc, package.json, package-lock root engine, packageManager, toolchain-lock, runtime requirements, notices, artifact checksums and CI probes; then require npm run verify:resources -- --strict-security to exit 0."
+    }
+  ],
+  "acceptance_note": "The C02 resource implementation and all currently executable checks pass. C02 is deliberately NOT VERIFIED and PR #14 is deliberately NOT merged because the currently available Node 24.23.0 pin predates an announced HIGH-severity security release. Re-run the strict security gate after the patched v24 release becomes available."
+}

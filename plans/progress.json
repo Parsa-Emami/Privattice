@@ -15,10 +15,12 @@
     },
     {
       "id": "C02",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C02.json"
+      ],
+      "source_identity": "sha256:273039cbe4d90ca9c02801a6e0b887611977511b142865dea5159f0fee6a7509",
+      "notes": "Implementation and CI checks pass for exact Go/Node/npm pins, 70 npm dependency integrity/license records, source-build routes, seven C02 fixtures, official artifact SHA-256 verification and runtime probes. C02 remains blocked and unmerged until the announced HIGH-severity Node.js 24.x security release is published and pinned."
     },
     {
       "id": "C03",

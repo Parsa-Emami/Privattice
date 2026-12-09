@@ -1,28 +1,34 @@
 {
   "project": "Privattice",
   "date": "2026-12-09",
-  "base_commit": "576e0a1a88fb6ee75124b63e6f09f6a6867a6692",
-  "scope": "C01 — Repository-Owned Synthetic Reference Workflow; implementation merged and verified for specification/fixture integrity only.",
+  "base_commit": "252be5f4c690611a5f143fa75a37fd179d978296",
+  "scope": "C02 — Reproducible Open-Source Resource & Toolchain Lock; implementation committed on PR #14 and CI verified, but final acceptance is blocked by an announced HIGH-severity Node.js 24.x security release.",
   "core_tasks_verified": [
     "C01"
   ],
   "commands": [
     "npm ci --ignore-scripts",
     "npm run validate:plan",
-    "node scripts/verify-reference.mjs",
-    "python3 scripts/source_identity.py",
-    "npm run build",
+    "npm run verify:resources",
+    "node scripts/verify-resources.mjs --strict-security",
     "npm test",
-    "npx --no-install playwright install --with-deps chromium",
+    "download Go 1.27.5 Linux amd64 archive and sha256sum --check",
+    "download Node.js 24.23.0 Linux x64 archive and sha256sum --check",
+    "node --version && npm --version && go version",
+    "node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>",
+    "npm run build",
     "npm run test:browser",
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C01.json",
-  "final_source_identity": "sha256:ba889a02f53f47bb196eb02e65564d4294d7e497c89219cf3157539fab3ba7c0 (captured on the tested C01 implementation tree; historical identity retained after evidence/progress bookkeeping).",
+  "validation_results": "docs/evidence/C02.json",
+  "final_source_identity": "sha256:273039cbe4d90ca9c02801a6e0b887611977511b142865dea5159f0fee6a7509 (captured on tested implementation commit 252be5f4c690611a5f143fa75a37fd179d978296; evidence/progress/handoff bookkeeping follows separately).",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C02",
-  "next_command": "npm run plan -- next",
-  "continuation": "C01 is verified and merged. Nine synthetic fixtures, their SHA-256 manifest, the six-step workflow contract, validator and 12 regression tests are present. This proves specification and fixture integrity only. The domain engine remains unimplemented; no import, graph query, simulation, persistence or restart/restore runtime was executed. Proceed to C02 to resolve and pin the actual engine/toolchain and official sources."
+  "next_command": "npm run verify:resources -- --strict-security",
+  "continuation": "C02 implementation and current CI checks are green: 19/19 Node tests, 2/2 browser tests, web build, clean clone/setup/startup, release packaging, Go/Node archive checksums and exact toolchain probes. Do not merge or mark C02 verified yet. The official Node.js project announced a HIGH-severity security release for 24.x on or shortly after 2026-12-09; 24.23.0 remains the latest available pin at review time. Once patched, update the pin and rerun npm run verify:resources -- --strict-security. The Go engine remains unimplemented; continue to C03 only after C02 is unblocked.",
+  "blockers": [
+    "Wait for the official patched Node.js 24.x security release; update the exact version, bundled npm, hashes and CI probes, then rerun the strict security gate."
+  ]
 }
