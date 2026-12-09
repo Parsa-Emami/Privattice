@@ -19,8 +19,8 @@
       "evidence": [
         "docs/evidence/C02.json"
       ],
-      "source_identity": "sha256:273039cbe4d90ca9c02801a6e0b887611977511b142865dea5159f0fee6a7509",
-      "notes": "Implementation and CI checks pass for exact Go/Node/npm pins, 70 npm dependency integrity/license records, source-build routes, seven C02 fixtures, official artifact SHA-256 verification and runtime probes. C02 remains blocked and unmerged until the announced HIGH-severity Node.js 24.x security release is published and pinned."
+      "source_identity": "sha256:3cbf2f384dd1f192f503ea8a73d0aab65b8987c557a03de60089f9c9047e5232",
+      "notes": "C02 implementation and CI are green: signed-release discovery/update automation is committed; 70 npm package records, seven C02 fixtures, four official Go/Node binary/source SHA-256 checks, runtime probes, 24 tests, 2 browser tests, build, clone/setup/startup and packaging pass. Remains blocked/unmerged only because the announced HIGH-severity Node.js 24.x security release is not yet listed by the official advisory."
     },
     {
       "id": "C03",
