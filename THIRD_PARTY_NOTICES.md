@@ -19,7 +19,7 @@ Privattice source is licensed under Apache-2.0. No Go or Node runtime binaries a
 
 Go binary/source checksums are published on the official Go downloads page. Node.js release checksums are published in the official release's SHASUMS256 file and PGP-signed release notes. CI downloads the primary Linux artifacts and compares their bytes with these pinned SHA-256 values.
 
-**Security freshness blocker:** Node.js announced HIGH-severity security releases for 22.x, 24.x and 26.x on or shortly after 2026-12-09. The currently pinned v24.23.0 release is dated 2026-11-30. C02 must not be marked verified until the patched v24 release is published and its binary/source checksums and npm version are re-pinned. See https://nodejs.org/en/blog/vulnerability/december-2026-security-releases.
+**Security freshness blocker:** The official Node.js project announced HIGH-severity security releases for 22.x, 24.x and 26.x on or shortly after 2026-12-09. The pinned v24 release must not be treated as current until the official advisory lists the patched release, its signed SHASUMS manifest verifies against the pinned Node.js release keyring, and CI downloads and hashes both the Linux binary and source archive. See https://nodejs.org/en/blog/vulnerability/december-2026-security-releases.
 
 ## npm dependency inventory
 

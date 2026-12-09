@@ -13,7 +13,7 @@
   },
   "current_shell_requires": [
     "Git",
-    "Node.js 24.23.0 (npm 11.21.3 bundled)"
+    "Node.js 24.x (use the exact release pinned in .nvmrc; npm is bundled with that official release)"
   ],
   "engine_build_requires": [
     "Go 1.27.5 (Linux amd64 toolchain)"
@@ -56,5 +56,5 @@
       "paid_or_cloud_required": false
     }
   ],
-  "security_note": "Node.js 24.23.0 is the latest v24 release pinned from the official source at C02 review time, but the official 2026-12-09 security-release announcement makes this a temporary blocker. Replace it with the patched v24 release before marking C02 verified."
+  "security_note": "Node.js 24.x must remain blocked until the official December 2026 security advisory lists a patched release, its PGP-signed SHASUMS manifest verifies with the pinned Node.js release keyring, and CI downloads and probes the exact runtime."
 }

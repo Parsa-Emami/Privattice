@@ -188,7 +188,7 @@
     "pinned_version": "24.23.0",
     "pinned_version_release_date": "2026-11-30",
     "blocking": true,
-    "reason": "The official Node.js project announced security releases for the 22.x, 24.x and 26.x lines on or shortly after 2026-12-09. The latest published v24 release available in the official release notes at review time is 24.23.0; do not mark C02 security-current until the patched v24 release is published, pinned and re-probed."
+    "reason": "The official Node.js project announced a HIGH-severity security release for the 24.x line on or shortly after 2026-12-09. The exact patched release is not yet listed by the official advisory. Keep this pin blocked until the release is listed, its signed SHASUMS manifest verifies against the pinned Node.js release keyring, and CI probes both binary and source artifacts."
   },
   "distribution": {
     "official_runtime_binaries_redistributed_by_project": false,

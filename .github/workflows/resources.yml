@@ -21,20 +21,36 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Fetch pinned Node.js release signing keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/nodejs-release-keys"
+          git -C "$RUNNER_TEMP/nodejs-release-keys" remote add origin https://github.com/nodejs/release-keys.git
+          git -C "$RUNNER_TEMP/nodejs-release-keys" fetch --depth=1 origin 481637f813e912c4aa3622d7964ab426c97b8e8d
+          git -C "$RUNNER_TEMP/nodejs-release-keys" checkout --detach FETCH_HEAD
+      - name: Detect published Node.js 24 security patch and verify signed checksums
+        run: node scripts/update-node-security-pin.mjs --check --keyring "$RUNNER_TEMP/nodejs-release-keys/gpg-only-active-keys/pubring.kbx"
       - name: Install exact web dependencies
         run: npm ci --ignore-scripts
       - name: Validate repository plan
         run: npm run validate:plan
       - name: Validate resource lock and negative cases
         run: npm run verify:resources
-      - name: Confirm strict security gate remains closed while upstream patch is pending
+      - name: Enforce strict security gate when the upstream patch is pinned
         shell: bash
         run: |
           set +e
           node scripts/verify-resources.mjs --strict-security
           code=$?
           set -e
-          test "$code" -eq 2
+          if [ "$code" -eq 0 ]; then
+            echo "Strict Node.js security gate passed."
+          elif [ "$code" -eq 2 ]; then
+            echo "::warning::The official Node.js 24.x security release is not published yet; C02 remains blocked."
+          else
+            exit "$code"
+          fi
       - name: Run resource-lock regression tests
         run: npm test
       - name: Download and verify official Go release
@@ -44,14 +60,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/privattice-resource-artifacts" "$RUNNER_TEMP/privattice-go"
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
           echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" | sha256sum --check
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.src.tar.gz" https://go.dev/dl/go1.27.5.src.tar.gz
+          echo "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779  $RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.src.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" -C "$RUNNER_TEMP/privattice-go"
           echo "$RUNNER_TEMP/privattice-go/go/bin" >> "$GITHUB_PATH"
       - name: Download and verify official Node.js release archive
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/node-v24.23.0-linux-x64.tar.xz" https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz
-          echo "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369  $RUNNER_TEMP/privattice-resource-artifacts/node-v24.23.0-linux-x64.tar.xz" | sha256sum --check
+          NODE_VERSION="$(jq -r '.runtimes.node.version' docs/engineering/toolchain-lock.json)"
+          NODE_BINARY_SHA256="$(jq -r '.runtimes.node.artifacts.linux_x64.sha256' docs/engineering/toolchain-lock.json)"
+          NODE_SOURCE_SHA256="$(jq -r '.runtimes.node.source.sha256' docs/engineering/toolchain-lock.json)"
+          NODE_BINARY="node-v${NODE_VERSION}-linux-x64.tar.xz"
+          NODE_SOURCE="node-v${NODE_VERSION}.tar.gz"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/$NODE_BINARY" "https://nodejs.org/dist/v${NODE_VERSION}/$NODE_BINARY"
+          echo "$NODE_BINARY_SHA256  $RUNNER_TEMP/privattice-resource-artifacts/$NODE_BINARY" | sha256sum --check
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/$NODE_SOURCE" "https://nodejs.org/dist/v${NODE_VERSION}/$NODE_SOURCE"
+          echo "$NODE_SOURCE_SHA256  $RUNNER_TEMP/privattice-resource-artifacts/$NODE_SOURCE" | sha256sum --check
       - name: Probe installed Node, npm and Go versions and re-check artifact bytes
         run: |
           node --version

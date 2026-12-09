@@ -9,7 +9,7 @@ Open-source local-first web application under [Apache-2.0](LICENSE). **Current i
 
 ## Clone and run the current workspace
 
-Prerequisites: Git and Node.js 24.23.0 (npm 11.21.3 included).
+Prerequisites: Git and Node.js 24.x (use the exact release pinned in .nvmrc; npm is bundled).
 
 ```sh
 git clone https://github.com/Parsa-Emami/Privattice.git

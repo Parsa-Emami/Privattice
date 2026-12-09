@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { validateRepository, validateResourceDescriptor, validateResourceLock, verifyDigest, strictSecurityBlocked } from '../../scripts/verify-resources.mjs';
 const root=new URL('../../',import.meta.url),readJson=async path=>JSON.parse(await readFile(new URL(path,root),'utf8'));
 test('C02 validates exact runtime pins, npm inventory, source-build routes and fixture hashes',async()=>{
- const r=await validateRepository();assert.deepEqual(r.errors,[]);assert.equal(r.packageCount,70);assert.ok(r.warnings.some(x=>x.includes('official security release')));assert.equal(r.lock.runtimes.go.version,'1.27.5');assert.equal(r.lock.runtimes.node.version,'24.23.0');
+ const r=await validateRepository();assert.deepEqual(r.errors,[]);assert.equal(r.packageCount,70);assert.equal(r.lock.runtimes.go.version,'1.27.5');assert.equal(r.lock.runtimes.node.version,(await readFile(new URL('.nvmrc',root),'utf8')).trim());assert.equal(strictSecurityBlocked(r.lock),r.lock.security_freshness.blocking);if(r.lock.security_freshness.blocking)assert.ok(r.warnings.some(x=>x.includes('security release')));else assert.equal(r.warnings.length,0);
  assert.ok(r.lock.runtimes.go.bootstrap.commands.some(x=>x.includes('sha256sum --check')));
  assert.ok(r.lock.runtimes.go.source.commands.some(x=>x.includes('sha256sum --check')));
  assert.ok(r.lock.runtimes.node.source.commands.some(x=>x.includes('sha256sum --check')));

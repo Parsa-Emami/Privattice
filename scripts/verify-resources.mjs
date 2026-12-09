@@ -36,7 +36,7 @@ function compareVersions(a,b){const x=String(a).split('.').map(Number),y=String(
 export function validateResourceLock(lock,packageJson,packageLock){
  const errors=[],warnings=[],fail=m=>errors.push(m);
  if(!isRecord(lock)||lock.schema_version!==1||lock.project!=='Privattice')return{errors:['unsupported resource lock schema or project identity'],warnings};
- if(!['verified','pending_node_security_release'].includes(lock.status))fail('resource lock status is invalid');
+ if(!['verified','pending_node_security_release','pending_runtime_probe'].includes(lock.status))fail('resource lock status is invalid');
  if(!isRecord(lock.policy)||lock.policy.exact_versions_required!==true||lock.policy.mutable_tags_allowed!==false||lock.policy.artifacts_require_sha256!==true||lock.policy.source_build_required!==true||lock.policy.no_paid_or_cloud_core_dependency!==true)fail('resource policy must require exact versions, immutable digests and a source-build route');
  const go=lock.runtimes?.go,node=lock.runtimes?.node;
  if(!isRecord(go)||!isExactVersion(go.version)||go.version_file!=='.go-version')fail('Go runtime pin or version-file reference is missing');
@@ -59,11 +59,12 @@ export function validateResourceLock(lock,packageJson,packageLock){
   if(!isRecord(npm)||!isExactVersion(npm.version)||npm.license!=='Artistic-2.0'||npm.version!==node.npm_version)fail('bundled npm version/license does not match the Node release record');
   const advisory=lock.security_freshness;
   if(!isRecord(advisory)||typeof advisory.blocking!=='boolean'||!isOfficialHttpsUrl(advisory.advisory_url))fail('Node.js security freshness status and official advisory are required');
-  else if(advisory.blocking)warnings.push('Node.js '+node.version+' is not security-current: an official security release for '+String(advisory.pinned_line)+' was announced for 2026-12-09. Re-pin the patched LTS release before C02 acceptance.');
+  else if(advisory.blocking)warnings.push(advisory.reason||('Node.js '+node.version+' is not security-current; pin the official patched LTS release before C02 acceptance.'));
  }
  if(!isRecord(packageJson)||!isRecord(packageLock)||packageLock.lockfileVersion!==3)fail('package.json and npm lockfile v3 are required');
  else{
-  if(packageJson.engines?.node!=='>=24.23.0 <25')fail('package.json Node engine range is not pinned to the supported Node 24 line');
+  const nodeMajor=Number(String(node?.version||'').split('.')[0]);const expectedNodeRange='>='+node?.version+' <'+(nodeMajor+1);
+  if(packageJson.engines?.node!==expectedNodeRange)fail('package.json Node engine range must match the exact pinned Node 24 release floor');
   if(packageJson.packageManager!=='npm@'+node?.npm_version)fail('packageManager must match the npm version bundled with Node');
   if(packageLock.packages?.['']?.engines?.node!==packageJson.engines.node)fail('package-lock root Node engine range is stale');
   for(const section of ['dependencies','devDependencies']){
@@ -124,8 +125,15 @@ export async function validateRepository(root=ROOT){
  for(const f of Object.values(lock.fixtures||{}))errors.push(...await validateFixtureManifest(root,f.manifest,f));
  return{errors,warnings,lock,packageCount:packages.length};
 }
-export async function verifyArtifactFiles(directory){
- const errors=[],files=[{path:'go1.27.5.linux-amd64.tar.gz',expected:'174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91'},{path:'node-v24.23.0-linux-x64.tar.xz',expected:'2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369'}];
+export async function verifyArtifactFiles(directory,lock){
+ const node=lock?.runtimes?.node,go=lock?.runtimes?.go;
+ if(!node||!go)throw new Error('runtime lock is required for artifact verification');
+ const errors=[],files=[
+  {path:'go'+go.version+'.linux-amd64.tar.gz',expected:go.artifacts.linux_amd64.sha256},
+  {path:'go'+go.version+'.src.tar.gz',expected:go.source.sha256},
+  {path:'node-v'+node.version+'-linux-x64.tar.xz',expected:node.artifacts.linux_x64.sha256},
+  {path:'node-v'+node.version+'.tar.gz',expected:node.source.sha256}
+ ];
  for(const file of files){try{const actual=sha256(await readFile(resolve(directory,file.path)));if(actual!==file.expected)errors.push(file.path+' checksum mismatch: '+actual);}catch(e){errors.push(file.path+' is unavailable: '+e.message);}}
  return errors;
 }
@@ -138,7 +146,7 @@ export function probeInstalledToolchains(lock,run=spawnSync){
 export function strictSecurityBlocked(lock){return lock.security_freshness?.blocking===true;}
 function parseArgs(args){const o={probe:false,strictSecurity:false,artifactsDir:null};for(let i=0;i<args.length;i++){if(args[i]==='--probe')o.probe=true;else if(args[i]==='--strict-security')o.strictSecurity=true;else if(args[i]==='--artifacts-dir'&&args[i+1])o.artifactsDir=args[++i];else throw new Error('Usage: node scripts/verify-resources.mjs [--probe] [--strict-security] [--artifacts-dir PATH]');}return o;}
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- try{const o=parseArgs(process.argv.slice(2)),r=await validateRepository();if(o.probe)r.errors.push(...probeInstalledToolchains(r.lock));if(o.artifactsDir)r.errors.push(...await verifyArtifactFiles(o.artifactsDir));
+ try{const o=parseArgs(process.argv.slice(2)),r=await validateRepository();if(o.probe)r.errors.push(...probeInstalledToolchains(r.lock));if(o.artifactsDir)r.errors.push(...await verifyArtifactFiles(o.artifactsDir,r.lock));
   if(r.errors.length){console.error('Privattice resource lock: FAILED');for(const e of r.errors)console.error('- '+e);process.exitCode=1;}
   else if(o.strictSecurity&&strictSecurityBlocked(r.lock)){console.error('Privattice resource lock: BLOCKED by pending official Node.js security release.');for(const w of r.warnings)console.error('- '+w);process.exitCode=2;}
   else{console.log('Privattice resource lock: PASS (metadata, npm inventory, fixture hashes and requested probes).');for(const w of r.warnings)console.warn('WARNING: '+w);console.log('Verified npm packages: '+r.packageCount);console.log('Engine execution: NOT PERFORMED; Go engine implementation begins at C03.');}

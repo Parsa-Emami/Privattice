@@ -6,8 +6,8 @@ C02 pins the web/runtime toolchain and records source-build routes. It does not 
 
 | Component | Exact pin | Role | License |
 |---|---:|---|---|
-| Node.js | 24.23.0 | Current web shell and CI | MIT |
-| npm | 11.21.3 | Bundled with Node.js 24.23.0 | Artistic-2.0 |
+| Node.js | Exact version in toolchain-lock.json | Current web shell and CI; Node 24 LTS line | MIT |
+| npm | Exact bundled version in toolchain-lock.json | Package manager | Artistic-2.0 |
 | Go | 1.27.5 | Pinned compiler for the planned engine | BSD-3-Clause |
 | Go bootstrap | 1.26.12 | Only needed to build Go 1.27.5 from source | BSD-3-Clause |
 | TypeScript | 7.0.2 | Web type checking | Apache-2.0 |
@@ -17,7 +17,7 @@ The exact binary/source URLs and SHA-256 values are in toolchain-lock.json. The 
 
 ## Reproduce the web build
 
-Use Node.js 24.23.0 and its bundled npm 11.21.3:
+Use the exact Node.js version in .nvmrc and its bundled npm:
 
 ```sh
 npm ci --ignore-scripts
@@ -30,7 +30,7 @@ The web shell does not execute the Go engine. Go is pinned now so the upcoming e
 
 ## Verify official Linux artifacts
 
-CI downloads the Go 1.27.5 Linux/amd64 archive and the Node.js 24.23.0 Linux/x64 archive from their official release hosts. It compares each downloaded byte stream with the pinned SHA-256 value, extracts Go, then probes:
+CI reads Go and Node.js versions, URLs and SHA-256 values from the resource lock. It downloads and verifies both binary and source archives, extracts Go, then probes:
 
 ```sh
 node --version
@@ -60,32 +60,15 @@ GOROOT_BOOTSTRAP=/opt/go ./src/make.bash
 
 Official source-build documentation: https://go.dev/doc/install/source
 
-## Build Node.js 24.23.0 from source
+## Build Node.js from source
 
-This is an optional toolchain rebuild route, not a requirement for ordinary Privattice development.
-
-```sh
-curl --fail --location --output node-v24.23.0.tar.gz https://nodejs.org/dist/v24.23.0/node-v24.23.0.tar.gz
-echo '5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e  node-v24.23.0.tar.gz' | sha256sum --check
-tar -xzf node-v24.23.0.tar.gz
-cd node-v24.23.0
-./configure
-make -j4
-```
-
-Official build instructions: https://github.com/nodejs/node/blob/v24.23.0/BUILDING.md
+The optional source-build commands and checksums are versioned in toolchain-lock.json. Use that record as the single source of truth; do not copy an old version or checksum from this guide.
 
 ## Security freshness gate
 
-Node.js 24.23.0 is the latest v24 release available in the official release records at the C02 review time and includes npm 11.21.3. However, the Node.js project announced a HIGH-severity security release for the 24.x line on or shortly after 2026-12-09.
+The Node.js 24.x line remains blocked until the official December 2026 security advisory lists the patched release, its PGP-signed SHASUMS manifest verifies against the pinned Node.js release-key keyring, and CI downloads and hashes both the Linux binary and source archive.
 
-Until the patched v24 release is published, update the exact Node version, bundled npm version, binary/source SHA-256 values, .nvmrc, package.json, package-lock root engine, runtime requirements, notices and CI downloads together. Then run:
-
-```sh
-npm run verify:resources -- --strict-security
-```
-
-The command intentionally exits with code 2 while the official security patch is pending. C02 must remain blocked until it exits successfully. Do not use the current temporary pin as a production security-current assertion.
+The updater is scripts/update-node-security-pin.mjs. It refuses to change pins unless the release is listed by the official advisory, the official release page identifies it as a security release, the exact release appears in the official distribution index, and the signed checksum manifest verifies against the pinned Node.js release keys. It updates the .nvmrc, package metadata, lockfile, toolchain lock, runtime requirements and notices together. It does not mark C02 verified or merge the PR; CI and evidence acceptance remain mandatory.
 
 Advisory: https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
 

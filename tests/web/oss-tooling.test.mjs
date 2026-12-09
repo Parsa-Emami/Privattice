@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { setup, supportedNode } from '../../scripts/oss-bootstrap.mjs';
 import { validate } from '../../scripts/roadmap.mjs';
-test('setup enforces the supported Node 24 floor and stops on failed install',()=>{
- assert.equal(supportedNode('v24.19.0'),false);assert.equal(supportedNode('v24.22.3'),false);assert.equal(supportedNode('v24.23.0'),true);assert.equal(supportedNode('v24.23.1'),true);assert.equal(supportedNode('v25.1.0'),false);assert.equal(supportedNode('not-a-version'),false);
- assert.throws(()=>setup(['--unknown']),/options/);assert.throws(()=>setup([],()=>({status:1}),'v24.22.3'),/24.23.0/);
+test('setup enforces the pinned Node 24 floor and stops on failed install',async()=>{
+ const minimum=(await readFile(new URL('../../.nvmrc',import.meta.url),'utf8')).trim();assert.equal(supportedNode('v24.22.3'),false);assert.equal(supportedNode(minimum),true);assert.equal(supportedNode('v25.1.0'),false);assert.equal(supportedNode('not-a-version'),false);
+ assert.throws(()=>setup(['--unknown']),/options/);assert.throws(()=>setup([],()=>({status:1}),'v24.22.3'),/24\./);
  const prior=process.env.npm_execpath;process.env.npm_execpath??='test-npm';let calls=0;assert.throws(()=>setup([],()=>{calls++;return{status:1};}),/failed/);assert.equal(calls,1);assert.equal(setup(['--check'],()=>{throw new Error('must not execute');}).executed,false);if(prior===undefined)delete process.env.npm_execpath;else process.env.npm_execpath=prior;
 });
 test('roadmap rejects absent resources, escaping paths and unproved completion',async()=>{
