@@ -1,19 +1,21 @@
 {
   "project": "Privattice",
   "date": "2026-12-09",
-  "base_commit": "22b715b35f18626969535eb5d37fe7d408a87c21",
-  "scope": "C01/C02 verification refresh. C01 was revalidated in current CI within its specification/fixture scope. C02 independent implementation checks pass, but its HIGH-severity Node.js 24.x advisory-linked release gate remains blocked. C03 has not started because verified C02 is a hard prerequisite.",
+  "base_commit": "49729c8a7743d42b28913192e8973884b6a277f4",
+  "scope": "C01 and C02 verification complete. C01 remains limited to its reference/fixture scope. C02 security/toolchain acceptance is verified on Node 24.24.0; all required CI workflows pass. C03 is now the active implementation task.",
   "core_tasks_verified": [
-    "C01"
+    "C01",
+    "C02"
   ],
   "commands": [
-    "node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx",
+    "node scripts/update-node-security-pin.mjs --check --keyring <pinned-nodejs-release-keyring>",
     "npm ci --ignore-scripts",
     "npm run validate:plan",
+    "node scripts/verify-reference.mjs",
     "npm run verify:resources",
     "npm test",
-    "download Go 1.27.5 binary and source; verify SHA-256",
-    "download Node.js 24.23.0 binary and source; verify SHA-256",
+    "download Go 1.27.5 Linux amd64 binary and source archives; sha256sum --check",
+    "download Node.js 24.24.0 Linux x64 binary and source archives; sha256sum --check",
     "node --version && npm --version && go version",
     "node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>",
     "node scripts/verify-resources.mjs --strict-security",
@@ -23,14 +25,13 @@
     "npm run package:web"
   ],
   "validation_results": "docs/evidence/C02.json",
-  "final_source_identity": "sha256:50c52c369f4896b8d06a1ad037c74ed8af2c93e6b7d00b89c24fad8c84b16598 (recomputed by web-foundation CI on 22b715b35f18626969535eb5d37fe7d408a87c21).",
+  "final_source_identity": "sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc (computed by web-foundation CI on 49729c8a7743d42b28913192e8973884b6a277f4).",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C02",
-  "next_command": "node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx",
-  "continuation": "Latest PR head 22b715b35f18626969535eb5d37fe7d408a87c21 has source identity sha256:50c52c369f4896b8d06a1ad037c74ed8af2c93e6b7d00b89c24fad8c84b16598. Current CI: plan consistency PASS, contracts PASS, web foundation PASS, resource-lock FAILURE AS EXPECTED at the final security gate. C01 historical evidence remains valid only for the six-step reference specification and nine synthetic fixtures; the current C02 CI re-ran node scripts/verify-reference.mjs and passed 25/25 Node tests and 2/2 browser tests. C02 resource metadata, 70 npm package inventory, Go/Node binary+source checksums, runtime probes, build, clone/setup/startup and packaging passed. The official Node.js distribution index now lists v24.24.0 dated Dec 7 with security=true, but the Dec 9 HIGH-severity advisory announces releases on or shortly after Dec 9 and does not link that pre-window version as its patch. Keep the pinned runtime unchanged; do not infer that v24.24.0 fixes the Dec 9 advisory. The updater remains pending and the required resource-lock gate exits 2. C03 is not implemented and remains blocked by C02.",
+  "next_task": "C03",
+  "next_command": "npm run plan -- show C03",
+  "continuation": "C01 and C02 are verified. C02 source commit 49729c8a7743d42b28913192e8973884b6a277f4 has identity sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc. Final CI all passed: plan consistency #48276580892, contracts #48276580812, resource-lock #48276580855, web-foundation #48276580876. Node 24.24.0 PGP signature was verified with the pinned release keyring; Go/Node binary and source hashes and installed runtime probes passed. C01 was revalidated in the current source tree. Next implement C03: Go engine bootstrap, loopback process supervisor, same-origin typed engine metadata/health, graceful shutdown, crash/cancellation/occupied-port/partial-setup tests. Do not claim domain engine features, persistence, graph operations, restart/restore or core readiness.",
   "blockers": [
-    "Exact Node.js 24.x release linked to the December 9 HIGH-severity advisory and signed SHASUMS manifest are still required. Distribution index v24.24.0 (2026-12-07, security=true) predates the announced window and is not accepted as the advisory's patch.",
-    "C03 requires verified C02 evidence; no Go module, engine entry point, C03 fixtures or local supervisor files exist yet."
+    "C03 implementation and acceptance tests are pending; domain engine is not yet implemented."
   ]
 }

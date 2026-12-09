@@ -1,21 +1,20 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "22b715b35f18626969535eb5d37fe7d408a87c21",
-  "readiness": "WEB_FOUNDATION",
+  "reviewed_commit": "49729c8a7743d42b28913192e8973884b6a277f4",
+  "readiness": "TOOLCHAIN_VERIFIED",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
     "roadmap browser",
     "local bounded JSON structure preview",
     "C01 clone-to-value reference contract, nine hash-pinned synthetic fixtures, standalone validator and regression coverage",
-    "C02: exact Go/Node/npm resource pins, 70-package npm integrity/license inventory, four official artifact digest checks, PGP-verified Node.js security updater, runtime probes, stable source identity, and a fail-closed required CI acceptance gate that runs after independent checks"
+    "C02 VERIFIED: exact Go 1.27.5 and Node.js 24.24.0/npm 11.21.3 pins, 70-package integrity/license inventory, signed Node release provenance, binary/source SHA-256 checks, runtime probes and passing fail-closed CI."
   ],
   "engine": "not implemented",
-  "next_task": "C02",
-  "next_command": "node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx",
+  "next_task": "C03",
+  "next_command": "npm run plan -- show C03",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C02: Node.js December 9, 2026 HIGH-severity advisory has no exact patched 24.x release linked yet. The official index contains v24.24.0 dated Dec 7 with security=true, but it predates the advisory window and is not identified as that advisory's patch. Keep C02 blocked until the exact advisory-linked release and signed manifest are verified and CI passes.",
-    "C03: blocked by its mandatory verified-C02 dependency; no Go engine or supervisor implementation exists yet."
+    "C03: the Go domain runtime and unified local supervisor are not yet implemented; implement and verify N03 before claiming local engine readiness."
   ]
 }

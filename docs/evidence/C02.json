@@ -3,25 +3,25 @@
   "project": "Privattice",
   "date": "2026-12-09",
   "commit_id": "C02",
-  "status": "blocked_pending_node_security_release",
-  "passed": false,
+  "status": "verified",
+  "passed": true,
   "planning_template": false,
   "scope": "C02 reproducible resource/toolchain metadata, exact web dependency inventory, source-build instructions, fixture integrity, artifact SHA-256 verification and installed toolchain version probes. No Go domain engine is implemented or executed.",
-  "tested_commit": "22b715b35f18626969535eb5d37fe7d408a87c21",
-  "source_identity": "sha256:50c52c369f4896b8d06a1ad037c74ed8af2c93e6b7d00b89c24fad8c84b16598",
-  "source_identity_method": "scripts/source_identity.py executed by web-foundation CI on 22b715b35f18626969535eb5d37fe7d408a87c21; it produced the same source identity as the implementation commit because evidence/progress/project-state/requirements/session-handoff metadata are excluded.",
+  "tested_commit": "49729c8a7743d42b28913192e8973884b6a277f4",
+  "source_identity": "sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc",
+  "source_identity_method": "scripts/source_identity.py executed by web-foundation CI on 49729c8a7743d42b28913192e8973884b6a277f4; it computed sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc. Evidence/progress/project-state/requirements/session-handoff metadata are excluded from the source identity.",
   "pull_request": {
     "number": 14,
     "url": "https://github.com/Parsa-Emami/Privattice/pull/14",
     "state": "open",
     "merged": false,
-    "head_sha": "22b715b35f18626969535eb5d37fe7d408a87c21",
+    "head_sha": "49729c8a7743d42b28913192e8973884b6a277f4",
     "base_branch": "main",
     "base_sha": "a20b07b17f676af3d92af197628a4d3d4365d113"
   },
   "main_branch_updated": false,
   "tools": {
-    "node": "v24.23.0",
+    "node": "v24.24.0",
     "npm": "11.21.3",
     "go": "go version go1.27.5 linux/amd64",
     "typescript": "7.0.2",
@@ -40,11 +40,16 @@
       "bootstrap_linux_amd64_sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f"
     },
     "node": {
-      "version": "24.23.0",
+      "version": "24.24.0",
       "npm": "11.21.3",
       "license": "MIT",
-      "linux_x64_sha256": "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369",
-      "source_sha256": "5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e",
+      "release_date": "2026-12-09",
+      "distribution_index_date": "2026-12-07",
+      "linux_x64_sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+      "source_sha256": "df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180",
+      "signer_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+      "release_page": "https://github.com/nodejs/node/releases/tag/v24.24.0",
+      "release_changelog": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
       "support_stage": "Maintenance LTS",
       "support_end": "2028-04-30"
     }
@@ -70,28 +75,48 @@
       "provenance": "repository_authored_synthetic"
     }
   },
+  "security_release_verification": {
+    "advisory_url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+    "release_page": "https://github.com/nodejs/node/releases/tag/v24.24.0",
+    "immutable_release_changelog": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
+    "distribution_index_url": "https://nodejs.org/dist/index.json",
+    "distribution_index_security": true,
+    "lts": "Krypton",
+    "signed_manifest": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc",
+    "pgp_signature_verified": true,
+    "signer_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "verification_run_id": 48274769698,
+    "verification_run_url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48274769698",
+    "verification_run_note": "The discovery step verified the immutable release changelog and PGP signature and emitted both exact digests. The run's final required gate correctly requested the pin update (exit 3); after synchronized pins were committed, the final resource-lock run passed."
+  },
   "results": {
     "plan_consistency": "PASS",
     "contracts": "PASS",
     "resource_lock_metadata_and_negative_cases": "PASS",
-    "node_security_release_discovery": "PENDING for the specific 2026-12-09 advisory. The official distribution index also lists v24.24.0 dated 2026-12-07 with security=true, but that entry predates the announced 2026-12-09 release window and is not linked as the exact release by the 2026-12-09 advisory. The updater's advisory-link and release-date-floor checks therefore do not accept it.",
+    "node_security_release_discovery": "PASS — v24.24.0 verified from immutable official changelog",
     "pinned_release_keyring_checkout": "PASS",
+    "signed_checksum_manifest": {
+      "status": "PASS",
+      "signer_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+      "linux_x64_sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+      "source_sha256": "df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180"
+    },
     "strict_security_gate": {
-      "status": "BLOCKED_AS_EXPECTED",
-      "exit_code": 2,
-      "required_workflow_conclusion": "FAILURE_AS_EXPECTED",
-      "reason": "The exact Node.js 24.x release for the December 9 HIGH-severity advisory has not yet been identified through the required advisory-linked release page and verified signed checksum manifest. CI completes independent checks, then correctly fails closed with exit 2."
+      "status": "PASS",
+      "exit_code": 0,
+      "required_workflow_conclusion": "SUCCESS",
+      "reason": "The synchronized Node.js v24.24.0 pin is marked security=true in the official distribution index; signed checksums, exact binary/source artifacts and installed runtime versions were independently verified."
     },
     "go_binary_download_sha256": "PASS",
     "go_source_download_sha256": "PASS",
     "node_binary_download_sha256": "PASS",
     "node_source_download_sha256": "PASS",
     "installed_runtime_probes": "PASS",
-    "node": "v24.23.0",
+    "node": "v24.24.0",
     "npm": "11.21.3",
     "go": "go version go1.27.5 linux/amd64",
     "node_tests": {
-      "passed": 25,
+      "passed": 27,
       "failed": 0
     },
     "web_build": "PASS",
@@ -99,45 +124,44 @@
       "passed": 2,
       "failed": 0
     },
-    "clean_clone_setup_startup": "PASS",
+    "clean_clone_setup_startup": "PASS — real git clone, npm run setup and web startup",
     "clone_core_ready": false,
-    "release_packaging": "PASS",
-    "resource_lock_ci": "FAILURE_AS_EXPECTED_SECURITY_BLOCKER",
+    "release_packaging": "PASS — web-only artifact uploaded",
+    "resource_lock_ci": "PASS",
     "fail_closed_workflow_policy": "PASS",
-    "C01_reference_contract_revalidation": "PASS in the current C02 web-foundation CI; node scripts/verify-reference.mjs completed and the 25-test suite passed. Historical C01 evidence remains tied to its original tested source and its specification/fixture-only scope."
+    "C01_reference_contract_revalidation": "PASS — node scripts/verify-reference.mjs completed; C01's nine synthetic fixture hashes and expected outputs were revalidated."
   },
   "ci_runs": [
     {
-      "name": "resource-lock",
-      "run_id": 48262741980,
-      "conclusion": "failure_expected_security_blocker",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741980",
-      "detail": "25/25 regression tests, resource validation, Go/Node binary and source SHA-256 checks and runtime probes passed. Final required security gate exited 2 because no exact Node.js 24.x release linked to the 2026-12-09 HIGH-severity advisory has passed the updater's eligibility checks."
-    },
-    {
       "name": "plan-consistency",
-      "run_id": 48262741682,
+      "run_id": 48276580892,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741682"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580892"
     },
     {
       "name": "contracts",
-      "run_id": 48262741725,
+      "run_id": 48276580812,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741725"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580812"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 48276580855,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580855"
     },
     {
       "name": "web-foundation",
-      "run_id": 48262741648,
+      "run_id": 48276580876,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741648"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580876"
     }
   ],
   "commands": [
     {
       "command": "node scripts/update-node-security-pin.mjs --check --keyring <pinned-nodejs-release-keyring>",
       "exit_code": 0,
-      "output": "Node.js 24.x security release: PENDING. Official advisory does not yet list a newer patched v24 release."
+      "output": "No newer HIGH-severity v24 release than the synchronized 24.24.0 pin."
     },
     {
       "command": "npm ci --ignore-scripts",
@@ -147,43 +171,47 @@
     {
       "command": "npm run validate:plan",
       "exit_code": 0,
-      "output": "Plan consistency passed."
+      "output": "Validated 40 detailed tasks, dependencies, resources, references and progress."
+    },
+    {
+      "command": "node scripts/verify-reference.mjs",
+      "exit_code": 0,
+      "output": "PASS; nine C01 synthetic fixtures and all expected outputs validated."
     },
     {
       "command": "npm run verify:resources",
       "exit_code": 0,
-      "output": "Validated 70 npm package records, exact versions, official registry URLs, SHA-512 integrity, SPDX licenses and C01/C02 fixture hashes."
+      "output": "Validated 70 npm package records, exact versions, registry URLs, SHA-512 integrity, SPDX licenses and C01/C02 fixture hashes."
     },
     {
       "command": "npm test",
       "exit_code": 0,
-      "output": "25 tests passed; 0 failed, including regression coverage for the final fail-closed CI gate and patched/pending lock states."
+      "output": "27 tests passed; 0 failed."
     },
     {
       "command": "download Go 1.27.5 Linux amd64 binary and source archives; sha256sum --check",
       "exit_code": 0,
-      "output": "Official binary and source archive checks passed."
+      "output": "Official binary and source archive digests passed."
     },
     {
-      "command": "download Node.js 24.23.0 Linux x64 binary and source archives; sha256sum --check",
+      "command": "download Node.js 24.24.0 Linux x64 binary and source archives; sha256sum --check",
       "exit_code": 0,
-      "output": "Both official binary and source archive SHA-256 checks passed."
+      "output": "Both official artifact digests passed."
     },
     {
       "command": "node --version && npm --version && go version",
       "exit_code": 0,
-      "output": "v24.23.0; 11.21.3; go version go1.27.5 linux/amd64."
+      "output": "v24.24.0; 11.21.3; go version go1.27.5 linux/amd64."
     },
     {
       "command": "node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>",
       "exit_code": 0,
-      "output": "All four downloaded artifact digests and installed runtime versions matched the lock."
+      "output": "All four Go/Node artifact digests and installed runtime versions matched the lock."
     },
     {
       "command": "node scripts/verify-resources.mjs --strict-security",
-      "exit_code": 2,
-      "expected_exit_code": 2,
-      "output": "Correctly blocked because the official Node.js 24.x HIGH-severity security patch is not yet listed."
+      "exit_code": 0,
+      "output": "Strict Node.js security gate passed."
     },
     {
       "command": "npm run build",
@@ -198,18 +226,12 @@
     {
       "command": "npm run test:clone",
       "exit_code": 0,
-      "output": "Real Git clone, setup and web startup passed; coreReady=false."
+      "output": "Real Git clone -> npm run setup -> web startup passed; coreReady=false."
     },
     {
       "command": "npm run package:web",
       "exit_code": 0,
-      "output": "Web release package generated successfully."
-    },
-    {
-      "command": "resource-lock required CI status",
-      "exit_code": 2,
-      "expected_exit_code": 2,
-      "output": "All independent checks completed; final C02 security acceptance step failed closed because the announced Node.js 24.x HIGH-severity patch remains unpublished/unlisted."
+      "output": "Web-only release package generated and uploaded."
     }
   ],
   "source_build_routes": {
@@ -236,83 +258,60 @@
   "restart_restore_executed": false,
   "core_ready": false,
   "market_validation": "UNVALIDATED",
-  "blockers": [
-    {
-      "id": "C02-NODE-SECURITY-RELEASE",
-      "severity": "HIGH",
-      "status": "external_release_pending",
-      "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
-      "affected_lines": [
-        "22.x",
-        "24.x",
-        "26.x"
-      ],
-      "pinned_line": "24.x",
-      "pinned_version": "24.23.0",
-      "announced_window": "on or shortly after 2026-12-09",
-      "last_checked_by_ci": "2026-12-09T08:38:48Z",
-      "required_action": "Wait for the exact Node.js 24.x release linked from the December 9 advisory and dated on/after its announced release window. Then run scripts/update-node-security-pin.mjs --check with the pinned active release-key keyring; if it verifies the signed manifest, apply the synchronized pins and rerun all workflows. C02 cannot be accepted or PR #14 merged before every required status passes.",
-      "observed_distribution_index": {
-        "url": "https://nodejs.org/dist/index.json",
-        "checked_at": "2026-12-09T09:27:00Z",
-        "entries": [
-          {
-            "version": "24.24.0",
-            "date": "2026-12-07",
-            "security": true
-          },
-          {
-            "version": "24.23.0",
-            "date": "2026-11-30",
-            "security": false
-          }
-        ],
-        "interpretation": "The 24.24.0 entry is an official security-marked release, but it predates the December 9 announced release window and is not linked by the December 9 advisory as its exact patched release. Do not infer it fixes the newly announced HIGH-severity issues or bypass the updater's date/advisory/signature checks."
-      }
-    }
-  ],
-  "acceptance_note": "C01 remains VERIFIED within its documented specification/fixture-integrity scope. Current CI revalidated its reference contract while running C02: plan consistency, contracts and web foundation pass; 25/25 Node tests, 2/2 browser tests, build, clean clone/setup/startup, packaging and Go/Node binary+source SHA-256/runtime probes pass. C02 remains BLOCKED: the official December 9 Node.js advisory announces HIGH-severity 24.x fixes on or shortly after December 9 but does not yet identify an exact patched 24.x release. The official distribution index lists v24.24.0 dated December 7 with security=true, but this predates the announced window and is not linked by the December 9 advisory; it must not be assumed to fix the newly announced issues. The updater correctly reports pending and the resource-lock required status fails closed with exit 2. C03 has not started because its mandatory dependency C02 is not verified.",
-  "latest_ci_head": "22b715b35f18626969535eb5d37fe7d408a87c21",
-  "latest_ci_checked_at": "2026-12-09T08:38:48Z",
+  "blockers": [],
+  "acceptance_note": "C01 and C02 are VERIFIED within their documented scopes. C01 proves the six-step reference contract and nine synthetic fixtures only. C02 proves reproducible resource pins, npm inventory, signed Node.js 24.24.0 release provenance, Go/Node binary and source integrity, installed toolchain probes, 27 regression tests, browser checks, clean clone/setup/web startup and packaging. C02 does not implement or execute the Go domain engine, durable storage, graph queries, restart/restore, or full product workflows. C03 is now unblocked and is the next implementation task.",
+  "latest_ci_head": "49729c8a7743d42b28913192e8973884b6a277f4",
+  "latest_ci_checked_at": "2026-12-09T10:01:22Z",
   "latest_ci_runs": [
     {
-      "name": "resource-lock",
-      "run_id": 48262741980,
-      "conclusion": "failure_expected_security_blocker",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741980",
-      "detail": "25/25 regression tests, resource validation, Go/Node binary and source SHA-256 checks and runtime probes passed. Final required security gate exited 2 because no exact Node.js 24.x release linked to the 2026-12-09 HIGH-severity advisory has passed the updater's eligibility checks."
-    },
-    {
       "name": "plan-consistency",
-      "run_id": 48262741682,
+      "run_id": 48276580892,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741682"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580892"
     },
     {
       "name": "contracts",
-      "run_id": 48262741725,
+      "run_id": 48276580812,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741725"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580812"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 48276580855,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580855"
     },
     {
       "name": "web-foundation",
-      "run_id": 48262741648,
+      "run_id": 48276580876,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48262741648"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580876"
     }
   ],
   "external_sources_checked": [
     {
       "name": "Node.js December 9, 2026 security advisory",
       "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
-      "checked_at": "2026-12-09T09:27:00Z",
-      "observation": "Announces HIGH-severity fixes for 22.x, 24.x and 26.x; says releases will be available on or shortly after December 9; no exact patched 24.x version is linked in the advisory content checked."
+      "checked_at": "2026-12-09T10:01:22Z",
+      "observation": "Announces HIGH-severity fixes for 22.x, 24.x and 26.x on or shortly after December 9."
+    },
+    {
+      "name": "Node.js v24.24.0 immutable release changelog",
+      "url": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
+      "checked_at": "2026-12-09T10:01:22Z",
+      "observation": "The immutable v24.24.0 release-tag changelog identifies a 2026-12-09 HIGH-severity security release."
     },
     {
       "name": "Node.js official distribution index",
       "url": "https://nodejs.org/dist/index.json",
-      "checked_at": "2026-12-09T09:27:00Z",
-      "observation": "Lists v24.24.0 dated December 7 with security=true and v24.23.0 dated November 30 with security=false. The former predates the December 9 advisory window and is not accepted as that advisory's patch."
+      "checked_at": "2026-12-09T10:01:22Z",
+      "observation": "Exact v24.24.0 entry is security=true and LTS=Krypton; index artifact date is 2026-12-07."
+    },
+    {
+      "name": "Node.js signed checksums",
+      "url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc",
+      "checked_at": "2026-12-09T10:01:22Z",
+      "observation": "PGP signature verified by gpgv against pinned release-keyring; exact binary and source SHA-256 values recorded above."
     }
   ]
 }

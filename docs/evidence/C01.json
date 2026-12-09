@@ -178,5 +178,29 @@
   "core_ready": false,
   "market_validation": "UNVALIDATED",
   "protected_paths_changed": [],
-  "source_identity_scope_note": "This identity records the C01 implementation source tree tested at the PR head; the merge commit has the same source tree. The later evidence/progress bookkeeping commit retains this historical tested-source identity."
+  "source_identity_scope_note": "This identity records the C01 implementation source tree tested at the PR head; the merge commit has the same source tree. The later evidence/progress bookkeeping commit retains this historical tested-source identity.",
+  "revalidation": {
+    "tested_commit": "49729c8a7743d42b28913192e8973884b6a277f4",
+    "source_identity": "sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc",
+    "checked_at": "2026-12-09T10:01:22Z",
+    "ci_runs": [
+      {
+        "name": "web-foundation",
+        "run_id": 48276580876,
+        "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580876"
+      },
+      {
+        "name": "resource-lock",
+        "run_id": 48276580855,
+        "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48276580855"
+      }
+    ],
+    "results": {
+      "reference_contract": "PASS",
+      "synthetic_fixtures": "9/9 PASS",
+      "node_tests": "27/27 PASS",
+      "browser_tests": "2/2 PASS"
+    },
+    "scope_note": "This revalidation confirms C01's reference specification and fixture integrity in the current C02 source tree; it does not expand C01 into engine, persistence, graph, simulation or restore acceptance."
+  }
 }
