@@ -13,7 +13,7 @@ const FILES=['.nvmrc','package.json','package-lock.json','docs/engineering/toolc
 function exactVersion(v){return typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);}
 export function compareVersions(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0);}return 0;}
 export function parseAdvisoryNode24Version(html,currentVersion){
- const versions=[...String(html).matchAll(/(?:Node\.js\s+)?v?(24\.\d+\.\d+)/gi)].map(m=>m[1]).filter(v=>exactVersion(v)&&compareVersions(v,currentVersion)>0);
+ const versions=[...String(html).matchAll(/href=[\"'][^\"']*\\/blog\\/release\\/v(24\\.\\d+\\.\\d+)[\"']/gi)].map(m=>m[1]).filter(v=>exactVersion(v)&&compareVersions(v,currentVersion)>0);
  versions.sort(compareVersions);return versions.at(-1)||null;
 }
 export function parseChecksumManifest(text){

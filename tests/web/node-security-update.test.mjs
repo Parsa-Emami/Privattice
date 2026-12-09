@@ -5,7 +5,8 @@ import { ADVISORY_URL, RELEASE_KEYS_COMMIT, compareVersions, parseAdvisoryNode24
 const root=new URL('../../',import.meta.url),read=async path=>readFile(new URL(path,root),'utf8');
 const hashA='a'.repeat(64),hashB='b'.repeat(64);
 test('advisory parser accepts only a newer exact Node 24 release',()=>{
- assert.equal(parseAdvisoryNode24Version('Node.js v24.23.1 (LTS)','24.23.0'),'24.23.1');
+ assert.equal(parseAdvisoryNode24Version('<a href=\"/en/blog/release/v24.23.1\">Node.js v24.23.1 (LTS)</a>','24.23.0'),'24.23.1');
+ assert.equal(parseAdvisoryNode24Version('Node.js v24.23.1 is mentioned in plain text but is not linked as an official release','24.23.0'),null);
  assert.equal(parseAdvisoryNode24Version('Node.js v24.23.0 (LTS)','24.23.0'),null);
  assert.equal(parseAdvisoryNode24Version('Node.js v26.14.0 (LTS)','24.23.0'),null);
  assert.equal(parseAdvisoryNode24Version('The project will release new versions of 26.x, 24.x and 22.x','24.23.0'),null);
