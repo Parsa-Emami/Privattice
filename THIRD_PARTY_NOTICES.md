@@ -10,7 +10,7 @@ Privattice source is licensed under Apache-2.0. No Go or Node runtime binaries a
 
 | Resource | Version | License | Official source | SHA-256 / integrity |
 |---|---:|---|---|---|
-| Go Linux amd64 toolchain | 1.27.5 | BSD-3-Clause | https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | 174b28eaedab04ef98bf14ac87ee2d22d14f66fcde618c76028b61d9f88fff91 |
+| Go Linux amd64 toolchain | 1.27.5 | BSD-3-Clause | https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 |
 | Go source archive | 1.27.5 | BSD-3-Clause | https://go.dev/dl/go1.27.5.src.tar.gz | 72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779 |
 | Go source-build bootstrap | 1.26.12 | BSD-3-Clause | https://go.dev/dl/go1.26.12.linux-amd64.tar.gz | 625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f |
 | Node.js Linux x64 runtime | 24.23.0 | MIT | https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz | 2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369 |

@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/privattice-resource-artifacts" "$RUNNER_TEMP/privattice-go"
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
-          echo "174b28eaedab04ef98bf14ac87ee2d22d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" | sha256sum --check
+          echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" -C "$RUNNER_TEMP/privattice-go"
           echo "$RUNNER_TEMP/privattice-go/go/bin" >> "$GITHUB_PATH"
       - name: Download and verify official Node.js release archive

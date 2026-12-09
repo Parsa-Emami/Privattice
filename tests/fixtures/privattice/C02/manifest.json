@@ -15,7 +15,7 @@
       "path": "tests/fixtures/privattice/C02/resource-valid-go.json",
       "role": "positive",
       "description": "Valid immutable official runtime descriptor.",
-      "sha256": "sha256:34bd95dc12d2c8a18547a81cd0032b2e290d7b63618d695814682100ef28b0cf",
+      "sha256": "sha256:28404e400d938536d8f669df1d6a24d4bb289e470f8ac15279d128368b1f285c",
       "provenance": "repository_authored_synthetic",
       "license": "Apache-2.0"
     },

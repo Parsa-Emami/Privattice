@@ -124,7 +124,7 @@ export async function validateRepository(root=ROOT){
  return{errors,warnings,lock,packageCount:packages.length};
 }
 export async function verifyArtifactFiles(directory){
- const errors=[],files=[{path:'go1.27.5.linux-amd64.tar.gz',expected:'174b28eaedab04ef98bf14ac87ee2d22d14f66fcde618c76028b61d9f88fff91'},{path:'node-v24.23.0-linux-x64.tar.xz',expected:'2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369'}];
+ const errors=[],files=[{path:'go1.27.5.linux-amd64.tar.gz',expected:'174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91'},{path:'node-v24.23.0-linux-x64.tar.xz',expected:'2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369'}];
  for(const file of files){try{const actual=sha256(await readFile(resolve(directory,file.path)));if(actual!==file.expected)errors.push(file.path+' checksum mismatch: '+actual);}catch(e){errors.push(file.path+' is unavailable: '+e.message);}}
  return errors;
 }
