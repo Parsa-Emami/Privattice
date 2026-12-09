@@ -53,4 +53,8 @@ jobs:
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/node-v24.23.0-linux-x64.tar.xz" https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz
           echo "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369  $RUNNER_TEMP/privattice-resource-artifacts/node-v24.23.0-linux-x64.tar.xz" | sha256sum --check
       - name: Probe installed Node, npm and Go versions and re-check artifact bytes
-        run: node scripts/verify-resources.mjs --probe --artifacts-dir "$RUNNER_TEMP/privattice-resource-artifacts"
+        run: |
+          node --version
+          npm --version
+          go version
+          node scripts/verify-resources.mjs --probe --artifacts-dir "$RUNNER_TEMP/privattice-resource-artifacts"
