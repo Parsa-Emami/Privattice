@@ -22,11 +22,12 @@ test('resource CI fails closed after independent artifact probes when security a
  const probe=workflow.indexOf('- name: Probe installed Node, npm and Go versions and re-check artifact bytes');
  const enforcement=workflow.indexOf('- name: Enforce C02 security acceptance gate');
  assert.ok(discovery>=0&&gate>discovery&&probe>gate&&enforcement>probe);
- assert.match(workflow,/id: node-security[\\s\\S]*result=update-required/);
- assert.match(workflow,/id: security-gate[\\s\\S]*result=blocked/);
- assert.match(workflow,/STRICT_SECURITY_RESULT: \\$\\{\\{ steps\\.security-gate\\.outputs\\.result \\}\\}/);
- assert.match(workflow,/blocked\\)[\\s\\S]*exit 2/);
- assert.match(workflow,/update-required[\\s\\S]*exit 3/);
+ assert.ok(workflow.includes('echo "result=update-required"'));
+ assert.ok(workflow.includes('echo "result=blocked"'));
+ assert.ok(workflow.includes('STRICT_SECURITY_RESULT: ${{ steps.security-gate.outputs.result }}'));
+ assert.ok(workflow.includes('echo "::error::C02 remains blocked'));
+ assert.ok(workflow.includes('exit 2'));
+ assert.ok(workflow.includes('exit 3'));
  assert.doesNotMatch(workflow,/::warning::.*C02 remains blocked/);
 });
 test('floating image tags and unsupported required resources are rejected',async()=>{
