@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Privattice",
-  "status": "pending_runtime_probe",
+  "status": "verified",
   "reviewed_on": "2026-12-09",
   "policy": {
     "exact_versions_required": true,
@@ -180,7 +180,7 @@
     }
   },
   "security_freshness": {
-    "status": "patched_release_pinned",
+    "status": "verified",
     "checked_on": "2026-12-09",
     "advisory_url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
     "affected_release_lines": [
@@ -193,7 +193,7 @@
     "pinned_version": "24.24.0",
     "pinned_version_release_date": "2026-12-09",
     "blocking": false,
-    "reason": "The official Node.js 24.x HIGH-severity security release is documented in the immutable nodejs/node release-tag changelog, the distribution index marks it security=true, and its signed checksum manifest was verified against the pinned Node.js release keyring. C02 final acceptance still requires CI artifact downloads, runtime probes, regression tests and evidence refresh.",
+    "reason": "Node.js v24.24.0 is the official 2026-12-09 HIGH-severity 24.x security release. The immutable release-tag changelog and security=true Krypton LTS distribution entry were checked; the SHASUMS256 PGP signature was verified against the pinned release keyring. C02 CI downloaded and SHA-256-verified the Linux x64 binary and source archive, probed Node v24.24.0/npm 11.21.3 and Go 1.27.5, passed 27/27 regression tests, and passed the final strict-security gate.",
     "distribution_index_date": "2026-12-07",
     "release_page": "https://github.com/nodejs/node/releases/tag/v24.24.0",
     "release_changelog": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
@@ -201,7 +201,15 @@
     "release_source_verification": "immutable-tag-changelog",
     "release_source_date": "2026-12-09",
     "release_signature_verified": true,
-    "signer_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
+    "signer_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "verified_at": "2026-12-09T09:54:20Z",
+    "verified_source_commit": "1eebeab4a65983038841bfb3e39bd01fd72f83e8",
+    "verified_ci_runs": {
+      "resource_lock": 48275464932,
+      "web_foundation": 48275464747,
+      "plan_consistency": 48275464991,
+      "contracts": 48275464769
+    }
   },
   "distribution": {
     "official_runtime_binaries_redistributed_by_project": false,

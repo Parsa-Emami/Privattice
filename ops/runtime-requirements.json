@@ -56,5 +56,5 @@
       "paid_or_cloud_required": false
     }
   ],
-  "security_note": "Node.js 24.24.0 is the official patched 24.x HIGH-severity security release. Its immutable release-tag changelog was verified and its signed SHASUMS manifest was verified with the pinned Node.js release keyring; C02 acceptance remains pending runtime/artifact probes and CI."
+  "security_note": "Node.js 24.24.0 is the official patched 24.x HIGH-severity security release. Its immutable release-tag changelog was verified and its signed SHASUMS manifest was verified with the pinned Node.js release keyring. C02 CI independently downloaded and SHA-256-verified both the Linux x64 binary and source archive, probed Node v24.24.0/npm 11.21.3 and Go 1.27.5, and passed the strict-security acceptance gate."
 }
