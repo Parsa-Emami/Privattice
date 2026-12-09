@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "optional-report-importer",
+  "kind": "optional_tool",
+  "required": false,
+  "supported": false,
+  "status": "not_selected",
+  "reason": "Optional report-import convenience is outside the core workflow and must never become a mandatory paid or cloud prerequisite.",
+  "paid_or_cloud_required": false,
+  "provenance": "repository_policy"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "missing-license-runtime",
+  "kind": "runtime",
+  "required": true,
+  "supported": true,
+  "version": "1.2.3",
+  "source_url": "https://example.invalid/runtime-1.2.3.tar.gz",
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "provenance": "synthetic_negative_fixture"
+}

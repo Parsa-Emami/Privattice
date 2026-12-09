@@ -2,7 +2,7 @@
 
 ## Runnable today
 
-Install Git and Node 24.19+ within Node 24 (npm bundled), then:
+Install Git and Node.js 24.23.0 (npm 11.21.3 bundled), then:
 
 ```sh
 git clone https://github.com/Parsa-Emami/Privattice.git

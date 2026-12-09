@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "checksum-mismatch",
+  "kind": "artifact",
+  "required": true,
+  "supported": true,
+  "version": "1.2.3",
+  "source_url": "https://example.invalid/artifact.tar.gz",
+  "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "actual_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "license": "MIT",
+  "provenance": "synthetic_negative_fixture"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "synthetic-engine-image",
+  "kind": "image",
+  "required": true,
+  "supported": true,
+  "reference": "ghcr.io/example/privattice-engine:latest",
+  "version": "latest",
+  "source_url": "https://ghcr.io/example/privattice-engine",
+  "sha256": null,
+  "license": "Apache-2.0",
+  "provenance": "synthetic_negative_fixture"
+}

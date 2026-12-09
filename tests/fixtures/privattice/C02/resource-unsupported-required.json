@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "unsupported-required-provider",
+  "kind": "provider",
+  "required": true,
+  "supported": false,
+  "version": "1.0.0",
+  "source_url": "https://example.invalid/provider",
+  "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "license": "Apache-2.0",
+  "provenance": "synthetic_negative_fixture"
+}

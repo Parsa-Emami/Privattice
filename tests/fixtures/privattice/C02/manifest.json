@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "commit": "C02",
+  "status": "repository_authored_synthetic_resource_contract_fixtures",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "license": "Apache-2.0",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "resource-valid-go",
+      "path": "tests/fixtures/privattice/C02/resource-valid-go.json",
+      "role": "positive",
+      "description": "Valid immutable official runtime descriptor.",
+      "sha256": "sha256:34bd95dc12d2c8a18547a81cd0032b2e290d7b63618d695814682100ef28b0cf",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "resource-floating-image",
+      "path": "tests/fixtures/privattice/C02/resource-floating-image.json",
+      "role": "negative",
+      "description": "Floating image tag without an immutable sha256 digest; must be rejected.",
+      "sha256": "sha256:21ad6bea7449f11c21a812a39ae42bfebed1b61ec2f6b8d94d99ed82791f826f",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "resource-missing-license",
+      "path": "tests/fixtures/privattice/C02/resource-missing-license.json",
+      "role": "negative",
+      "description": "Required runtime with no declared license; must be rejected.",
+      "sha256": "sha256:6bb857b2d5588302d53ec9775ef11703d2c1774f9511f64aac15581c8b69a7bb",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "resource-missing-source",
+      "path": "tests/fixtures/privattice/C02/resource-missing-source.json",
+      "role": "negative",
+      "description": "Required runtime with no official source URL; must be rejected.",
+      "sha256": "sha256:b08385d435105604968126f71c096e9e15e6f28df3ef54c3c67326f8ef6eeaf6",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "resource-checksum-mismatch",
+      "path": "tests/fixtures/privattice/C02/resource-checksum-mismatch.json",
+      "role": "negative",
+      "description": "Published checksum and observed bytes differ; must be rejected.",
+      "sha256": "sha256:6302f2734799b12638eeee2cde8f524904e1143cd89b3a30179eb31eb70b790e",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "resource-unsupported-required",
+      "path": "tests/fixtures/privattice/C02/resource-unsupported-required.json",
+      "role": "negative",
+      "description": "Unsupported mandatory provider must be rejected instead of silently becoming a dependency.",
+      "sha256": "sha256:649f4b521a60515b4785d16c633c0e60069aa85985ade4f6c2a47a21458d8bf6",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "resource-optional-report-importer",
+      "path": "tests/fixtures/privattice/C02/resource-optional-report-importer.json",
+      "role": "policy",
+      "description": "Optional report importer remains unselected, non-mandatory and non-cloud.",
+      "sha256": "sha256:20ead7c13c1d9c61cde6b147027af40a43da8f583f7e70c195c93e248beec45e",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+name: resource-lock
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resources-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install exact web dependencies
+        run: npm ci --ignore-scripts
+      - name: Validate repository plan
+        run: npm run validate:plan
+      - name: Validate resource lock and negative cases
+        run: npm run verify:resources
+      - name: Confirm strict security gate remains closed while upstream patch is pending
+        shell: bash
+        run: |
+          set +e
+          node scripts/verify-resources.mjs --strict-security
+          code=$?
+          set -e
+          test "$code" -eq 2
+      - name: Run resource-lock regression tests
+        run: npm test
+      - name: Download and verify official Go release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/privattice-resource-artifacts" "$RUNNER_TEMP/privattice-go"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+          echo "174b28eaedab04ef98bf14ac87ee2d22d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" -C "$RUNNER_TEMP/privattice-go"
+          echo "$RUNNER_TEMP/privattice-go/go/bin" >> "$GITHUB_PATH"
+      - name: Download and verify official Node.js release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/privattice-resource-artifacts/node-v24.23.0-linux-x64.tar.xz" https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz
+          echo "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369  $RUNNER_TEMP/privattice-resource-artifacts/node-v24.23.0-linux-x64.tar.xz" | sha256sum --check
+      - name: Probe installed Node, npm and Go versions and re-check artifact bytes
+        run: node scripts/verify-resources.mjs --probe --artifacts-dir "$RUNNER_TEMP/privattice-resource-artifacts"
