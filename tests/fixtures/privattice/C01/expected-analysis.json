@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "status": "expected_not_executed",
+  "snapshot_id": "snapshot-c01-demo-001",
+  "query": {
+    "source_entity_id": "principal:alice",
+    "target_entity_id": "resource:payroll",
+    "max_depth": 6,
+    "max_paths": 100,
+    "deadline_ms": 2000
+  },
+  "expected": {
+    "status": "complete",
+    "claim": "potential_access_path",
+    "authoritative_access_decision": false,
+    "truncated": false,
+    "paths": [
+      {
+        "entity_ids": [
+          "principal:alice",
+          "group:finance",
+          "resource:payroll"
+        ],
+        "relationship_ids": [
+          "membership:alice-finance",
+          "grant:finance-payroll-read"
+        ],
+        "permission": "read",
+        "confidence": 0.98,
+        "provenance_record_refs": [
+          "groups/g-001/members/0",
+          "acl/acl-001"
+        ]
+      }
+    ],
+    "edge_set_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d",
+    "snapshot_digest": "sha256:c49f08a8af0aecd5906edf5833fa26e059dbd82fed700cdda87bd4e9a1981595"
+  },
+  "interpretation": "A path is a potential access path derived from inventory assertions, not an effective authorization decision."
+}

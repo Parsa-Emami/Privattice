@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "status": "synthetic_fixture_manifest_not_engine_proof",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "license": "Apache-2.0",
+    "upstream_sources": [],
+    "contains_real_customer_data": false
+  },
+  "hashing": {
+    "fixture_file": "SHA-256 of exact UTF-8 file bytes, including trailing newline",
+    "edge_set": "SHA-256 of compact canonical JSON for relationship records sorted by relationship id"
+  },
+  "fixtures": [
+    {
+      "id": "snapshot-positive",
+      "path": "tests/fixtures/privattice/C01/snapshot-positive.json",
+      "role": "positive-input",
+      "description": "Valid three-entity snapshot with two source-backed relationships.",
+      "sha256": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "snapshot-invalid",
+      "path": "tests/fixtures/privattice/C01/snapshot-invalid.json",
+      "role": "invalid-input",
+      "description": "Contains a dangling relationship endpoint and a relationship with missing provenance; must be rejected.",
+      "sha256": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "snapshot-cycle",
+      "path": "tests/fixtures/privattice/C01/snapshot-cycle.json",
+      "role": "adversarial-input",
+      "description": "Small valid cyclic group-membership graph; traversal must terminate deterministically.",
+      "sha256": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "snapshot-branching",
+      "path": "tests/fixtures/privattice/C01/snapshot-branching.json",
+      "role": "adversarial-input",
+      "description": "Small valid three-branch graph used with max_paths=1 to prove explicit truncation.",
+      "sha256": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "expected-analysis",
+      "path": "tests/fixtures/privattice/C01/expected-analysis.json",
+      "role": "expected-output",
+      "description": "Expected bounded path and provenance explanation; not runtime output.",
+      "sha256": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "expected-simulation",
+      "path": "tests/fixtures/privattice/C01/expected-simulation.json",
+      "role": "expected-output",
+      "description": "Expected what-if removal result while preserving the authoritative snapshot.",
+      "sha256": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "expected-rebuild",
+      "path": "tests/fixtures/privattice/C01/expected-rebuild.json",
+      "role": "expected-output",
+      "description": "Expected projection rebuild and stable edge-set digest; restart/restore remains C30.",
+      "sha256": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "expected-cycle-query",
+      "path": "tests/fixtures/privattice/C01/expected-cycle-query.json",
+      "role": "expected-output",
+      "description": "Expected finite deterministic result for the cyclic fixture.",
+      "sha256": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "expected-branching-query",
+      "path": "tests/fixtures/privattice/C01/expected-branching-query.json",
+      "role": "expected-output",
+      "description": "Expected explicit PATH_LIMIT partial result for the branching fixture.",
+      "sha256": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0"
+    }
+  ]
+}
