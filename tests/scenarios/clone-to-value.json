@@ -1,35 +1,236 @@
 {
+  "schema_version": 1,
   "project": "Privattice",
-  "status": "planned acceptance contract; not executed domain proof",
-  "input": "repository-authored synthetic licensed fixtures",
-  "steps": [
-    "Import synthetic access snapshot",
-    "bounded path query",
-    "inspect provenance",
-    "simulate removing edge",
-    "rebuild graph",
-    "verify identical source hash."
+  "contract_id": "privattice.clone-to-value.v1",
+  "status": "planned_acceptance_contract_not_executed",
+  "execution_status": "not_executed",
+  "engine_execution": false,
+  "claims_engine_passed": false,
+  "fixture_provenance": {
+    "kind": "repository_authored_synthetic",
+    "license": "Apache-2.0",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixture_ids": {
+    "positive_snapshot": "snapshot-positive",
+    "invalid_snapshot": "snapshot-invalid",
+    "cyclic_snapshot": "snapshot-cycle",
+    "branching_snapshot": "snapshot-branching",
+    "analysis": "expected-analysis",
+    "simulation": "expected-simulation",
+    "rebuild": "expected-rebuild",
+    "cycle_query": "expected-cycle-query",
+    "branching_query": "expected-branching-query"
+  },
+  "bounds": {
+    "max_vertices": 10000,
+    "max_edges": 50000,
+    "max_depth": 6,
+    "max_paths": 100,
+    "max_expanded_vertices": 10000,
+    "deadline_ms": 2000
+  },
+  "invariants": [
+    {
+      "id": "INV-01",
+      "rule": "No authority only in graph",
+      "acceptance": "The source inventory snapshot is authoritative; the in-memory graph is a rebuildable projection and cannot create an access grant."
+    },
+    {
+      "id": "INV-02",
+      "rule": "Bounded traversal and explicit truncation",
+      "acceptance": "Depth, path count, expanded vertices and wall-clock deadline are bounded; incomplete results carry a stable truncation reason and never masquerade as complete."
+    },
+    {
+      "id": "INV-03",
+      "rule": "Every edge has provenance and confidence",
+      "acceptance": "Every relationship points to its source record and observation time and carries a finite confidence score in [0,1]."
+    }
   ],
-  "expected_invariants": [
-    "No authority only in graph",
-    "Bounded traversal and explicit truncation",
-    "Every edge has provenance and confidence"
+  "workflow": [
+    {
+      "id": "S01",
+      "action": "validate_and_import_snapshot",
+      "input_fixture_ids": [
+        "snapshot-positive",
+        "snapshot-invalid"
+      ],
+      "expected_result": {
+        "description": "Accept only the valid snapshot and reject the invalid snapshot before any authoritative commit.",
+        "accepted_snapshot_id": "snapshot-c01-demo-001",
+        "entity_count": 3,
+        "relationship_count": 2,
+        "source_inventory_authoritative": true,
+        "invalid_error_codes": [
+          "RELATIONSHIP_PROVENANCE_REQUIRED",
+          "RELATIONSHIP_ENDPOINT_NOT_FOUND"
+        ]
+      },
+      "failure_cases": [
+        {
+          "id": "S01-F01",
+          "when": "A relationship has no source provenance.",
+          "expected_code": "RELATIONSHIP_PROVENANCE_REQUIRED"
+        },
+        {
+          "id": "S01-F02",
+          "when": "A relationship endpoint is absent from the snapshot.",
+          "expected_code": "RELATIONSHIP_ENDPOINT_NOT_FOUND"
+        },
+        {
+          "id": "S01-F03",
+          "when": "An entity or relationship crosses tenant boundaries.",
+          "expected_code": "TENANT_SCOPE_MISMATCH"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "action": "run_bounded_path_query",
+      "input_fixture_ids": [
+        "snapshot-positive"
+      ],
+      "expected_output_fixture_id": "expected-analysis",
+      "expected_result": {
+        "description": "Return the single potential path from Alice through Finance to Payroll with both relationship IDs, provenance references and minimum edge confidence.",
+        "status": "complete",
+        "truncated": false,
+        "claim": "potential_access_path"
+      },
+      "failure_cases": [
+        {
+          "id": "S02-F01",
+          "when": "Depth, path, expansion or deadline budget is exhausted.",
+          "expected_behavior": "Return partial results with an explicit truncation reason."
+        },
+        {
+          "id": "S02-F02",
+          "when": "The request exceeds configured hard bounds.",
+          "expected_code": "QUERY_LIMIT_EXCEEDED"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "action": "inspect_path_provenance",
+      "input_fixture_ids": [
+        "snapshot-positive"
+      ],
+      "expected_output_fixture_id": "expected-analysis",
+      "expected_result": {
+        "description": "Every displayed path edge resolves to its source record and observation time; confidence is not silently upgraded.",
+        "provenance_record_refs": [
+          "groups/g-001/members/0",
+          "acl/acl-001"
+        ],
+        "confidence": 0.98
+      },
+      "failure_cases": [
+        {
+          "id": "S03-F01",
+          "when": "A source record reference is missing or cannot be resolved.",
+          "expected_code": "PROVENANCE_UNAVAILABLE"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "action": "simulate_relationship_removal",
+      "input_fixture_ids": [
+        "snapshot-positive"
+      ],
+      "expected_output_fixture_id": "expected-simulation",
+      "expected_result": {
+        "description": "Removing the grant from a what-if projection makes the target unreachable while preserving the source snapshot digest.",
+        "reachable": false,
+        "source_snapshot_unchanged": true
+      },
+      "failure_cases": [
+        {
+          "id": "S04-F01",
+          "when": "A simulation attempts to write the authoritative inventory.",
+          "expected_code": "AUTHORITATIVE_SNAPSHOT_MUTATION_FORBIDDEN"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "action": "rebuild_projection_from_inventory",
+      "input_fixture_ids": [
+        "snapshot-positive"
+      ],
+      "expected_output_fixture_id": "expected-rebuild",
+      "expected_result": {
+        "description": "Rebuilding from the authoritative snapshot reproduces the imported edge-set hash.",
+        "matches_imported_projection": true
+      },
+      "failure_cases": [
+        {
+          "id": "S05-F01",
+          "when": "The rebuilt semantic edge set differs from the imported projection.",
+          "expected_code": "PROJECTION_HASH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "action": "restart_and_restore_acceptance",
+      "input_fixture_ids": [
+        "snapshot-positive"
+      ],
+      "expected_output_fixture_id": "expected-rebuild",
+      "expected_result": {
+        "description": "A later clean-host acceptance restores the same snapshot and semantic edge hash after restart.",
+        "required_at": "C30",
+        "execution_status": "not_executed_in_C01"
+      },
+      "failure_cases": [
+        {
+          "id": "S06-F01",
+          "when": "Restore loses accepted inventory or returns a different semantic hash.",
+          "expected_code": "RESTORE_INTEGRITY_FAILURE"
+        }
+      ]
+    }
   ],
-  "negative_uat": [
-    "snapshot مجاز را وارد کن و هر مسیر را تا source/confidence دنبال کن",
-    "گراف را حذف و از inventory بازسازی کن؛ edge-set hash برابر باشد",
-    "graph cyclic و پرشاخه باید truncated/deadline بدهد، نه timeout نامحدود"
+  "negative_cases": [
+    {
+      "id": "NEG-01",
+      "input_fixture_id": "snapshot-invalid",
+      "expected_error_codes": [
+        "RELATIONSHIP_PROVENANCE_REQUIRED",
+        "RELATIONSHIP_ENDPOINT_NOT_FOUND"
+      ]
+    },
+    {
+      "id": "NEG-02",
+      "input_fixture_id": "snapshot-cycle",
+      "expected_output_fixture_id": "expected-cycle-query",
+      "expected_behavior": "Cycle traversal terminates deterministically without revisiting a node on the same path."
+    },
+    {
+      "id": "NEG-03",
+      "input_fixture_id": "snapshot-branching",
+      "expected_output_fixture_id": "expected-branching-query",
+      "expected_truncation_reason": "PATH_LIMIT"
+    },
+    {
+      "id": "NEG-04",
+      "query_bounds": {
+        "max_depth": 6,
+        "max_paths": 100,
+        "max_expanded_vertices": 10000,
+        "deadline_ms": 2000
+      },
+      "expected_behavior": "Depth, result count, expansion and time are bounded; partial results disclose why traversal stopped."
+    }
   ],
-  "clean_host_commands": [
-    "git clone https://github.com/Parsa-Emami/Privattice.git",
-    "cd Privattice",
-    "npm run setup",
-    "npm start"
-  ],
-  "requires_at_C30": [
-    "real engine and required local providers",
-    "the entire workflow",
-    "restart and restore",
-    "no paid/cloud account or sibling clone"
-  ]
+  "recovery": {
+    "status": "required_at_C30_not_executed_in_C01",
+    "authoritative_source": "versioned_inventory_snapshot",
+    "rebuildable_projection": "in_memory_graph",
+    "restart_restore_required": true,
+    "rollback": "retain last valid snapshot; never overwrite newer accepted state with an old backup"
+  }
 }

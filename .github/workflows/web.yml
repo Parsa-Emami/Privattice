@@ -23,6 +23,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run validate:plan
+      - run: node scripts/verify-reference.mjs
+      - run: python3 scripts/source_identity.py
       - run: npm run build
       - run: npm test
       - run: npx --no-install playwright install --with-deps chromium

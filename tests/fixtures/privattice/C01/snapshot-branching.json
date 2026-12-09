@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "snapshot-c01-branching-001",
+  "tenant_id": "tenant:demo",
+  "source": {
+    "source_id": "synthetic-iam",
+    "source_type": "repository_fixture",
+    "record_set_id": "c01-branching-v1"
+  },
+  "observed_at": "2026-12-01T12:00:00Z",
+  "entities": [
+    {
+      "id": "principal:brancher",
+      "kind": "principal",
+      "tenant_id": "tenant:demo",
+      "display_name": "Branching Principal",
+      "source_ref": "users/brancher"
+    },
+    {
+      "id": "group:branch-a",
+      "kind": "group",
+      "tenant_id": "tenant:demo",
+      "display_name": "Branch A",
+      "source_ref": "groups/branch-a"
+    },
+    {
+      "id": "group:branch-b",
+      "kind": "group",
+      "tenant_id": "tenant:demo",
+      "display_name": "Branch B",
+      "source_ref": "groups/branch-b"
+    },
+    {
+      "id": "group:branch-c",
+      "kind": "group",
+      "tenant_id": "tenant:demo",
+      "display_name": "Branch C",
+      "source_ref": "groups/branch-c"
+    },
+    {
+      "id": "resource:branch-target",
+      "kind": "resource",
+      "tenant_id": "tenant:demo",
+      "display_name": "Branch Target",
+      "source_ref": "resources/branch-target"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "membership:branch-a",
+      "kind": "member_of",
+      "from": "principal:brancher",
+      "to": "group:branch-a",
+      "tenant_id": "tenant:demo",
+      "effect": "membership",
+      "permission": null,
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "groups/branch-a/members/0",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.95,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "grant:branch-a",
+      "kind": "grants",
+      "from": "group:branch-a",
+      "to": "resource:branch-target",
+      "tenant_id": "tenant:demo",
+      "effect": "allow",
+      "permission": "read",
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "acl/branch-a",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.95,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "membership:branch-b",
+      "kind": "member_of",
+      "from": "principal:brancher",
+      "to": "group:branch-b",
+      "tenant_id": "tenant:demo",
+      "effect": "membership",
+      "permission": null,
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "groups/branch-b/members/0",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.95,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "grant:branch-b",
+      "kind": "grants",
+      "from": "group:branch-b",
+      "to": "resource:branch-target",
+      "tenant_id": "tenant:demo",
+      "effect": "allow",
+      "permission": "read",
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "acl/branch-b",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.95,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "membership:branch-c",
+      "kind": "member_of",
+      "from": "principal:brancher",
+      "to": "group:branch-c",
+      "tenant_id": "tenant:demo",
+      "effect": "membership",
+      "permission": null,
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "groups/branch-c/members/0",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.95,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "grant:branch-c",
+      "kind": "grants",
+      "from": "group:branch-c",
+      "to": "resource:branch-target",
+      "tenant_id": "tenant:demo",
+      "effect": "allow",
+      "permission": "read",
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "acl/branch-c",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.95,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    }
+  ]
+}
