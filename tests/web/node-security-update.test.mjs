@@ -25,7 +25,7 @@ test('discovery remains pending until the official advisory lists a patched Node
 test('discovery requires the advisory, official index, security release page and verified signature',async()=>{
  const checksums=hashA+'  node-v24.23.1-linux-x64.tar.xz\n'+hashB+'  node-v24.23.1.tar.gz',calls=[];
  const fetchImpl=async url=>{calls.push(url);
-  if(url===ADVISORY_URL)return{ok:true,status:200,text:async()=>'Downloads and release details: Node.js v24.23.1'};
+  if(url===ADVISORY_URL)return{ok:true,status:200,text:async()=>'<a href=\"/en/blog/release/v24.23.1\">Node.js v24.23.1</a>'};
   if(url==='https://nodejs.org/en/blog/release/v24.23.1')return{ok:true,status:200,text:async()=>'Node.js v24.23.1 (LTS). This is a security release.'};
   if(url==='https://nodejs.org/dist/index.json')return{ok:true,status:200,json:async()=>[{version:'v24.23.1',date:'2026-12-09',npm:'11.21.4',lts:'Krypton'}]};
   if(url==='https://nodejs.org/dist/v24.23.1/SHASUMS256.txt.asc')return{ok:true,status:200,arrayBuffer:async()=>Buffer.from('signed checksums')};
