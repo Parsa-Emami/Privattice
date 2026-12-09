@@ -1,6 +1,6 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "984d77046e8d01385c2a170e728cbd05dc4ad3d0",
+  "reviewed_commit": "bd0e44d1d19bea58c17366235c07eddcdd00a040",
   "readiness": "WEB_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -8,7 +8,7 @@
     "roadmap browser",
     "local bounded JSON structure preview",
     "C01 clone-to-value reference contract, nine hash-pinned synthetic fixtures, standalone validator and regression coverage",
-    "C02 implementation: exact Go/Node/npm pins, 70-package npm integrity/license inventory, four artifact digest checks, PGP-verified Node.js security-release updater, runtime probes and fail-closed acceptance gate"
+    "C02 implementation: exact Go/Node/npm pins, 70-package npm integrity/license inventory, four artifact digest checks, PGP-verified Node.js security-release updater, runtime probes, stable source-identity boundary and fail-closed acceptance gate"
   ],
   "engine": "not implemented",
   "next_task": "C02",

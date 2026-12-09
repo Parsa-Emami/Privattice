@@ -7,15 +7,15 @@
   "passed": false,
   "planning_template": false,
   "scope": "C02 reproducible resource/toolchain metadata, exact web dependency inventory, source-build instructions, fixture integrity, artifact SHA-256 verification and installed toolchain version probes. No Go domain engine is implemented or executed.",
-  "tested_commit": "984d77046e8d01385c2a170e728cbd05dc4ad3d0",
-  "source_identity": "sha256:3cbf2f384dd1f192f503ea8a73d0aab65b8987c557a03de60089f9c9047e5232",
-  "source_identity_method": "scripts/source_identity.py on the tested implementation commit 984d77046e8d01385c2a170e728cbd05dc4ad3d0. docs/evidence and progress/handoff bookkeeping are excluded from source identity and are committed afterward.",
+  "tested_commit": "bd0e44d1d19bea58c17366235c07eddcdd00a040",
+  "source_identity": "sha256:2b4f37243801da91ed20317292a3d84de19dcb6483b0e059c60a5217c2f68adf",
+  "source_identity_method": "scripts/source_identity.py executed in web-foundation CI on the tested implementation commit bd0e44d1d19bea58c17366235c07eddcdd00a040. The source identity includes product source, tests, workflows, locks and engineering contracts, while excluding historical evidence and volatile progress/project-state/requirements/session-handoff metadata to avoid recursive hashes.",
   "pull_request": {
     "number": 14,
     "url": "https://github.com/Parsa-Emami/Privattice/pull/14",
     "state": "open",
     "merged": false,
-    "head_sha": "984d77046e8d01385c2a170e728cbd05dc4ad3d0",
+    "head_sha": "bd0e44d1d19bea58c17366235c07eddcdd00a040",
     "base_branch": "main",
     "base_sha": "a20b07b17f676af3d92af197628a4d3d4365d113"
   },
@@ -104,34 +104,28 @@
   },
   "ci_runs": [
     {
-      "name": "resource-lock-push",
-      "run_id": 48258868182,
-      "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48258868182"
-    },
-    {
       "name": "resource-lock-pull-request",
-      "run_id": 48258875850,
+      "run_id": 48259475661,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48258875850"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48259475661"
     },
     {
       "name": "web-foundation",
-      "run_id": 48258875808,
+      "run_id": 48259475647,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48258875808"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48259475647"
     },
     {
       "name": "plan-consistency",
-      "run_id": 48258875790,
+      "run_id": 48259475624,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48258875790"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48259475624"
     },
     {
       "name": "contracts",
-      "run_id": 48258875810,
+      "run_id": 48259475649,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48258875810"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48259475649"
     }
   ],
   "commands": [
@@ -255,9 +249,9 @@
       "pinned_line": "24.x",
       "pinned_version": "24.23.0",
       "announced_window": "on or shortly after 2026-12-09",
-      "last_checked_by_ci": "2026-12-09T08:13:56Z",
+      "last_checked_by_ci": "2026-12-09T08:17:44Z",
       "required_action": "When the official advisory links an exact patched Node.js 24 release, run scripts/update-node-security-pin.mjs --apply with the pinned active release-key keyring. Then rerun the strict security gate, all CI, runtime/artifact probes and refresh evidence before merging."
     }
   ],
-  "acceptance_note": "The C02 implementation, security-release detection/update automation and all currently executable checks pass. CI verified all four Go/Node binary/source archives, exact runtime probes, 24 Node tests, 2 browser tests, build, clean clone/setup/startup and release packaging. C02 remains deliberately NOT VERIFIED and PR #14 remains unmerged because the official Node.js project has announced a HIGH-severity 24.x security release but the exact patched release is not yet listed. The updater fails closed and is ready to apply the official signed release metadata when it becomes available."
+  "acceptance_note": "The C02 implementation, integrity metadata, PGP-verified Node.js security-release updater and all currently executable checks pass. The latest head has green plan consistency, contracts, resource-lock and web-foundation CI. CI verified all four Go/Node binary/source archives, exact runtime probes, 24 Node tests, 2 browser tests, build, clean clone/setup/startup and release packaging. C02 remains deliberately NOT VERIFIED and PR #14 remains unmerged because the official Node.js project has announced a HIGH-severity 24.x security release but the exact patched release is not yet listed. The updater fails closed and is ready to apply the official signed release metadata when it becomes available."
 }
