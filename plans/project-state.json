@@ -15,6 +15,7 @@
   "next_command": "node scripts/update-node-security-pin.mjs --check --keyring /tmp/nodejs-release-keys/gpg-only-active-keys/pubring.kbx",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C02: wait for the official patched Node.js 24.x release to be listed by the security advisory; run the signed-checksum updater, then rerun CI and evidence acceptance before merge."
+    "C02: wait for the official patched Node.js 24.x release to be listed by the security advisory; run the signed-checksum updater, strict security gate, artifact/runtime probes and all CI before C02 acceptance.",
+    "C03: blocked by its mandatory C02 verified-evidence dependency; do not start engine setup/supervision until C02 is accepted."
   ]
 }
