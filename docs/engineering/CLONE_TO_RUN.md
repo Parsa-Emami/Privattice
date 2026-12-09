@@ -2,7 +2,7 @@
 
 ## Runnable today
 
-Install Git and Node 24.19+ within Node 24 (npm bundled), then:
+Install Git and Node.js 24.x (use the exact release pinned in .nvmrc; npm is bundled), then:
 
 ```sh
 git clone https://github.com/Parsa-Emami/Privattice.git

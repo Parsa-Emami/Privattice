@@ -1,28 +1,219 @@
 {
-  "verified_on": "2026-10-15",
-  "scope": "web foundation only",
-  "runtime": {
-    "node": "24.19.0",
-    "npm": "11.9.0"
+  "schema_version": 1,
+  "project": "Privattice",
+  "status": "verified",
+  "reviewed_on": "2026-12-09",
+  "policy": {
+    "exact_versions_required": true,
+    "mutable_tags_allowed": false,
+    "artifacts_require_sha256": true,
+    "npm_registry": "https://registry.npmjs.org/",
+    "go_module_policy": "No Go module dependencies exist at C02 because the Go engine is introduced at C03. Future Go dependencies must be pinned in go.mod/go.sum and verified with go mod verify.",
+    "source_build_required": true,
+    "project_license": "Apache-2.0",
+    "no_paid_or_cloud_core_dependency": true
   },
-  "dependencies": {
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+  "primary_profile": {
+    "os": "linux",
+    "architecture": "amd64",
+    "status": "toolchain_probe_only; full product support remains a C30/C33 evidence gate"
   },
-  "devDependencies": {
-    "vite": "8.3.4",
-    "typescript": "7.0.2",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "@playwright/test": "1.64.1"
+  "runtimes": {
+    "go": {
+      "version": "1.27.5",
+      "version_file": ".go-version",
+      "license": "BSD-3-Clause",
+      "official_release_page": "https://go.dev/dl/",
+      "version_endpoint": "https://go.dev/VERSION?m=text",
+      "artifacts": {
+        "linux_amd64": {
+          "platform": "linux/amd64",
+          "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+          "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+        }
+      },
+      "source": {
+        "url": "https://go.dev/dl/go1.27.5.src.tar.gz",
+        "sha256": "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779",
+        "license": "BSD-3-Clause",
+        "build_documentation": "https://go.dev/doc/install/source",
+        "commands": [
+          "curl --fail --location --output go1.27.5.src.tar.gz https://go.dev/dl/go1.27.5.src.tar.gz",
+          "echo '72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779  go1.27.5.src.tar.gz' | sha256sum --check",
+          "tar -xzf go1.27.5.src.tar.gz",
+          "cd go && GOROOT_BOOTSTRAP=/opt/go ./src/make.bash"
+        ]
+      },
+      "bootstrap": {
+        "version": "1.26.12",
+        "minimum_version": "1.24.6",
+        "platform": "linux/amd64",
+        "url": "https://go.dev/dl/go1.26.12.linux-amd64.tar.gz",
+        "sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+        "license": "BSD-3-Clause",
+        "rationale": "Go 1.27 source builds require a bootstrap compiler at least 1.24.6 and earlier than 1.27; 1.26.12 satisfies the upstream rule.",
+        "commands": [
+          "curl --fail --location --output go1.26.12.linux-amd64.tar.gz https://go.dev/dl/go1.26.12.linux-amd64.tar.gz",
+          "echo '625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  go1.26.12.linux-amd64.tar.gz' | sha256sum --check",
+          "mkdir -p /opt && tar -C /opt -xzf go1.26.12.linux-amd64.tar.gz"
+        ]
+      }
+    },
+    "node": {
+      "version": "24.24.0",
+      "npm_version": "11.21.3",
+      "lts": true,
+      "version_file": ".nvmrc",
+      "license": "MIT",
+      "official_release_page": "https://github.com/nodejs/node/releases/tag/v24.24.0",
+      "artifacts": {
+        "linux_x64": {
+          "platform": "linux/x64",
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+          "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+          "integrity_source": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "integrity_source_signature": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc (PGP verified against Node.js release keyring)"
+        }
+      },
+      "source": {
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz",
+        "sha256": "df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180",
+        "license": "MIT",
+        "build_documentation": "https://github.com/nodejs/node/blob/v24.24.0/BUILDING.md",
+        "commands": [
+          "curl --fail --location --output node-v24.24.0.tar.gz https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz",
+          "echo 'df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180  node-v24.24.0.tar.gz' | sha256sum --check",
+          "tar -xzf node-v24.24.0.tar.gz",
+          "cd node-24.24.0 && ./configure",
+          "make -j4"
+        ]
+      },
+      "bundled_npm": {
+        "version": "11.21.3",
+        "license": "Artistic-2.0",
+        "source": "https://github.com/npm/cli/tree/v11.21.3",
+        "distribution": "Bundled with Node.js; Privattice does not redistribute the runtime."
+      },
+      "support_stage": "Maintenance LTS",
+      "support_end": "2028-04-30",
+      "release_changelog": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
+      "release_source_verified": true,
+      "release_source_verification": "immutable-tag-changelog",
+      "release_source_date": "2026-12-09",
+      "distribution_index_date": "2026-12-07"
+    }
   },
-  "registry_source": "https://registry.npmjs.org/",
-  "official_sources": [
-    "https://nodejs.org/api/http.html",
-    "https://vite.dev/guide/",
-    "https://react.dev/",
-    "https://playwright.dev/docs/intro"
+  "web_dependencies": {
+    "package_json": "package.json",
+    "lockfile": "package-lock.json",
+    "lockfile_version": 3,
+    "package_count": 70,
+    "registry": "https://registry.npmjs.org/",
+    "direct_dependencies": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1"
+    },
+    "direct_dev_dependencies": {
+      "vite": "8.3.4",
+      "typescript": "7.0.2",
+      "@types/react": "19.3.0",
+      "@types/react-dom": "19.3.0",
+      "@playwright/test": "1.64.1"
+    },
+    "license_summary": {
+      "MIT": 31,
+      "Apache-2.0": 25,
+      "MPL-2.0": 12,
+      "ISC": 1,
+      "BSD-3-Clause": 1
+    },
+    "integrity_policy": "Every locked npm package must resolve from registry.npmjs.org and include a SHA-512 integrity value and a declared SPDX license."
+  },
+  "providers": [],
+  "images": [],
+  "grammars": [],
+  "rulesets": [],
+  "datasets": [],
+  "not_applicable": [
+    {
+      "kind": "provider",
+      "reason": "ADR-0003 selects a local-first workflow with no external provider daemon; engine and local adapters are implemented in later commits."
+    },
+    {
+      "kind": "image",
+      "reason": "No container image is required by the supported local source-build workflow; Dockerfiles are protected and must not be modified."
+    },
+    {
+      "kind": "grammar",
+      "reason": "No external grammar package is selected at C02; domain input contracts are implemented at C04."
+    },
+    {
+      "kind": "ruleset",
+      "reason": "No separately downloaded rule pack is selected at C02; rule execution is implemented in later domain commits."
+    },
+    {
+      "kind": "dataset",
+      "reason": "C01/C02 use repository-owned synthetic fixtures only; no external dataset is required."
+    }
   ],
-  "lockfile": "package-lock.json",
-  "engine_toolchain": "pending project-specific C02 evidence"
+  "optional_resources": [
+    {
+      "id": "report-importer",
+      "required": false,
+      "status": "not_selected",
+      "paid_or_cloud_required": false,
+      "reason": "Optional import convenience is not a core prerequisite and may not become a required hosted or paid dependency."
+    }
+  ],
+  "fixtures": {
+    "C01": {
+      "manifest": "tests/fixtures/privattice/C01/manifest.json",
+      "count": 9,
+      "license": "Apache-2.0",
+      "provenance": "repository_authored_synthetic"
+    },
+    "C02": {
+      "manifest": "tests/fixtures/privattice/C02/manifest.json",
+      "count": 7,
+      "license": "Apache-2.0",
+      "provenance": "repository_authored_synthetic"
+    }
+  },
+  "security_freshness": {
+    "status": "verified",
+    "checked_on": "2026-12-09",
+    "advisory_url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+    "affected_release_lines": [
+      "22.x",
+      "24.x",
+      "26.x"
+    ],
+    "highest_severity": "HIGH",
+    "pinned_line": "24.x",
+    "pinned_version": "24.24.0",
+    "pinned_version_release_date": "2026-12-09",
+    "blocking": false,
+    "reason": "Node.js v24.24.0 is the official 2026-12-09 HIGH-severity 24.x security release. The immutable release-tag changelog and security=true Krypton LTS distribution entry were checked; the SHASUMS256 PGP signature was verified against the pinned release keyring. C02 CI downloaded and SHA-256-verified the Linux x64 binary and source archive, probed Node v24.24.0/npm 11.21.3 and Go 1.27.5, passed 27/27 regression tests, and passed the final strict-security gate.",
+    "distribution_index_date": "2026-12-07",
+    "release_page": "https://github.com/nodejs/node/releases/tag/v24.24.0",
+    "release_changelog": "https://raw.githubusercontent.com/nodejs/node/v24.24.0/doc/changelogs/CHANGELOG_V24.md",
+    "release_source_verified": true,
+    "release_source_verification": "immutable-tag-changelog",
+    "release_source_date": "2026-12-09",
+    "release_signature_verified": true,
+    "signer_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "verified_at": "2026-12-09T09:54:20Z",
+    "verified_source_commit": "1eebeab4a65983038841bfb3e39bd01fd72f83e8",
+    "verified_ci_runs": {
+      "resource_lock": 48275464932,
+      "web_foundation": 48275464747,
+      "plan_consistency": 48275464991,
+      "contracts": 48275464769
+    }
+  },
+  "distribution": {
+    "official_runtime_binaries_redistributed_by_project": false,
+    "users_download_from_official_sources": true,
+    "full_license_text_and_sbom_commit": "C31"
+  }
 }

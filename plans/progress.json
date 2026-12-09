@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "WEB_FOUNDATION",
+  "readiness": "TOOLCHAIN_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -11,21 +11,23 @@
         "docs/evidence/C01.json"
       ],
       "source_identity": "sha256:ba889a02f53f47bb196eb02e65564d4294d7e497c89219cf3157539fab3ba7c0",
-      "notes": "Verified specification and fixture-integrity scope only: six-step reference workflow, nine hash-pinned synthetic fixtures, standalone validator and regression tests. CI passed; domain engine and restart/restore were not executed."
+      "notes": "VERIFIED. Historical scope remains the six-step reference contract, nine hash-pinned synthetic fixtures, standalone validator and regression tests. Revalidated in C02 CI: reference contract PASS, 27/27 Node tests and 2/2 browser tests. Domain engine and restart/restore remain outside C01."
     },
     {
       "id": "C02",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C02.json"
+      ],
+      "source_identity": "sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc",
+      "notes": "VERIFIED. Exact Go 1.27.5 and Node.js 24.24.0/npm 11.21.3 pins; 70 locked npm package records; PGP-verified Node 24.24.0 SHASUMS; Go/Node binary and source SHA-256 checks; installed runtime probes; strict security gate PASS; 27/27 Node tests; 2/2 browser tests; build, real clone/setup/web startup and web packaging PASS. No Go domain engine or durable product behavior is claimed."
     },
     {
       "id": "C03",
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Web foundation implemented in W01-W05. Remaining domain/runtime acceptance and earlier prerequisite evidence still pending."
+      "notes": "Unblocked after verified C02. Implement the real Go local engine, npm setup build, loopback supervisor, typed same-origin health/meta flow, startup/shutdown/crash/cancellation and negative-case fixtures."
     },
     {
       "id": "C04",

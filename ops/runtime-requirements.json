@@ -1,13 +1,43 @@
 {
   "project": "Privattice",
+  "schema_version": 1,
   "hardware": {
     "vcpu": 2,
     "ram_mib": 2048,
     "free_disk_mib": 10240,
     "measurement": "Unmeasured planning target; C28 must verify or reduce it."
   },
-  "engine_language": "Go",
+  "supported_profile": {
+    "primary": "Linux x86_64",
+    "status": "toolchain verification only; product support requires C30/C33 acceptance"
+  },
+  "current_shell_requires": [
+    "Git",
+    "Node.js 24.24.0 (npm 11.21.3 bundled)"
+  ],
+  "engine_build_requires": [
+    "Go 1.27.5 (Linux amd64 toolchain)"
+  ],
+  "source_build_bootstrap": [
+    "Go 1.26.12 is required only when building the Go 1.27.5 toolchain from source; upstream minimum is Go 1.24.6."
+  ],
+  "runtimes": {
+    "node": {
+      "version": "24.24.0",
+      "npm": "11.21.3",
+      "license": "MIT",
+      "source": "https://github.com/nodejs/node/releases/tag/v24.24.0"
+    },
+    "go": {
+      "version": "1.27.5",
+      "license": "BSD-3-Clause",
+      "source": "https://go.dev/dl/",
+      "source_build_bootstrap": "1.26.12"
+    }
+  },
   "providers": [],
+  "paid_or_cloud_account_required": false,
+  "owned_domain_required": false,
   "capacity_limits": {
     "vertices": 10000,
     "edges": 50000,
@@ -16,12 +46,15 @@
     "expanded_vertices": 10000,
     "deadline_seconds": 2
   },
-  "current_shell_requires": [
-    "Git",
-    "Node 24.19+ within Node 24 (npm included)"
+  "full_engine_platform_target": "Linux x86_64; other platforms require their own installed evidence",
+  "current_shell_note": "The current web shell does not execute the Go engine; Go is pinned for the planned engine build beginning at C03.",
+  "optional_resources": [
+    {
+      "id": "report-importer",
+      "required": false,
+      "status": "not_selected",
+      "paid_or_cloud_required": false
+    }
   ],
-  "full_engine_platform_target": "Linux x86_64; other platforms need their own installed evidence",
-  "paid_or_cloud_account_required": false,
-  "owned_domain_required": false,
-  "versions": "Web versions are locked now; resolve exact engine/provider pins from official sources at C02."
+  "security_note": "Node.js 24.24.0 is the official patched 24.x HIGH-severity security release. Its immutable release-tag changelog was verified and its signed SHASUMS manifest was verified with the pinned Node.js release keyring. C02 CI independently downloaded and SHA-256-verified both the Linux x64 binary and source archive, probed Node v24.24.0/npm 11.21.3 and Go 1.27.5, and passed the strict-security acceptance gate."
 }

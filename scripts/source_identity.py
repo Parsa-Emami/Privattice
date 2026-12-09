@@ -5,8 +5,15 @@ import subprocess,hashlib,json,sys
 r=Path(__file__).resolve().parents[1]
 paths=subprocess.check_output(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=r).decode().split('\0')
 h=hashlib.sha256()
+EXCLUDED_PATHS={
+    'SHA256SUMS.txt',
+    'plans/progress.json',
+    'plans/project-state.json',
+    'plans/requirements.json',
+    'docs/agents/SESSION_HANDOFF.json',
+}
 for path in sorted(set(paths)-{''}):
-    if path=='SHA256SUMS.txt' or path.startswith('docs/evidence/'):continue
+    if path in EXCLUDED_PATHS or path.startswith('docs/evidence/'):continue
     p=r/path
     if p.is_file():h.update(path.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest())
 value='sha256:'+h.hexdigest()

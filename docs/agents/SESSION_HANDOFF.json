@@ -1,28 +1,37 @@
 {
   "project": "Privattice",
   "date": "2026-12-09",
-  "base_commit": "576e0a1a88fb6ee75124b63e6f09f6a6867a6692",
-  "scope": "C01 — Repository-Owned Synthetic Reference Workflow; implementation merged and verified for specification/fixture integrity only.",
+  "base_commit": "49729c8a7743d42b28913192e8973884b6a277f4",
+  "scope": "C01 and C02 verification complete. C01 remains limited to its reference/fixture scope. C02 security/toolchain acceptance is verified on Node 24.24.0; all required CI workflows pass. C03 is now the active implementation task.",
   "core_tasks_verified": [
-    "C01"
+    "C01",
+    "C02"
   ],
   "commands": [
+    "node scripts/update-node-security-pin.mjs --check --keyring <pinned-nodejs-release-keyring>",
     "npm ci --ignore-scripts",
     "npm run validate:plan",
     "node scripts/verify-reference.mjs",
-    "python3 scripts/source_identity.py",
-    "npm run build",
+    "npm run verify:resources",
     "npm test",
-    "npx --no-install playwright install --with-deps chromium",
+    "download Go 1.27.5 Linux amd64 binary and source archives; sha256sum --check",
+    "download Node.js 24.24.0 Linux x64 binary and source archives; sha256sum --check",
+    "node --version && npm --version && go version",
+    "node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>",
+    "node scripts/verify-resources.mjs --strict-security",
+    "npm run build",
     "npm run test:browser",
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C01.json",
-  "final_source_identity": "sha256:ba889a02f53f47bb196eb02e65564d4294d7e497c89219cf3157539fab3ba7c0 (captured on the tested C01 implementation tree; historical identity retained after evidence/progress bookkeeping).",
+  "validation_results": "docs/evidence/C02.json",
+  "final_source_identity": "sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc (computed by web-foundation CI on 49729c8a7743d42b28913192e8973884b6a277f4).",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C02",
-  "next_command": "npm run plan -- next",
-  "continuation": "C01 is verified and merged. Nine synthetic fixtures, their SHA-256 manifest, the six-step workflow contract, validator and 12 regression tests are present. This proves specification and fixture integrity only. The domain engine remains unimplemented; no import, graph query, simulation, persistence or restart/restore runtime was executed. Proceed to C02 to resolve and pin the actual engine/toolchain and official sources."
+  "next_task": "C03",
+  "next_command": "npm run plan -- show C03",
+  "continuation": "C01 and C02 are verified. C02 source commit 49729c8a7743d42b28913192e8973884b6a277f4 has identity sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc. Final CI all passed: plan consistency #48276580892, contracts #48276580812, resource-lock #48276580855, web-foundation #48276580876. Node 24.24.0 PGP signature was verified with the pinned release keyring; Go/Node binary and source hashes and installed runtime probes passed. C01 was revalidated in the current source tree. Next implement C03: Go engine bootstrap, loopback process supervisor, same-origin typed engine metadata/health, graceful shutdown, crash/cancellation/occupied-port/partial-setup tests. Do not claim domain engine features, persistence, graph operations, restart/restore or core readiness.",
+  "blockers": [
+    "C03 implementation and acceptance tests are pending; domain engine is not yet implemented."
+  ]
 }

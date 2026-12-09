@@ -1,82 +1,106 @@
 # Third-party inventory
 
-Updated 2026-10-16. These current web facts come from the committed npm lockfile. Complete distributed notices/license texts and SBOM are C31 work; this index is not compliance certification.
+Updated 2026-12-09 from the exact committed package-lock.json and official toolchain release records. This is a version/source/license/integrity inventory, not a substitute for the complete upstream license texts and SBOM scheduled for C31.
 
-| Resource | Version | Declared license |
-|---|---|---|
-| `@oxc-project/types` | 0.154.0 | MIT |
-| `@playwright/test` | 1.64.1 | Apache-2.0 |
-| `@rolldown/binding-android-arm-eabi` | 1.2.14 | MIT |
-| `@rolldown/binding-android-arm64` | 1.2.14 | MIT |
-| `@rolldown/binding-darwin-arm64` | 1.2.14 | MIT |
-| `@rolldown/binding-darwin-x64` | 1.2.14 | MIT |
-| `@rolldown/binding-freebsd-x64` | 1.2.14 | MIT |
-| `@rolldown/binding-linux-arm-gnueabihf` | 1.2.14 | MIT |
-| `@rolldown/binding-linux-arm64-gnu` | 1.2.14 | MIT |
-| `@rolldown/binding-linux-arm64-musl` | 1.2.14 | MIT |
-| `@rolldown/binding-linux-ppc64-gnu` | 1.2.14 | MIT |
-| `@rolldown/binding-linux-s390x-gnu` | 1.2.14 | MIT |
-| `@rolldown/binding-linux-x64-gnu` | 1.2.14 | MIT |
-| `@rolldown/binding-linux-x64-musl` | 1.2.14 | MIT |
-| `@rolldown/binding-openharmony-arm64` | 1.2.14 | MIT |
-| `@rolldown/binding-win32-arm64-msvc` | 1.2.14 | MIT |
-| `@rolldown/binding-win32-x64-msvc` | 1.2.14 | MIT |
-| `@rolldown/pluginutils` | 1.0.1 | MIT |
-| `@types/react` | 19.3.0 | MIT |
-| `@types/react-dom` | 19.3.0 | MIT |
-| `@typescript/typescript-aix-ppc64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-darwin-arm64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-darwin-x64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-freebsd-arm64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-freebsd-x64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-arm` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-arm64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-loong64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-mips64el` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-ppc64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-riscv64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-s390x` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-linux-x64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-netbsd-arm64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-netbsd-x64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-openbsd-arm64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-openbsd-x64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-sunos-x64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-win32-arm64` | 7.0.2 | Apache-2.0 |
-| `@typescript/typescript-win32-x64` | 7.0.2 | Apache-2.0 |
-| `csstype` | 3.2.3 | MIT |
-| `detect-libc` | 2.1.2 | Apache-2.0 |
-| `fdir` | 6.5.0 | MIT |
-| `fsevents` | 2.3.3 | MIT |
-| `lightningcss` | 1.33.0 | MPL-2.0 |
-| `lightningcss-android-arm64` | 1.33.0 | MPL-2.0 |
-| `lightningcss-darwin-arm64` | 1.33.0 | MPL-2.0 |
-| `lightningcss-darwin-x64` | 1.33.0 | MPL-2.0 |
-| `lightningcss-freebsd-x64` | 1.33.0 | MPL-2.0 |
-| `lightningcss-linux-arm-gnueabihf` | 1.33.0 | MPL-2.0 |
-| `lightningcss-linux-arm64-gnu` | 1.33.0 | MPL-2.0 |
-| `lightningcss-linux-arm64-musl` | 1.33.0 | MPL-2.0 |
-| `lightningcss-linux-x64-gnu` | 1.33.0 | MPL-2.0 |
-| `lightningcss-linux-x64-musl` | 1.33.0 | MPL-2.0 |
-| `lightningcss-win32-arm64-msvc` | 1.33.0 | MPL-2.0 |
-| `lightningcss-win32-x64-msvc` | 1.33.0 | MPL-2.0 |
-| `nanoid` | 3.3.20 | MIT |
-| `picocolors` | 1.1.1 | ISC |
-| `picomatch` | 4.0.7 | MIT |
-| `playwright` | 1.64.1 | Apache-2.0 |
-| `playwright-core` | 1.64.1 | Apache-2.0 |
-| `postcss` | 8.5.30 | MIT |
-| `react` | 19.3.1 | MIT |
-| `react-dom` | 19.3.1 | MIT |
-| `rolldown` | 1.2.14 | MIT |
-| `scheduler` | 0.28.0 | MIT |
-| `source-map-js` | 1.2.2 | BSD-3-Clause |
-| `tinyglobby` | 0.2.17 | MIT |
-| `typescript` | 7.0.2 | Apache-2.0 |
-| `vite` | 8.3.4 | MIT |
+## Project license
 
-## Planned engine resources
+Privattice source is licensed under Apache-2.0. No Go or Node runtime binaries are redistributed by this repository at C02; developers and CI obtain them from the official upstream release URLs listed below.
 
-- https://go.dev/doc/
+## Pinned toolchains
 
-Resolve exact pins and licenses at C02; upstream resources are not claimed installed by this document.
+| Resource | Version | License | Official source | SHA-256 / integrity |
+|---|---:|---|---|---|
+| Go Linux amd64 toolchain | 1.27.5 | BSD-3-Clause | https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 |
+| Go source archive | 1.27.5 | BSD-3-Clause | https://go.dev/dl/go1.27.5.src.tar.gz | 72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779 |
+| Go source-build bootstrap | 1.26.12 | BSD-3-Clause | https://go.dev/dl/go1.26.12.linux-amd64.tar.gz | 625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f |
+| Node.js Linux x64 runtime | 24.24.0 | MIT | https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz | e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17 |
+| Node.js source archive | 24.24.0 | MIT | https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz | df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180 |
+| npm bundled with Node.js | 11.21.3 | Artistic-2.0 | https://github.com/npm/cli/tree/v11.21.3 | Bundled in the official Node.js distribution; not separately redistributed |
+
+Go binary/source checksums are published on the official Go downloads page. Node.js release checksums are published in the official release's SHASUMS256 file and PGP-signed release notes. CI downloads the primary Linux artifacts and compares their bytes with these pinned SHA-256 values.
+
+**Security freshness: VERIFIED.** Node.js 24.24.0 is the patched 24.x HIGH-severity release documented in the official nodejs/node changelog at the immutable release tag. The official distribution index marks it security=true and LTS=Krypton. CI verified the PGP-signed SHASUMS256 manifest against the pinned Node.js release keyring, downloaded and SHA-256-verified both the Linux x64 runtime and source archive, and probed Node v24.24.0/npm 11.21.3 with Go 1.27.5. The required C02 security acceptance gate passed. Source-build instructions remain documented; the source build itself was not executed. See https://nodejs.org/en/blog/vulnerability/december-2026-security-releases and https://github.com/nodejs/node/releases/tag/v24.24.0.
+## npm dependency inventory
+
+The following 70 locked packages are resolved exclusively from the official npm registry. Every entry has an exact version, a declared SPDX license, a registry tarball URL and a SHA-512 integrity value in package-lock.json.
+
+| Package | Version | Declared license | Registry tarball | SHA-512 integrity |
+|---|---:|---|---|---|
+| @oxc-project/types | 0.154.0 | MIT | https://registry.npmjs.org/@oxc-project/types/-/types-0.154.0.tgz | sha512-KYOUGQFlLWR+s4QMV2Q9ko38TZm7EdO87Qm7rvZLqk/webse/cDjtyxKhg/47l0byCbs/k46LT8qc4PKjAikzA== |
+| @playwright/test | 1.64.1 | Apache-2.0 | https://registry.npmjs.org/@playwright/test/-/test-1.64.1.tgz | sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg== |
+| @rolldown/binding-android-arm-eabi | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.2.14.tgz | sha512-aWR+XKH9+rW7m5fWq/5360J3mHycrx/o6xZM2DQFdJnTMdyP7/WzxPjhtLbVWdKo2y612/4U1bWqb3HQhiF7vg== |
+| @rolldown/binding-android-arm64 | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.2.14.tgz | sha512-QiVxHofl6A8lQU7WAtOUY4QMVZXohxwz7WJJoeh8NBEUyKfIkMRKhYyq8az/1RypNiIXzNTtiS6KwHz0erxYRQ== |
+| @rolldown/binding-darwin-arm64 | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.2.14.tgz | sha512-lTQOzHuBIooh3jIr5XINQkjPGEuGy+Dsy0meXDr6Sjty0b99kYgGh4uBC/8mJX1T0kC8d6S0aPP1Y+bHkh6aBw== |
+| @rolldown/binding-darwin-x64 | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.2.14.tgz | sha512-hyMKEGatjmBYCs/Q4sbIcL/GqpFEqsX3wc+HYVQ/85A4rxc1o7rPm4DUI4GV4k/h0ITddwFSGpqQunI14GXjTA== |
+| @rolldown/binding-freebsd-x64 | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.2.14.tgz | sha512-u371GbXoVXrEgP20PwzoGNOdAOqAMhzo19JzzY+V4YmmnC+DTOoqdbMu+O+54emM59Mik/UdrtWgcuEDKWRPKA== |
+| @rolldown/binding-linux-arm-gnueabihf | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.2.14.tgz | sha512-BqwKsdZQf6EqVWr8fv2MrDYzAvOZ7+NYFSJESRGs87fkseEhs0TU9TXgRJTkZoRRkxTizyEg1LKUXfU3/78uqg== |
+| @rolldown/binding-linux-arm64-gnu | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.2.14.tgz | sha512-SD9kY8M009x/7s57Z1dgUVlP5+uYBgKQK0Tkr1WIWngrtUJmRCW1RJFMY7QDla2khXhmg2i5Io7MUjcmZNZ/KQ== |
+| @rolldown/binding-linux-arm64-musl | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.2.14.tgz | sha512-BJ2CL19M6uuWesMgnqJzgxoI+N+eV7b0A9O9vLV42y+gitC41fNa8KElau1tHVzuLWX5GzEuxMPhAO0tQXQMkg== |
+| @rolldown/binding-linux-ppc64-gnu | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.2.14.tgz | sha512-4+Kl8daPV8NDHaD7mfCcc1pRM+Qg7ab8DyMm5FG5WoZgv4h2i3KFN1CybYBNbQqmuYm7ftJLvmMI1eHYJ22S/Q== |
+| @rolldown/binding-linux-s390x-gnu | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.2.14.tgz | sha512-V/h8ePq1fKDrmtFMz6xcCN3DKvuvMRrwwD1q0PkBeeo4DpK64biaKvqWGVxqCeYKqeRk7gE7/iKPxLCn08O97A== |
+| @rolldown/binding-linux-x64-gnu | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.14.tgz | sha512-WxalXzgrLVpKC93xfpaJ3gCXUWzeCr+FRCbDVD2mUAy4L6Vo3lNVz0epUEUpxPWJkLNYUwM4OSIikv36OJ9mLg== |
+| @rolldown/binding-linux-x64-musl | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.2.14.tgz | sha512-3G3tnAmTpdk9jO3GQtyHXqeFD2SlecfTws/Y3M2mmj9nMBwwuLT4kur8sZKeu7ENUHSpVO3cIsm5A52LEWWwlg== |
+| @rolldown/binding-openharmony-arm64 | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.2.14.tgz | sha512-qyr5XiNGxm2ytx17vvtcJ9nXn6v1gENETi503bJx3OGwZ1tSonj7BosxbMa/xeAfSl5iS9X6KjEWYXLu6v1L7Q== |
+| @rolldown/binding-win32-arm64-msvc | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.2.14.tgz | sha512-oA4o5o0S2yB199YyYXDzKUv1Z56Rc+mgOjwm7Z/vJ9Z8igiDPYvoOuDyo6g7AK/ZaF09nPhDKVnGBcYHO11GXA== |
+| @rolldown/binding-win32-x64-msvc | 1.2.14 | MIT | https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.2.14.tgz | sha512-9mE94bf2GZUaR/fUSXCMpBoWkctu421Mi0ORpm4zqfbkjKep7RxzPFa5etcGs5h+2KApoWBOA/hAJa/7saGgEQ== |
+| @rolldown/pluginutils | 1.0.1 | MIT | https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz | sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw== |
+| @types/react | 19.3.0 | MIT | https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz | sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg== |
+| @types/react-dom | 19.3.0 | MIT | https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz | sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q== |
+| @typescript/typescript-aix-ppc64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz | sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ== |
+| @typescript/typescript-darwin-arm64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz | sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA== |
+| @typescript/typescript-darwin-x64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz | sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA== |
+| @typescript/typescript-freebsd-arm64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz | sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ== |
+| @typescript/typescript-freebsd-x64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz | sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw== |
+| @typescript/typescript-linux-arm | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz | sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ== |
+| @typescript/typescript-linux-arm64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz | sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ== |
+| @typescript/typescript-linux-loong64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz | sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ== |
+| @typescript/typescript-linux-mips64el | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz | sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA== |
+| @typescript/typescript-linux-ppc64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz | sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA== |
+| @typescript/typescript-linux-riscv64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz | sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ== |
+| @typescript/typescript-linux-s390x | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz | sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw== |
+| @typescript/typescript-linux-x64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz | sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A== |
+| @typescript/typescript-netbsd-arm64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz | sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA== |
+| @typescript/typescript-netbsd-x64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz | sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA== |
+| @typescript/typescript-openbsd-arm64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz | sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ== |
+| @typescript/typescript-openbsd-x64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz | sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg== |
+| @typescript/typescript-sunos-x64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz | sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g== |
+| @typescript/typescript-win32-arm64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz | sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ== |
+| @typescript/typescript-win32-x64 | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz | sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g== |
+| csstype | 3.2.3 | MIT | https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz | sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ== |
+| detect-libc | 2.1.2 | Apache-2.0 | https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz | sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ== |
+| fdir | 6.5.0 | MIT | https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz | sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg== |
+| fsevents | 2.3.3 | MIT | https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz | sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw== |
+| lightningcss | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz | sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA== |
+| lightningcss-android-arm64 | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz | sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg== |
+| lightningcss-darwin-arm64 | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.33.0.tgz | sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg== |
+| lightningcss-darwin-x64 | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-darwin-x64/-/lightningcss-darwin-x64-1.33.0.tgz | sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ== |
+| lightningcss-freebsd-x64 | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-freebsd-x64/-/lightningcss-freebsd-x64-1.33.0.tgz | sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg== |
+| lightningcss-linux-arm-gnueabihf | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf/-/lightningcss-linux-arm-gnueabihf-1.33.0.tgz | sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ== |
+| lightningcss-linux-arm64-gnu | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-linux-arm64-gnu/-/lightningcss-linux-arm64-gnu-1.33.0.tgz | sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg== |
+| lightningcss-linux-arm64-musl | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.33.0.tgz | sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ== |
+| lightningcss-linux-x64-gnu | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz | sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg== |
+| lightningcss-linux-x64-musl | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.33.0.tgz | sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw== |
+| lightningcss-win32-arm64-msvc | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-win32-arm64-msvc/-/lightningcss-win32-arm64-msvc-1.33.0.tgz | sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA== |
+| lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz | sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA== |
+| nanoid | 3.3.20 | MIT | https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz | sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ== |
+| picocolors | 1.1.1 | ISC | https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz | sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA== |
+| picomatch | 4.0.7 | MIT | https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz | sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA== |
+| playwright | 1.64.1 | Apache-2.0 | https://registry.npmjs.org/playwright/-/playwright-1.64.1.tgz | sha512-HCrVhHr5QQuwYoswEUGTb7gGp522yflbv/ST8nF4sFWGuLjQCt17Q/EubpGGSNKYn1tsTCPZxqHhHCfVURu7UA== |
+| playwright-core | 1.64.1 | Apache-2.0 | https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz | sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ== |
+| postcss | 8.5.30 | MIT | https://registry.npmjs.org/postcss/-/postcss-8.5.30.tgz | sha512-zkd+e9S1AQHhmaBKye9zlFHWjOwVgqXl1q3ECYy8561K7qxR2cREf/STLskulBFd78k6AOFeA+ff1TtEzk9bAA== |
+| react | 19.3.1 | MIT | https://registry.npmjs.org/react/-/react-19.3.1.tgz | sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw== |
+| react-dom | 19.3.1 | MIT | https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz | sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ== |
+| rolldown | 1.2.14 | MIT | https://registry.npmjs.org/rolldown/-/rolldown-1.2.14.tgz | sha512-eTBTTqMR6uHKLgcUqpJP8ntzDI6V4LYA8negAMBEI7gkgVvOdrx6VsvS2Ym+83KhOPdLCHWJu0w7UQFJZhHKNw== |
+| scheduler | 0.28.0 | MIT | https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz | sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw== |
+| source-map-js | 1.2.2 | BSD-3-Clause | https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz | sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw== |
+| tinyglobby | 0.2.17 | MIT | https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz | sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g== |
+| typescript | 7.0.2 | Apache-2.0 | https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz | sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA== |
+| vite | 8.3.4 | MIT | https://registry.npmjs.org/vite/-/vite-8.3.4.tgz | sha512-IftLE8phJhdNRIGNEV4JCCvfNScoZQVfcXaN8TQropWGJtOHcu+iAB9pHcuGvmEb/kddw0LBe/jS8ztdC6xdiQ== |
+
+License summary: Apache-2.0: 25; BSD-3-Clause: 1; ISC: 1; MIT: 31; MPL-2.0: 12.
+
+## Not selected at C02
+
+No external provider daemon, container image, grammar package, downloaded ruleset or external dataset is required. The C01/C02 test fixtures are repository-authored synthetic data under Apache-2.0 and contain no customer data. An optional report-import helper is explicitly non-mandatory and is not a paid/cloud prerequisite.
+
+Full verbatim third-party license texts, notice bundling and machine-readable SBOM remain C31 deliverables; this inventory does not claim that C31 work is already complete.
