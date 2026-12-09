@@ -162,7 +162,7 @@ export async function startLocal(options = {}) {
   try { await access(resolve(root, options.webRoot ?? 'dist/web', 'index.html')); }
   catch { throw launchError('WEB_ASSETS_MISSING', 'Built web assets are missing. Run npm run setup before npm start.'); }
 
-  const executable = options.engineBinary ?? resolve(root, 'dist/engine/privattice' + (process.platform === 'win32' ? '.exe' : ''));
+  const executable = resolve(root, options.engineBinary ?? ('dist/engine/privattice' + (process.platform === 'win32' ? '.exe' : '')));
   try {
     await access(executable);
   } catch {
@@ -184,6 +184,7 @@ export async function startLocal(options = {}) {
   let webServer;
   try {
     const meta = await waitForEngine({ url: engineUrl, childExit, child, signal: options.signal, timeoutMs: startupTimeoutMs });
+    if (options.signal?.aborted) throw launchError('STARTUP_CANCELLED', 'Local engine startup was cancelled.');
     const brand = JSON.parse(await readFile(resolve(root, 'ops/web/brand.json'), 'utf8'));
     const rawWebConfig = JSON.parse(await readFile(resolve(root, 'ops/web/runtime-config.json'), 'utf8'));
     const webConfig = { ...validateRuntimeConfig(rawWebConfig, brand.slug), engineEnabled: true };

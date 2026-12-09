@@ -24,10 +24,13 @@ async function isClosed(port) {
   } catch { return true; }
 }
 async function startOptions(extra = {}) {
+  const webPort = await freePort();
+  let enginePort = await freePort();
+  while (enginePort === webPort) enginePort = await freePort();
   return {
     root,
-    webPort: await freePort(),
-    enginePort: await freePort(),
+    webPort,
+    enginePort,
     stdio: 'ignore',
     startupTimeoutMs: 8000,
     ...extra,

@@ -85,7 +85,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       let engineVersion = null;
       if (engineBuilt) {
         const result = spawnSync(engineBinary, ['--version'], { cwd: root, encoding: 'utf8' });
-        if (result.status === 0) engineVersion = String(result.stdout).trim();
+        if (result.status === 0 && String(result.stdout).trim() === 'Privattice Engine ' + packageVersion) engineVersion = String(result.stdout).trim();
       }
       const state = JSON.parse(readFileSync(new URL('../plans/project-state.json', import.meta.url), 'utf8'));
       const report = { nodeSupported, minimumNodeVersion, goSupported, pinnedGoVersion, goError, webAssetsBuilt, engineBuilt, engineVersion, readiness: state.readiness, coreReady: state.core_ready, start: 'npm start', next: 'npm run plan -- next' };

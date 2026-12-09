@@ -21,6 +21,10 @@ async function freePort() {
   await new Promise(accept => server.close(accept));
   return port;
 }
+async function isPortClosed(port) {
+  try { await fetch('http://127.0.0.1:' + port + '/healthz', { signal: AbortSignal.timeout(250) }); return false; }
+  catch { return true; }
+}
 async function waitForReady(base, child) {
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
@@ -56,7 +60,7 @@ try {
   const webPort = await freePort();
   const enginePort = await freePort();
   server = spawn(process.execPath, [process.env.npm_execpath, 'start', '--', '--port', String(webPort), '--engine-port', String(enginePort)], {
-    cwd: checkout, stdio: 'ignore', windowsHide: true,
+    cwd: checkout, stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32',
   });
   const base = 'http://127.0.0.1:' + webPort;
   const state = await waitForReady(base, server);
@@ -64,12 +68,20 @@ try {
   const meta = await fetch(base + '/api/engine/v1/meta').then(response => response.json());
   if (meta.service !== 'privattice-engine' || meta.domainReady !== false || meta.version !== '0.0.1') throw new Error('Unexpected engine metadata');
   if ((await fetch(base + '/api/v1/inventory')).status !== 404) throw new Error('Unimplemented domain endpoint must not return success');
-  server.kill('SIGTERM');
-  const exit = await new Promise((accept, reject) => {
-    const timer = setTimeout(() => reject(new Error('Supervisor did not stop cleanly')), 8000);
-    server.once('exit', (code, signal) => { clearTimeout(timer); accept({ code, signal }); });
+  if (process.platform !== 'win32') process.kill(-server.pid, 'SIGTERM');
+  else server.kill('SIGTERM');
+  await new Promise((accept, reject) => {
+    if (server.exitCode !== null || server.signalCode !== null) return accept();
+    const timer = setTimeout(() => reject(new Error('npm start supervisor did not exit after SIGTERM')), 8000);
+    server.once('exit', () => { clearTimeout(timer); accept(); });
   });
-  if (exit.code !== 0 && exit.signal !== 'SIGTERM') throw new Error('Supervisor shutdown was not clean: ' + JSON.stringify(exit));
+  const closeDeadline = Date.now() + 3000;
+  while (Date.now() < closeDeadline) {
+    const [webClosed, engineClosed] = await Promise.all([isPortClosed(webPort), isPortClosed(enginePort)]);
+    if (webClosed && engineClosed) break;
+    await new Promise(accept => setTimeout(100, accept));
+  }
+  if (!(await isPortClosed(webPort)) || !(await isPortClosed(enginePort))) throw new Error('Supervisor left a web or engine listener running after shutdown.');
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
     proof: 'real git clone -> npm run setup -> npm start -> same-origin engine health -> graceful process-group shutdown',
@@ -77,7 +89,8 @@ try {
   }));
 } finally {
   if (server && server.exitCode === null && server.signalCode === null) {
-    server.kill('SIGTERM');
+    if (process.platform !== 'win32' && server.pid) process.kill(-server.pid, 'SIGTERM');
+    else server.kill('SIGTERM');
     await new Promise(accept => server.once('exit', accept));
   }
   await rm(temp, { recursive: true, force: true });
