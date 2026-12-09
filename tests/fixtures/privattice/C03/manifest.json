@@ -18,7 +18,8 @@
       "sha256": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
       "provenance": "repository_authored_synthetic",
       "license": "Apache-2.0",
-      "expected": "valid_reference_snapshot; C03 engine does not import snapshots yet"
+      "expected": "valid_reference_snapshot",
+      "note": "C03 validates the fixture contract only; it does not import inventory snapshots."
     },
     {
       "id": "snapshot-negative",

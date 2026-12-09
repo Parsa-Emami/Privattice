@@ -187,7 +187,7 @@ export async function startLocal(options = {}) {
     if (options.signal?.aborted) throw launchError('STARTUP_CANCELLED', 'Local engine startup was cancelled.');
     const brand = JSON.parse(await readFile(resolve(root, 'ops/web/brand.json'), 'utf8'));
     const rawWebConfig = JSON.parse(await readFile(resolve(root, 'ops/web/runtime-config.json'), 'utf8'));
-    const webConfig = { ...validateRuntimeConfig(rawWebConfig, brand.slug), engineEnabled: true };
+    const webConfig = validateRuntimeConfig(rawWebConfig, brand.slug);
     webServer = createWebServer({
       root: resolve(root, options.webRoot ?? 'dist/web'),
       config: webConfig,

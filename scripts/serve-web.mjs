@@ -11,12 +11,8 @@ const engineRoutes = new Map([
   ['/api/engine/v1/meta', '/api/v1/meta'],
 ]);
 
-function checkedEngineUrl(value, enabled) {
-  if (!enabled) {
-    if (value) throw new Error('A web-only server cannot be given an engine upstream.');
-    return null;
-  }
-  if (!value) throw new Error('Engine-enabled runtime configuration requires a supervised loopback engine.');
+function checkedEngineUrl(value) {
+  if (!value) return null;
   const url = new URL(value);
   const hostname = url.hostname.replace(/^\[|\]$/g, '');
   if (url.protocol !== 'http:' || !['127.0.0.1', '::1'].includes(hostname) || !url.port || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
@@ -27,7 +23,7 @@ function checkedEngineUrl(value, enabled) {
 
 export function createWebServer({ root, config, projectId, engineUrl = null }) {
   const valid = validateRuntimeConfig(config, projectId);
-  const engineBase = checkedEngineUrl(engineUrl, valid.engineEnabled);
+  const engineBase = checkedEngineUrl(engineUrl);
   const publicRoot = resolve(root);
   const within = path => { const diff = relative(publicRoot, path); return diff !== '..' && !diff.startsWith('../') && !isAbsolute(diff); };
   const send = (req, res, status, body, type = 'application/json; charset=utf-8') => {
@@ -70,7 +66,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     if (path === '/readyz') {
       try {
         await stat(resolve(publicRoot, 'index.html'));
-        if (!valid.engineEnabled) { send(req, res, 200, '{"status":"ready","scope":"web-shell","engineReady":false}'); return; }
+        if (!engineBase) { send(req, res, 200, '{"status":"ready","scope":"web-shell","engineReady":false}'); return; }
         const response = await fetch(engineBase + '/readyz', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1500) });
         if (!response.ok) { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); return; }
         const meta = await response.json();
@@ -84,12 +80,12 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     }
     if (path === '/runtime-config.json') { send(req, res, 200, JSON.stringify(valid)); return; }
     if (engineRoutes.has(path)) {
-      if (!valid.engineEnabled || !engineBase) { send(req, res, 503, '{"error":"engine_not_integrated"}'); return; }
+      if (!engineBase) { send(req, res, 503, '{"error":"engine_not_integrated"}'); return; }
       await engineRequest(req, res, engineRoutes.get(path));
       return;
     }
     if (path === '/api' || path.startsWith('/api/')) {
-      send(req, res, valid.engineEnabled ? 404 : 503, valid.engineEnabled ? '{"error":"route_not_implemented"}' : '{"error":"engine_not_integrated"}');
+      send(req, res, engineBase ? 404 : 503, engineBase ? '{"error":"route_not_implemented"}' : '{"error":"engine_not_integrated"}');
       return;
     }
     const asset = path.startsWith('/assets/');
