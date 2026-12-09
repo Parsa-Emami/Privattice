@@ -81,6 +81,8 @@ jobs:
           echo "$RUNNER_TEMP/privattice-go/go/bin" >> "$GITHUB_PATH"
       - name: Prepare C03 web and Go engine for smoke tests
         run: npm run setup -- --skip-install
+      - name: Verify C03 bootstrap outputs
+        run: npm run doctor
       - name: Run C03 Go engine tests
         run: npm run test:engine
       - name: Run resource-lock regression tests

@@ -40,6 +40,7 @@ jobs:
       - run: npm run verify:c03-fixtures
       - run: python3 scripts/source_identity.py
       - run: npm run setup -- --skip-install
+      - run: npm run doctor
       - run: npm run test:engine
       - run: npm run build
       - run: npm test
