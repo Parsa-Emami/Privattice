@@ -1,36 +1,61 @@
 # Privattice: clone to run
 
-## Runnable today
+## Prerequisites
 
-Install Git and Node.js 24.x (use the exact release pinned in .nvmrc; npm is bundled), then:
+Install Git, Node.js 24.24.0 (npm 11.21.3 bundled) and Go 1.27.5. Exact versions are pinned in .nvmrc, .go-version and go.mod. Install the Go compiler from the official source; setup does not install global tools or change the system environment.
+
+## Run the local web and engine workspace
 
 ```sh
 git clone https://github.com/Parsa-Emami/Privattice.git
 cd Privattice
 npm run setup
+npm run doctor
 npm start
 ```
 
-Open http://127.0.0.1:4173. Setup installs the committed web lockfile with lifecycle scripts disabled, stops on errors and builds the workspace. No Python, Go, Rust, PHP, database, cloud account or domain is needed for the current web shell. It previews JSON structure locally and browses the roadmap; it does not implement the full domain product.
+Open http://127.0.0.1:4303. npm run setup installs the exact npm lockfile with lifecycle scripts disabled, builds/type-checks the web workspace, and compiles the pinned Go engine using the standard library only. npm start supervises both processes; no second terminal is required. Ctrl+C stops the web listener and engine together.
 
-`npm run setup -- --check` shows preparation without changes. `--skip-install` builds using already installed dependencies. `npm run doctor` reports actual web/core state. `npm run release:check` deliberately exits 2 until full evidence is ready. Ctrl+C stops the current web process. Ports can be selected with `npm start -- --port 4301` when running multiple projects.
-
-## Full-product contract to implement
-
-The same clone/setup/start sequence must prepare and supervise the actual Go engine and required self-hosted open-source resources by C30. No second undocumented terminal, paid account, sibling clone or owned public domain. C03 implements local lifecycle/health and C31 supplies verified convenience artifacts plus a documented source-build alternative. Downloads may be needed to prepare resources; user payloads are not sent to a compulsory proprietary service. No global runtime install, system trust change or user data deletion occurs implicitly.
-
-Local resources: none beyond the selected runtime. Hardware target: 2 vCPU / 2048 MiB RAM / 10240 MiB free disk plus real dataset/provider/backup space. These are unmeasured targets until C28. Full engine support initially targets Linux x86_64; other hosts require their own actual C30/C33 evidence. Rootless workloads need Linux or a tested Linux/WSL2 host.
-
-`local-demo` uses synthetic fixtures and isolated development providers; `local-private` requires real identity/permission, provider durability, revocation and restore evidence before sensitive use. A development provider mode never becomes a production vault/gateway by relabeling it.
-
-## Checks
+Ports default to web 4303 and engine 4304. To use different ports:
 
 ```sh
-npm run check
+npm start -- --port 4313 --engine-port 4314
+```
+
+npm run setup -- --check checks prerequisites and planned steps without building. npm run setup -- --skip-install reuses installed npm dependencies but still rebuilds web and engine. npm run doctor reports the actual toolchain, build outputs and project readiness.
+
+## What is implemented
+
+The responsive React workspace, roadmap browser, bounded local JSON structure preview, Go engine process, same-origin engine health/meta API and unified local process supervisor are available. The preview remains in tab memory and does not upload or persist a file. The Go engine currently exposes health metadata only (capabilities: ["health"], domainReady: false). It does not yet import inventory, query a graph, simulate access changes or persist product state. A healthy process is not a completed security analysis.
+
+Health endpoints:
+
+- GET /healthz: web liveness only.
+- GET /readyz: web assets plus supervised engine readiness.
+- GET /api/engine/v1/health and GET /api/engine/v1/meta: same-origin, typed Go health responses.
+- Unimplemented domain endpoints return 404; there is no placeholder success route.
+
+The engine is loopback-only. The browser cannot choose its upstream, bind address or arbitrary engine route. No authentication, public ingress, upload API, database or external provider is introduced by C03.
+
+## Verification
+
+```sh
+npm run validate:plan
+npm run verify:reference
+npm run verify:resources
+npm run verify:c03-fixtures
+go mod verify
+go test ./...
+npm run build
+npm test
 npx --no-install playwright install chromium
 npm run test:browser
 npm run test:clone
 npm run doctor
 ```
 
-The current test:clone performs a real local Git clone of the staged/committed source, runs setup and verifies web readiness and disabled engine admission. C30 must extend it to the full tests/scenarios/clone-to-value.json workflow and real engine readiness. Current shell checks cannot certify domain functionality. See each C task for future engine commands and prerequisites. Optional hosting/package operations remain in WEB_RUNBOOK.md.
+The supported product profile and full clone-to-value workflow remain gated by C30/C33 evidence. Hardware targets (2 vCPU, 2048 MiB RAM, 10 GiB free disk) are planning targets and remain unmeasured until C28. Other host platforms require their own actual acceptance evidence.
+
+## Full-product contract
+
+C30 proves the complete reference workflow, negative cases, restart and restore on a clean supported host. C40 proves the full published OSS v1. C03 is only the runtime foundation and must not be reported as full product readiness. No paid account, cloud service, public domain, sibling clone, customer pilot count or app-store launch is required.
