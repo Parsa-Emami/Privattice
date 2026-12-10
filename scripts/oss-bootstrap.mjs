@@ -92,10 +92,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         if (result.status === 0 && String(result.stdout).trim() === 'Privattice Engine ' + packageVersion) engineVersion = String(result.stdout).trim();
       }
       const state = JSON.parse(readFileSync(new URL('../plans/project-state.json', import.meta.url), 'utf8'));
-      const storageSupported = process.platform === 'linux';
-      const report = { nodeSupported, minimumNodeVersion, goSupported, pinnedGoVersion, goError, webAssetsBuilt, engineBuilt, engineVersion, storageSupported, storageAdapter: storageSupported ? 'linux-file-store' : 'unsupported', readiness: state.readiness, coreReady: state.core_ready, start: 'npm start', next: 'npm run plan -- next' };
+      const storagePlatformSupported = process.platform === 'linux';
+      const report = { nodeSupported, minimumNodeVersion, goSupported, pinnedGoVersion, goError, webAssetsBuilt, engineBuilt, engineVersion, storagePlatformSupported, storageAdapter: storagePlatformSupported ? 'linux-file-store' : 'unsupported', readiness: state.readiness, coreReady: state.core_ready, start: 'npm start', next: 'npm run plan -- next' };
       console.log(JSON.stringify(report, null, 2));
-      if (!nodeSupported || !goSupported || !webAssetsBuilt || !engineBuilt || !engineVersion || !storageSupported) process.exitCode = 1;
+      if (!nodeSupported || !goSupported || !webAssetsBuilt || !engineBuilt || !engineVersion || !storagePlatformSupported) process.exitCode = 1;
     } else {
       console.log(JSON.stringify({ ...setup(process.argv.slice(3)), start: 'npm start', note: 'The engine exposes health metadata, strict v1 inventory-snapshot validation and Linux-only durable local snapshot commits. Graph analysis, path queries, simulation and remediation remain pending. Full product usability requires C30 and complete OSS v1 requires C40.' }, null, 2));
     }
