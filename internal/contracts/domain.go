@@ -148,6 +148,31 @@ func FailureResponse(requestID *string, code, path, message string, retryable bo
 	}
 }
 
+
+ 
+// ValidateSnapshot applies the same v1 domain invariants used by the HTTP
+// validation endpoint. Storage adapters call it again at their trust boundary
+// before any durable side effect.
+func ValidateSnapshot(ctx context.Context, snapshot InventorySnapshot) []ValidationError {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	validationContext, cancel := context.WithTimeout(ctx, MaxValidationDuration)
+	defer cancel()
+	input := Request{
+		SchemaVersion: SchemaVersion,
+		APIVersion: APIVersion,
+		RequestID: "storage-validation",
+		Operation: ValidateSnapshotOperation,
+		Snapshot: snapshot,
+	}
+	issues := validateRequest(validationContext, input)
+	if err := validationContext.Err(); err != nil {
+		return []ValidationError{contextIssue(err)}
+	}
+	return issues
+}
+
 // Process decodes and validates a single request. It never persists data or
 // creates a graph projection; acceptance means validation only.
 func Process(ctx context.Context, body io.Reader) (Response, int) {
