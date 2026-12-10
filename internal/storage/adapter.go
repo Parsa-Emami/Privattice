@@ -284,6 +284,9 @@ func ValidateCommitRequest(ctx context.Context, request CommitRequest) []contrac
 }
 
 func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, error) {
+	if runtime.GOOS != "linux" {
+		return nil, ErrUnsupportedPlatform
+	}
 	if strings.TrimSpace(root) == "" {
 		return nil, errors.New("storage root is required")
 	}
