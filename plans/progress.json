@@ -37,7 +37,7 @@
       "evidence": [
         "docs/evidence/C04.json"
       ],
-      "source_identity": "sha256:ae93631dd2625bebfe4aaa27a143ce92f9f8a7fb0be83eb0de96cd3cb353dfe3",
+      "source_identity": "sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5",
       "notes": "VERIFIED. Typed v1 request/result/error contracts and strict Go snapshot validation are implemented. Eleven hash-pinned Apache-2.0 synthetic fixtures cover positive, negative, version, tenant, duplicate ID, unknown field, malformed JSON, provenance, confidence and invalid request ID cases. Request/entity/relationship/error limits, cancellation and deadline are tested. 40/40 Node tests, Go tests, 2/2 browser tests, same-origin validation and real clone-to-run all pass. Validation only: no import, persistence or graph projection; domainReady=false and coreReady=false."
     },
     {
