@@ -14,7 +14,7 @@ export default defineConfig({
     url: 'http://127.0.0.1:4303/readyz',
     reuseExistingServer: false,
     timeout: 15000,
-    env: { ...process.env, PRIVATTICE_DATA_DIR: process.env.PRIVATTICE_DATA_DIR ?? join(tmpdir(), 'privattice-playwright-' + process.pid + '-' + Date.now()) },
+    env: { ...process.env, PRIVATTICE_DATA_DIR: join(tmpdir(), 'privattice-playwright-' + process.pid + '-' + Date.now()) },
   },
   reporter: 'list',
 });
