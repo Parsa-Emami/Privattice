@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test.skip(process.platform !== 'linux', 'C05 durable local storage is currently Linux-only');
-import { readFile } from 'node:fs/promises';
 
 test('workspace, local snapshot validation, navigation and roadmap filters work', async ({ page }) => {
   const errors: string[] = [];
