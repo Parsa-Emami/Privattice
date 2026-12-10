@@ -110,7 +110,7 @@ func commitFailure(code, message string, retryable bool) snapshotCommitResponse 
 	}
 }
 
-func snapshotCommitHandler(store storage.Store) http.HandlerFunc {
+func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", "POST")
@@ -124,6 +124,13 @@ func snapshotCommitHandler(store storage.Store) http.HandlerFunc {
 		}
 		if store == nil || store.Health() != nil {
 			writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_NOT_READY", "Authoritative local storage is not ready.", true), false)
+			return
+		}
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+		default:
+			writeJSON(w, http.StatusTooManyRequests, commitFailure("STORAGE_QUEUE_FULL", "The bounded storage request limit is full; retry with the same request_id.", true), false)
 			return
 		}
 		request, err := storage.DecodeCommitRequest(r.Body)
@@ -200,7 +207,8 @@ func engineHandlerWithStore(store storage.Store) http.Handler {
 	mux.HandleFunc("/readyz", metaHandler)
 	mux.HandleFunc("/api/v1/meta", metaHandler)
 	mux.HandleFunc("/api/v1/contracts/validate", contractValidationHandler)
-	mux.HandleFunc("/api/v1/snapshots", snapshotCommitHandler(store))
+	storageRequestSlots := make(chan struct{}, storage.DefaultQueueCapacity+1)
+	mux.HandleFunc("/api/v1/snapshots", snapshotCommitHandler(store, storageRequestSlots))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {
