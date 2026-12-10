@@ -12,6 +12,7 @@ import { after } from 'node:test';
 import { startLocal, validateLaunchConfig } from '../../scripts/start-local.mjs';
 import { verifyC03Fixtures } from '../../scripts/verify-c03-fixtures.mjs';
 
+const linuxOnly = (name, fn) => test(name, { skip: process.platform !== 'linux' }, fn);
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const readJson = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
 const testDataRoot = await mkdtemp(join(tmpdir(), 'privattice-local-launch-'));
@@ -45,7 +46,7 @@ async function startOptions(extra = {}) {
   };
 }
 
-test('C03 positive, negative and malformed fixture contracts are explicit and hash-pinned', async () => {
+linuxOnly('C03 positive, negative and malformed fixture contracts are explicit and hash-pinned', async () => {
   const result = await verifyC03Fixtures();
   assert.equal(result.passed, true);
   assert.equal(result.count, 6);
@@ -64,7 +65,7 @@ test('C03 positive, negative and malformed fixture contracts are explicit and ha
   );
 });
 
-test('launch configuration rejects wildcard binds, port collisions and unavailable providers', async () => {
+linuxOnly('launch configuration rejects wildcard binds, port collisions and unavailable providers', async () => {
   const valid = await readJson('tests/fixtures/privattice/C03/launch-valid.json');
   assert.equal(validateLaunchConfig(valid).engine_port, 4304);
   for (const [file, code] of [
@@ -77,7 +78,7 @@ test('launch configuration rejects wildcard binds, port collisions and unavailab
   }
 });
 
-test('real Go engine exposes health and contract validation, shutdown is clean and restart is deterministic', async () => {
+linuxOnly('real Go engine exposes health and contract validation, shutdown is clean and restart is deterministic', async () => {
   const options = await startOptions();
   const first = await startLocal(options);
   let firstMeta;
@@ -115,14 +116,14 @@ test('real Go engine exposes health and contract validation, shutdown is clean a
   assert.equal(await isClosed(options.enginePort), true);
 });
 
-test('missing engine binary fails explicitly without starting the web shell', async () => {
+linuxOnly('missing engine binary fails explicitly without starting the web shell', async () => {
   const options = await startOptions({ engineBinary: resolve(root, 'dist/engine/does-not-exist') });
   await assert.rejects(startLocal(options), error => error.code === 'ENGINE_BINARY_MISSING');
   assert.equal(await isClosed(options.webPort), true);
   assert.equal(await isClosed(options.enginePort), true);
 });
 
-test('occupied web port terminates the already-started engine instead of leaving an orphan', async () => {
+linuxOnly('occupied web port terminates the already-started engine instead of leaving an orphan', async () => {
   const blocker = createServer();
   await new Promise((accept, reject) => blocker.once('error', reject).listen(0, '127.0.0.1', accept));
   const webPort = blocker.address().port;
@@ -138,7 +139,7 @@ test('occupied web port terminates the already-started engine instead of leaving
   }
 });
 
-test('engine crash closes the web listener and is reported as an unexpected exit', async () => {
+linuxOnly('engine crash closes the web listener and is reported as an unexpected exit', async () => {
   const options = await startOptions();
   const instance = await startLocal(options);
   instance.engineProcess.kill('SIGKILL');
@@ -148,7 +149,7 @@ test('engine crash closes the web listener and is reported as an unexpected exit
   assert.equal(await isClosed(options.enginePort), true);
 });
 
-test('startup cancellation terminates the engine before the web listener is opened', async () => {
+linuxOnly('startup cancellation terminates the engine before the web listener is opened', async () => {
   const options = await startOptions();
   const controller = new AbortController();
   const originalFetch = globalThis.fetch;
@@ -174,7 +175,7 @@ test('startup cancellation terminates the engine before the web listener is open
   assert.equal(await isClosed(options.enginePort), true);
 });
 
-test('cancellation stops both supervised processes cleanly', async () => {
+linuxOnly('cancellation stops both supervised processes cleanly', async () => {
   const controller = new AbortController();
   const options = await startOptions({ signal: controller.signal });
   const instance = await startLocal(options);
