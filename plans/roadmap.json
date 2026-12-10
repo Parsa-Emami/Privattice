@@ -402,7 +402,7 @@
       "verification": [
         "npm run validate:plan — Validates task/dependency/resource/reference/evidence metadata.",
         "npm run test:engine — Runs go mod verify and go test ./... for the actual Go engine and storage.",
-        "npm test — Runs Node regressions and actual Go-engine contract integration tests.",
+        "npm test — Runs Node regression and actual-engine contract integration tests.",
         "npm run test:browser — Verifies explicit browser validation and durable local snapshot commit.",
         "npm run test:clone — Proves clean clone, setup, start, health, validation, durable commit, replay and graceful shutdown.",
         "npm run doctor — Verifies pinned tools, engine build and storage-backed readiness."
