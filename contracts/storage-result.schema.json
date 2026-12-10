@@ -177,7 +177,8 @@
             "STORAGE_UNAVAILABLE",
             "STORAGE_WRITE_FAILED",
             "STORAGE_COMMIT_PENDING",
-            "DUPLICATE_JSON_KEY"
+            "DUPLICATE_JSON_KEY",
+            "SNAPSHOT_TOO_LARGE"
           ]
         },
         "path": {
