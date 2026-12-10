@@ -6,30 +6,88 @@
     {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema_version", "api_version", "request_id", "status", "result", "errors"],
+      "required": [
+        "schema_version",
+        "api_version",
+        "request_id",
+        "status",
+        "result",
+        "errors"
+      ],
       "properties": {
-        "schema_version": { "const": 1 },
-        "api_version": { "const": "v1" },
-        "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "status": { "enum": ["committed", "replayed"] },
-        "result": { "$ref": "#/$defs/commit_result" },
-        "errors": { "type": "array", "maxItems": 0 }
+        "schema_version": {
+          "const": 1
+        },
+        "api_version": {
+          "const": "v1"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "status": {
+          "enum": [
+            "committed",
+            "replayed"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/commit_result"
+        },
+        "errors": {
+          "type": "array",
+          "maxItems": 0
+        }
       }
     },
     {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema_version", "api_version", "request_id", "status", "result", "errors"],
+      "required": [
+        "schema_version",
+        "api_version",
+        "request_id",
+        "status",
+        "result",
+        "errors"
+      ],
       "properties": {
-        "schema_version": { "const": 1 },
-        "api_version": { "const": "v1" },
-        "request_id": { "type": ["string", "null"], "maxLength": 64 },
-        "status": { "enum": ["rejected", "pending"] },
-        "result": { "type": "null" },
+        "schema_version": {
+          "const": 1
+        },
+        "api_version": {
+          "const": "v1"
+        },
+        "request_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "status": {
+          "enum": [
+            "rejected",
+            "pending"
+          ]
+        },
+        "result": {
+          "type": "null"
+        },
         "errors": {
           "type": "array",
           "maxItems": 100,
-          "items": { "$ref": "./result.schema.json#/$defs/validation_error" }
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "./result.schema.json#/$defs/error"
+              },
+              {
+                "$ref": "#/$defs/storage_error"
+              }
+            ]
+          }
         }
       }
     }
@@ -39,21 +97,100 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "operation_id", "tenant_id", "snapshot_id", "revision", "snapshot_sha256",
-        "bytes", "committed_at", "persisted", "graph_projection_created", "replayed", "created"
+        "operation_id",
+        "tenant_id",
+        "snapshot_id",
+        "revision",
+        "snapshot_sha256",
+        "bytes",
+        "committed_at",
+        "persisted",
+        "graph_projection_created",
+        "replayed",
+        "created"
       ],
       "properties": {
-        "operation_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "tenant_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "snapshot_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "revision": { "type": "integer", "minimum": 1 },
-        "snapshot_sha256": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
-        "bytes": { "type": "integer", "minimum": 1, "maximum": 15728640 },
-        "committed_at": { "type": "string", "format": "date-time" },
-        "persisted": { "const": true },
-        "graph_projection_created": { "const": false },
-        "replayed": { "type": "boolean" },
-        "created": { "type": "boolean" }
+        "operation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15728640
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "persisted": {
+          "const": true
+        },
+        "graph_projection_created": {
+          "const": false
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "created": {
+          "type": "boolean"
+        }
+      }
+    },
+    "storage_error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "STORAGE_NOT_READY",
+            "STORAGE_QUEUE_FULL",
+            "OPERATION_ID_CONFLICT",
+            "SNAPSHOT_ID_CONFLICT",
+            "STORAGE_COMMIT_UNCERTAIN",
+            "STORAGE_CAPACITY_REACHED",
+            "STORAGE_UNAVAILABLE",
+            "STORAGE_WRITE_FAILED",
+            "STORAGE_COMMIT_PENDING"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "retryable": {
+          "type": "boolean"
+        }
       }
     }
   }
