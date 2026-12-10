@@ -4,8 +4,37 @@ export type EngineMeta = {
   service: 'privattice-engine';
   status: 'ready';
   version: string;
-  capabilities: ['health', 'contract-validation'];
+  capabilities: ['health', 'contract-validation', 'snapshot-storage'];
+  storageReady: true;
   domainReady: false;
+};
+
+export type SnapshotCommitRequest = {
+  schema_version: 1;
+  api_version: 'v1';
+  request_id: string;
+  snapshot: unknown;
+};
+
+export type SnapshotCommitResponse = {
+  schema_version: 1;
+  api_version: 'v1';
+  request_id: string;
+  status: 'committed' | 'replayed';
+  result: {
+    operation_id: string;
+    tenant_id: string;
+    snapshot_id: string;
+    revision: number;
+    snapshot_sha256: string;
+    bytes: number;
+    committed_at: string;
+    persisted: true;
+    graph_projection_created: false;
+    replayed: boolean;
+    created: boolean;
+  };
+  errors: [];
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -19,15 +48,40 @@ export function parseEngineMeta(value: unknown): EngineMeta {
     || value.service !== 'privattice-engine'
     || value.status !== 'ready'
     || typeof value.version !== 'string'
-    || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/.test(value.version)
+    || !/^\\d+\\.\\d+\\.\\d+(?:-[a-z0-9.-]+)?$/.test(value.version)
     || !Array.isArray(value.capabilities)
-    || value.capabilities.length !== 2
+    || value.capabilities.length !== 3
     || value.capabilities[0] !== 'health'
     || value.capabilities[1] !== 'contract-validation'
+    || value.capabilities[2] !== 'snapshot-storage'
+    || value.storageReady !== true
     || value.domainReady !== false) {
     throw new Error('The local engine returned an unsupported engine contract.');
   }
   return value as EngineMeta;
+}
+
+export function parseSnapshotCommitResponse(value: unknown): SnapshotCommitResponse {
+  if (!isRecord(value) || value.schema_version !== 1 || value.api_version !== 'v1'
+    || typeof value.request_id !== 'string'
+    || (value.status !== 'committed' && value.status !== 'replayed')
+    || !isRecord(value.result)
+    || typeof value.result.operation_id !== 'string'
+    || typeof value.result.tenant_id !== 'string'
+    || typeof value.result.snapshot_id !== 'string'
+    || !Number.isSafeInteger(value.result.revision)
+    || typeof value.result.snapshot_sha256 !== 'string'
+    || !/^sha256:[a-f0-9]{64}$/.test(value.result.snapshot_sha256)
+    || typeof value.result.bytes !== 'number'
+    || typeof value.result.committed_at !== 'string'
+    || value.result.persisted !== true
+    || value.result.graph_projection_created !== false
+    || typeof value.result.replayed !== 'boolean'
+    || typeof value.result.created !== 'boolean'
+    || !Array.isArray(value.errors) || value.errors.length !== 0) {
+    throw new Error('The local engine returned an unsupported storage commit contract.');
+  }
+  return value as SnapshotCommitResponse;
 }
 
 export async function fetchEngineMeta(apiBasePath: string, signal?: AbortSignal): Promise<EngineMeta> {
@@ -42,4 +96,29 @@ export async function fetchEngineMeta(apiBasePath: string, signal?: AbortSignal)
   });
   if (!response.ok) throw new Error('The local engine is unavailable.');
   return parseEngineMeta(await response.json());
+}
+
+export async function commitSnapshot(
+  apiBasePath: string,
+  request: SnapshotCommitRequest,
+  signal?: AbortSignal,
+): Promise<SnapshotCommitResponse> {
+  if (apiBasePath !== '/api') throw new Error('Only the same-origin engine API is supported.');
+  const response = await fetch(apiBasePath + '/engine/v1/snapshots', {
+    method: 'POST',
+    cache: 'no-store',
+    credentials: 'omit',
+    redirect: 'error',
+    headers: { accept: 'application/json', 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+    signal,
+  });
+  const payload: unknown = await response.json();
+  if (!response.ok) {
+    const issues = isRecord(payload) && Array.isArray(payload.errors)
+      ? payload.errors.filter(isRecord).map(issue => String(issue.code ?? 'STORAGE_ERROR') + ': ' + String(issue.message ?? 'Snapshot commit failed.'))
+      : [];
+    throw new Error(issues.join(' · ') || 'Local snapshot commit failed (HTTP ' + response.status + ').');
+  }
+  return parseSnapshotCommitResponse(payload);
 }
