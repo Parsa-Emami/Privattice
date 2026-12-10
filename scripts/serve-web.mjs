@@ -28,6 +28,8 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
   const valid = validateRuntimeConfig(config, projectId);
   const engineBase = checkedEngineUrl(engineUrl);
   const publicRoot = resolve(root);
+  const MAX_CONCURRENT_ENGINE_POSTS = 5;
+  let activeEnginePosts = 0;
   const within = path => { const diff = relative(publicRoot, path); return diff !== '..' && !diff.startsWith('../') && !isAbsolute(diff); };
   const send = (req, res, status, body, type = 'application/json; charset=utf-8') => {
     const bytes = Buffer.isBuffer(body) ? body : Buffer.from(body);
@@ -103,39 +105,49 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
           send(req, res, 405, JSON.stringify({ error: 'METHOD_NOT_ALLOWED' }));
           return;
         }
-        const mediaType = String(req.headers['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase();
-        if (mediaType !== 'application/json') {
-          send(req, res, 415, JSON.stringify({ error: 'CONTENT_TYPE_UNSUPPORTED' }));
-          return;
-        }
-        const declaredLength = Number(req.headers['content-length'] ?? 0);
-        if (Number.isFinite(declaredLength) && declaredLength > MAX_ENGINE_REQUEST_BYTES) {
+        if (activeEnginePosts >= MAX_CONCURRENT_ENGINE_POSTS) {
           req.resume();
-          send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+          send(req, res, 429, JSON.stringify({ error: 'STORAGE_QUEUE_FULL', retryable: true }));
           return;
         }
-        const chunks = [];
-        let size = 0;
-        let tooLarge = false;
+        activeEnginePosts += 1;
         try {
-          for await (const chunk of req) {
-            size += chunk.length;
-            if (size > MAX_ENGINE_REQUEST_BYTES) {
-              tooLarge = true;
-              chunks.length = 0;
-            } else if (!tooLarge) {
-              chunks.push(chunk);
-            }
+          const mediaType = String(req.headers['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase();
+          if (mediaType !== 'application/json') {
+            send(req, res, 415, JSON.stringify({ error: 'CONTENT_TYPE_UNSUPPORTED' }));
+            return;
           }
-        } catch {
-          send(req, res, 400, JSON.stringify({ error: 'INVALID_REQUEST_BODY' }));
-          return;
+          const declaredLength = Number(req.headers['content-length'] ?? 0);
+          if (Number.isFinite(declaredLength) && declaredLength > MAX_ENGINE_REQUEST_BYTES) {
+            req.resume();
+            send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+            return;
+          }
+          const chunks = [];
+          let size = 0;
+          let tooLarge = false;
+          try {
+            for await (const chunk of req) {
+              size += chunk.length;
+              if (size > MAX_ENGINE_REQUEST_BYTES) {
+                tooLarge = true;
+                chunks.length = 0;
+              } else if (!tooLarge) {
+                chunks.push(chunk);
+              }
+            }
+          } catch {
+            send(req, res, 400, JSON.stringify({ error: 'INVALID_REQUEST_BODY' }));
+            return;
+          }
+          if (tooLarge) {
+            send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+            return;
+          }
+          await engineRequest(req, res, engineRoutes.get(path), Buffer.concat(chunks));
+        } finally {
+          activeEnginePosts -= 1;
         }
-        if (tooLarge) {
-          send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
-          return;
-        }
-        await engineRequest(req, res, engineRoutes.get(path), Buffer.concat(chunks));
         return;
       }
       if (!['GET', 'HEAD'].includes(req.method ?? '')) {
