@@ -96,7 +96,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(JSON.stringify(report, null, 2));
       if (!nodeSupported || !goSupported || !webAssetsBuilt || !engineBuilt || !engineVersion) process.exitCode = 1;
     } else {
-      console.log(JSON.stringify({ ...setup(process.argv.slice(3)), start: 'npm start', note: 'The engine exposes health metadata only; full product usability requires C30 and complete OSS v1 requires C40.' }, null, 2));
+      console.log(JSON.stringify({ ...setup(process.argv.slice(3)), start: 'npm start', note: 'The engine exposes health metadata and strict v1 inventory-snapshot validation only; import, persistence and graph analysis remain pending. Full product usability requires C30 and complete OSS v1 requires C40.' }, null, 2));
     }
   } catch (error) {
     console.error(error.message);

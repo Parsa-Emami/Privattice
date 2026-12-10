@@ -4,7 +4,7 @@
 
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised Go health engine; complete domain workflow pending.**
+Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised loopback Go engine with health/meta and strict v1 inventory-snapshot validation. Import, persistence, graph analysis and remediation remain pending.**
 
 ## Clone and run the local workspace
 
@@ -17,7 +17,7 @@ npm run setup
 npm start
 ```
 
-Open http://127.0.0.1:4303. Setup builds the React workspace and the standard-library-only Go engine. Start supervises both processes and shuts them down together; no second terminal is required. The browser can read typed engine health metadata through a same-origin API. The engine currently exposes only the health capability and reports domainReady=false. The roadmap browser and local bounded JSON structure preview are not domain analysis or security results. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
+Open http://127.0.0.1:4303. Setup builds the React workspace and the standard-library-only Go engine. Start supervises both processes and shuts them down together; no second terminal is required. The browser reads typed health/meta through a same-origin API and can explicitly send a selected snapshot to the loopback engine for strict v1 validation. Validation returns stable errors and never imports or persists data. The roadmap browser and validator are not graph analysis or security findings; domainReady remains false. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
 
 ## Full product endpoint
 
@@ -30,7 +30,7 @@ Import synthetic access snapshot -> bounded path query -> inspect provenance -> 
 ```sh
 npm run plan -- status
 npm run plan -- next
-npm run plan -- show C03
+npm run plan -- show C05
 npm run check
 ```
 

@@ -1,18 +1,20 @@
 {
   "project": "Privattice",
   "date": "2026-12-10",
-  "base_commit": "6c553787698df0a2d6c4812e669d3e3e3d4efec0",
-  "scope": "C01, C02 and C03 are verified within their documented scopes. C03 proves a real supervised local Go health engine and clone-to-run startup; it does not claim domain validation, import, persistence, graph analysis or core readiness. C04 is the active task.",
+  "base_commit": "7fc2d2f93b5df300bfefa917b35b587a07ba5706",
+  "scope": "C01, C02, C03 and C04 are verified within their documented scopes. C04 adds typed versioned inventory-snapshot validation only; it does not import, persist, query or project a graph. C05 is the next task.",
   "core_tasks_verified": [
     "C01",
     "C02",
-    "C03"
+    "C03",
+    "C04"
   ],
   "commands": [
     "npm ci --ignore-scripts",
     "npm run validate:plan",
     "node scripts/verify-reference.mjs",
     "npm run verify:c03-fixtures",
+    "python3 scripts/source_identity.py",
     "npm run setup -- --skip-install",
     "npm run doctor",
     "npm run test:engine",
@@ -22,14 +24,14 @@
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C03.json",
-  "final_source_identity": "sha256:cc9ecb6a3645f4d37f305bd452ef516df2dbb2be58f5cc4759bad65fde959603 (computed by web-foundation CI on 6c553787698df0a2d6c4812e669d3e3e3d4efec0).",
+  "validation_results": "docs/evidence/C04.json",
+  "final_source_identity": "sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5 (computed by web-foundation CI on 7fc2d2f93b5df300bfefa917b35b587a07ba5706).",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C04",
-  "next_command": "npm run plan -- show C04",
-  "continuation": "C01 and C02 remain verified; C02 PR #14 merged as b3159a2. C03 source commit 6c553787698df0a2d6c4812e669d3e3e3d4efec0 has source identity sha256:cc9ecb6a3645f4d37f305bd452ef516df2dbb2be58f5cc4759bad65fde959603. CI: plan-consistency #48477891950, contracts #48477891937, resource-lock #48477891989, web-foundation #48477892139 — all PASS. Node 24.24.0/npm 11.21.3 and Go 1.27.5 verified; Go tests pass; 36/36 Node tests and 2/2 browser tests pass; real clone -> setup -> npm start -> health/meta -> graceful shutdown passes. Startup cancellation and runtime cancellation both have regression coverage. Next implement C04 typed inventory-snapshot input/result contracts and actual bounded Go validation. Do not claim import, persistence, graph queries, simulation, restart/restore or core readiness.",
+  "next_task": "C05",
+  "next_command": "npm run plan -- show C05",
+  "continuation": "C01–C04 are verified within scope; C02 PR #14 merged. C03 PR #15 remains open on main; C04 PR #18 is stacked on work/c03-local-engine-runtime and remains open. C04 tested commit 7fc2d2f93b5df300bfefa917b35b587a07ba5706 has source identity sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5. CI: plan-consistency #48483005151, contracts #48483003946, resource-lock #48483003926, web-foundation #48483003916 — all PASS. Go tests pass; 40/40 Node tests and 2/2 browser tests pass; clean clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful shutdown passes. The engine remains validation-only; no persistence, graph projection or core readiness. Next implement C05 recoverable local authoritative storage.",
   "blockers": [
-    "C04 typed versioned domain contracts and actual engine validation are not yet implemented."
+    "C05 recoverable local authoritative storage, atomic writes and replay/interruption recovery are not yet implemented."
   ]
 }

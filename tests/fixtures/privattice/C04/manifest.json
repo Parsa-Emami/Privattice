@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.inventory-snapshot.validation.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "limits": {
+    "max_request_bytes": 16777216,
+    "max_entities": 10000,
+    "max_relationships": 50000,
+    "validation_deadline_ms": 2000,
+    "max_errors": 100
+  },
+  "fixtures": [
+    {
+      "id": "positive",
+      "path": "tests/fixtures/privattice/C04/request-positive.json",
+      "sha256": "sha256:5d80afe577451a11b8bcde597b8bb2ce2e090969f6bb4f6bfe6ec70ec398b44f",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "description": "Valid synthetic inventory snapshot with one membership and one grant.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "negative",
+      "path": "tests/fixtures/privattice/C04/request-negative.json",
+      "sha256": "sha256:327a40d7140018eccda832435a2c838f13a8568c7baf4ea8b2dbe772322bf347",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "RELATIONSHIP_ENDPOINT_NOT_FOUND",
+        "RELATIONSHIP_PROVENANCE_REQUIRED"
+      ],
+      "description": "Missing relationship provenance and dangling endpoint are both rejected.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "unsupported-version",
+      "path": "tests/fixtures/privattice/C04/request-unsupported-version.json",
+      "sha256": "sha256:7319985926c315b49946b960395b38a2a81af576b7ea1411c43b5116e07fa424",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "UNSUPPORTED_SCHEMA_VERSION"
+      ],
+      "description": "Unknown request schema major version is rejected.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "unsupported-api",
+      "path": "tests/fixtures/privattice/C04/request-unsupported-api.json",
+      "sha256": "sha256:99107846bd56ada8b1db6b45573aa46ca7e8ee944e05e45494b5132b91a6a058",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "UNSUPPORTED_API_VERSION"
+      ],
+      "description": "Unknown API version is rejected.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "tenant-mismatch",
+      "path": "tests/fixtures/privattice/C04/request-tenant-mismatch.json",
+      "sha256": "sha256:3ad1d9031e4f78f407c58c24f203957bdcb3c0fdd2d1c709bc5e2cad85357d60",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "TENANT_SCOPE_MISMATCH"
+      ],
+      "description": "Cross-tenant entity scope is rejected.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "duplicate-entity",
+      "path": "tests/fixtures/privattice/C04/request-duplicate-entity.json",
+      "sha256": "sha256:718a2a294c97d733ec2e014b8e437b3806ba558adf82ce6df71fe33bbfea827c",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "ENTITY_ID_DUPLICATE"
+      ],
+      "description": "Duplicate entity identifiers are rejected.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "unknown-field",
+      "path": "tests/fixtures/privattice/C04/request-unknown-field.json",
+      "sha256": "sha256:86fbc2758926eb92117f5ba3b55f9d13ce58c54eb6ba53b34cc920bd90cefbf5",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "UNKNOWN_FIELD"
+      ],
+      "description": "Unknown fields are rejected instead of silently ignored.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "malformed",
+      "path": "tests/fixtures/privattice/C04/request-malformed.json",
+      "sha256": "sha256:4c04c7f4e94056273ee886ffd52056fcd25a53e222dd050eba9a66bb0235f92a",
+      "expected_status": 400,
+      "expected_error_codes": [
+        "INVALID_JSON"
+      ],
+      "description": "Malformed JSON is rejected.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "provenance-source-mismatch",
+      "path": "tests/fixtures/privattice/C04/request-provenance-source-mismatch.json",
+      "sha256": "sha256:7a4a5c71e4f154332b9caf0da31140f06d119a345360e0c05e76cd7886438e7e",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "RELATIONSHIP_PROVENANCE_SOURCE_MISMATCH"
+      ],
+      "description": "Relationship provenance cannot claim another source.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "confidence-invalid",
+      "path": "tests/fixtures/privattice/C04/request-confidence-invalid.json",
+      "sha256": "sha256:fa5726e051731a9e3c8852a7c439ea1db56b29273f13086613ce1c41443fc022",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "RELATIONSHIP_CONFIDENCE_INVALID"
+      ],
+      "description": "Confidence values outside [0,1] are rejected.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "invalid-request-id",
+      "path": "tests/fixtures/privattice/C04/request-invalid-request-id.json",
+      "sha256": "sha256:c56e7f3e895e4eb7ea7d247c7f2698a5c6ef117903aba38431812900b4cf05c4",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "REQUEST_ID_INVALID"
+      ],
+      "description": "Request identifiers longer than 64 characters are rejected and are not echoed in the response.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    }
+  ]
+}

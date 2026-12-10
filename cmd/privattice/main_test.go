@@ -6,11 +6,12 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
 
-func TestEngineMetadataIsHealthOnly(t *testing.T) {
+func TestEngineMetadataAdvertisesContractValidation(t *testing.T) {
 	for _, path := range []string{"/healthz", "/readyz", "/api/v1/meta"} {
 		t.Run(path, func(t *testing.T) {
 			request := httptest.NewRequest(http.MethodGet, path, nil)
@@ -27,8 +28,8 @@ func TestEngineMetadataIsHealthOnly(t *testing.T) {
 			if value.SchemaVersion != 1 || value.APIVersion != "v1" || value.Service != "privattice-engine" || value.Status != "ready" || value.Version != version {
 				t.Fatalf("unexpected metadata: %#v", value)
 			}
-			if value.DomainReady || len(value.Capabilities) != 1 || value.Capabilities[0] != "health" {
-				t.Fatalf("engine must expose health only: %#v", value)
+			if value.DomainReady || len(value.Capabilities) != 2 || value.Capabilities[0] != "health" || value.Capabilities[1] != "contract-validation" {
+				t.Fatalf("engine must expose only health and contract validation: %#v", value)
 			}
 			if response.Header().Get("Cache-Control") != "no-store" {
 				t.Fatal("health metadata must not be cached")
@@ -56,6 +57,34 @@ func TestOnlyReadMethodsAreAllowed(t *testing.T) {
 	engineHandler().ServeHTTP(response, request)
 	if response.Code != http.StatusMethodNotAllowed || response.Header().Get("Allow") != "GET, HEAD" {
 		t.Fatalf("unexpected method response: status=%d allow=%q", response.Code, response.Header().Get("Allow"))
+	}
+}
+
+func TestContractValidationRouteRequiresPostAndJSON(t *testing.T) {
+	get := httptest.NewRequest(http.MethodGet, "/api/v1/contracts/validate", nil)
+	get.Host = "127.0.0.1:4304"
+	getResponse := httptest.NewRecorder()
+	engineHandler().ServeHTTP(getResponse, get)
+	if getResponse.Code != http.StatusMethodNotAllowed || getResponse.Header().Get("Allow") != "POST" {
+		t.Fatalf("GET validation route: status=%d allow=%q", getResponse.Code, getResponse.Header().Get("Allow"))
+	}
+
+	unsupported := httptest.NewRequest(http.MethodPost, "/api/v1/contracts/validate", strings.NewReader("{}"))
+	unsupported.Host = "127.0.0.1:4304"
+	unsupported.Header.Set("Content-Type", "text/plain")
+	unsupportedResponse := httptest.NewRecorder()
+	engineHandler().ServeHTTP(unsupportedResponse, unsupported)
+	if unsupportedResponse.Code != http.StatusUnsupportedMediaType {
+		t.Fatalf("unsupported content type status=%d, want 415", unsupportedResponse.Code)
+	}
+
+	invalid := httptest.NewRequest(http.MethodPost, "/api/v1/contracts/validate", strings.NewReader("{}"))
+	invalid.Host = "127.0.0.1:4304"
+	invalid.Header.Set("Content-Type", "application/json")
+	invalidResponse := httptest.NewRecorder()
+	engineHandler().ServeHTTP(invalidResponse, invalid)
+	if invalidResponse.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("invalid contract status=%d, want 422", invalidResponse.Code)
 	}
 }
 
