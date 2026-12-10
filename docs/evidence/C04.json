@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-10",
+  "commit_id": "9661348fdf6797b1b1abfebe29e427e3174a10db",
+  "status": "verified",
+  "passed": true,
+  "planning_template": "plans/commits/C04.md",
+  "scope": "Typed versioned inventory-snapshot request/result/error contracts and bounded validation in the supervised local Go engine, including same-origin browser workflow and synthetic fixtures. No persistence or graph semantics.",
+  "tested_commit": "9661348fdf6797b1b1abfebe29e427e3174a10db",
+  "source_tree_sha": "133904d88aeb754a2d0b3c158ea2244cbbbde1a3",
+  "source_identity": "sha256:ae93631dd2625bebfe4aaa27a143ce92f9f8a7fb0be83eb0de96cd3cb353dfe3",
+  "source_identity_method": "scripts/source_identity.py executed by web-foundation CI; SHA-256 over sorted repository source paths and contents, excluding docs/evidence/, plans/progress.json, plans/project-state.json, plans/requirements.json, docs/agents/SESSION_HANDOFF.json and SHA256SUMS.txt. Generated web project data is included.",
+  "pull_request": {
+    "number": 18,
+    "url": "https://github.com/Parsa-Emami/Privattice/pull/18",
+    "base": "work/c03-local-engine-runtime",
+    "head": "work/c04-typed-domain-contracts",
+    "head_sha": "9661348fdf6797b1b1abfebe29e427e3174a10db",
+    "state": "open",
+    "mergeable": true
+  },
+  "tools": {
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "go": "1.27.5",
+    "browser": "Chromium via Playwright",
+    "typescript": "5.9.3",
+    "vite": "6.4.1"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic data",
+    "count": 11,
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C04/manifest.json"
+  },
+  "fixture_hashes": {
+    "positive": "sha256:5d80afe577451a11b8bcde597b8bb2ce2e090969f6bb4f6bfe6ec70ec398b44f",
+    "negative": "sha256:327a40d7140018eccda832435a2c838f13a8568c7baf4ea8b2dbe772322bf347",
+    "unsupported-version": "sha256:7319985926c315b49946b960395b38a2a81af576b7ea1411c43b5116e07fa424",
+    "unsupported-api": "sha256:99107846bd56ada8b1db6b45573aa46ca7e8ee944e05e45494b5132b91a6a058",
+    "tenant-mismatch": "sha256:3ad1d9031e4f78f407c58c24f203957bdcb3c0fdd2d1c709bc5e2cad85357d60",
+    "duplicate-entity": "sha256:718a2a294c97d733ec2e014b8e437b3806ba558adf82ce6df71fe33bbfea827c",
+    "unknown-field": "sha256:86fbc2758926eb92117f5ba3b55f9d13ce58c54eb6ba53b34cc920bd90cefbf5",
+    "malformed": "sha256:4c04c7f4e94056273ee886ffd52056fcd25a53e222dd050eba9a66bb0235f92a",
+    "provenance-source-mismatch": "sha256:7a4a5c71e4f154332b9caf0da31140f06d119a345360e0c05e76cd7886438e7e",
+    "confidence-invalid": "sha256:fa5726e051731a9e3c8852a7c439ea1db56b29273f13086613ce1c41443fc022",
+    "invalid-request-id": "sha256:c56e7f3e895e4eb7ea7d247c7f2698a5c6ef117903aba38431812900b4cf05c4"
+  },
+  "results": {
+    "input_schema": "PASS",
+    "result_schema": "PASS",
+    "strict_unknown_field_rejection": "PASS",
+    "unsupported_schema_and_api_versions": "PASS",
+    "tenant_scope_validation": "PASS",
+    "duplicate_identifier_validation": "PASS",
+    "relationship_endpoint_and_kind_semantics": "PASS",
+    "source_provenance_validation": "PASS",
+    "confidence_bounds": "PASS",
+    "utc_timestamp_validation": "PASS",
+    "request_size_limit": "PASS (16 MiB)",
+    "entity_limit": "PASS (10,000)",
+    "relationship_limit": "PASS (50,000)",
+    "validation_deadline_and_cancellation": "PASS (2,000 ms)",
+    "error_cap": "PASS (100)",
+    "same_origin_post_only_json_proxy": "PASS",
+    "real_go_engine_integration": "PASS",
+    "node_tests": "40/40 PASS",
+    "go_tests": "PASS (cmd/privattice, internal/contracts)",
+    "browser_tests": "2/2 PASS",
+    "clone_smoke": "PASS (real clone, setup, start, same-origin health + snapshot validation, graceful shutdown)",
+    "web_package": "PASS (source dirty=false; engineReady=false)",
+    "domain_ready": false,
+    "core_ready": false
+  },
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 48482046534,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482046534"
+    },
+    {
+      "name": "contracts",
+      "run_id": 48482046564,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482046564"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 48482046609,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482046609"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 48482046582,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482046582"
+    }
+  ],
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Exact lockfile installation completed."
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Plan consistency passed."
+    },
+    {
+      "command": "node scripts/verify-reference.mjs",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "C01 reference contract and nine synthetic fixture hashes revalidated."
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "C03 positive, negative and malformed fixture contracts revalidated."
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "sha256:ae93631dd2625bebfe4aaa27a143ce92f9f8a7fb0be83eb0de96cd3cb353dfe3"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Pinned Node/Go toolchains verified; web assets and Go engine built."
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Node 24.24.0, Go 1.27.5, web assets and Privattice Engine 0.0.1 verified; coreReady=false."
+    },
+    {
+      "command": "npm run test:engine",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "go mod verify and go test ./... passed for cmd/privattice and internal/contracts."
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Generated project data, TypeScript typecheck and Vite production build passed."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "40 tests passed; 0 failed, including 4 C04 real-engine contract integration tests."
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "2 browser tests passed, including explicit local snapshot validation."
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Real clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown passed; staged tree 133904d88aeb754a2d0b3c158ea2244cbbbde1a3."
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Web-only package generated; source dirty=false; engineReady=false."
+    }
+  ],
+  "engine_execution": {
+    "mode": "supervised-local-loopback",
+    "capabilities": [
+      "health",
+      "contract-validation"
+    ],
+    "native_route": "POST /api/v1/contracts/validate",
+    "same_origin_route": "POST /api/engine/v1/contracts/validate",
+    "max_request_bytes": 16777216,
+    "validation_deadline_ms": 2000,
+    "domain_ready": false
+  },
+  "domain_engine_execution": {
+    "validation_only": true,
+    "strict_schema_version": 1,
+    "strict_api_version": "v1",
+    "unknown_fields_rejected": true,
+    "tenant_bound": true,
+    "provenance_required": true,
+    "confidence_required": true,
+    "stable_error_codes": true
+  },
+  "persistence_execution": {
+    "executed": false,
+    "persisted": false,
+    "graph_projection_created": false,
+    "note": "C04 intentionally performs no import, persistence or graph projection."
+  },
+  "restart_restore_executed": false,
+  "core_ready": false,
+  "market_validation": "NOT_RUN",
+  "protected_paths_changed": [],
+  "acceptance_note": "C04 is verified within its documented validation-only scope. The real Go engine accepts valid synthetic snapshots and rejects invalid, cross-tenant, malformed, unsupported-version and over-limit requests. No claim is made for inventory import, durable storage, graph analysis, authorization decisions, simulation, remediation, full product readiness or OSS v1 release.",
+  "source_identity_scope_note": "The source identity includes apps/web/src/generated/project.json and product/source code; it excludes evidence, progress, project-state, requirements, session handoff and SHA256SUMS metadata. The following evidence/progress-only commits must retain this source identity unless generated source data changes."
+}

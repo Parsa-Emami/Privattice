@@ -78,7 +78,7 @@
     ]
   },
   "version": "0.0.0",
-  "status": "DOMAIN_CONTRACTS_FOUNDATION",
+  "status": "DOMAIN_CONTRACTS_VERIFIED",
   "source_implemented": true,
   "market_validation": "UNVALIDATED",
   "assumption": "Browser application first; the supervised Go engine exposes health metadata and strict v1 snapshot validation only. Validation does not import or persist data; domain analysis and release gates remain pending.",
