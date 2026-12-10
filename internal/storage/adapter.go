@@ -742,8 +742,13 @@ func validateManifest(state manifestPayload) error {
 	}
 	snapshots := make(map[string]snapshotRecord, len(state.Snapshots))
 	var total int64
+	lastSnapshotKey := ""
 	for _, record := range state.Snapshots {
 		key := record.TenantID + "\x00" + record.SnapshotID
+		if lastSnapshotKey != "" && key <= lastSnapshotKey {
+			return fmt.Errorf("%w: snapshot manifest records are not canonically ordered", ErrCorrupt)
+		}
+		lastSnapshotKey = key
 		if !domainIDPattern.MatchString(record.TenantID) || !domainIDPattern.MatchString(record.SnapshotID) ||
 			!sha256Pattern.MatchString(record.SHA256) || record.Bytes < 1 || record.Bytes > MaxSnapshotBytes ||
 			record.Revision < 1 || record.Revision > state.Revision || !validTimestamp(record.CommittedAt) {
@@ -759,6 +764,7 @@ func validateManifest(state manifestPayload) error {
 		return fmt.Errorf("%w: manifest byte count mismatch", ErrCorrupt)
 	}
 	operations := make(map[string]struct{}, len(state.Operations))
+	firstOperationBySnapshot := make(map[string]operationRecord, len(state.Snapshots))
 	for index, operation := range state.Operations {
 		key := operation.TenantID + "\x00" + operation.OperationID
 		snapshotKey := operation.TenantID + "\x00" + operation.SnapshotID
@@ -773,6 +779,18 @@ func validateManifest(state manifestPayload) error {
 			return fmt.Errorf("%w: duplicate operation identifier", ErrCorrupt)
 		}
 		operations[key] = struct{}{}
+		if _, exists := firstOperationBySnapshot[snapshotKey]; !exists {
+			firstOperationBySnapshot[snapshotKey] = operation
+		}
+	}
+	if len(firstOperationBySnapshot) != len(snapshots) {
+		return fmt.Errorf("%w: snapshot record has no authoritative operation", ErrCorrupt)
+	}
+	for key, record := range snapshots {
+		first, exists := firstOperationBySnapshot[key]
+		if !exists || first.Revision != record.Revision || first.CommittedAt != record.CommittedAt {
+			return fmt.Errorf("%w: snapshot record does not match its first commit operation", ErrCorrupt)
+		}
 	}
 	return nil
 }
