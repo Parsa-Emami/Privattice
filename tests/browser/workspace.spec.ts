@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test.skip(process.platform !== 'linux', 'C05 durable local storage is currently Linux-only');
+test.describe('Privattice local storage workspace', () => {
+  test.skip(process.platform !== 'linux', 'C05 durable local storage is currently Linux-only');
 
 test('workspace, local snapshot validation, navigation and roadmap filters work', async ({ page }) => {
   const errors: string[] = [];
@@ -49,4 +50,5 @@ test('configuration failure blocks workspace startup', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Workspace unavailable' })).toBeVisible();
   await expect(page.getByLabel('Choose JSON file')).toHaveCount(0);
+});
 });
