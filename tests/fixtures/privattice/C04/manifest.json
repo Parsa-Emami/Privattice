@@ -101,7 +101,7 @@
     {
       "id": "malformed",
       "path": "tests/fixtures/privattice/C04/request-malformed.json",
-      "sha256": "sha256:a6fb08fda1acb957b6116bd37811a1fe41a01611c0631edbf786d6889a27a55c",
+      "sha256": "sha256:4c04c7f4e94056273ee886ffd52056fcd25a53e222dd050eba9a66bb0235f92a",
       "expected_status": 400,
       "expected_error_codes": [
         "INVALID_JSON"

@@ -60,7 +60,8 @@ test('C04 fixture manifest is hash-pinned and Apache-2.0 synthetic data only', a
 
 test('actual Go engine validates positive and rejects negative/versioned fixtures', async () => {
   for (const fixture of manifest.fixtures) {
-    const body = await readFile(resolve(root, fixture.path));
+    const fixtureBytes = await readFile(resolve(root, fixture.path));
+    const body = fixture.id === 'malformed' ? JSON.parse(fixtureBytes.toString('utf8')) : fixtureBytes;
     const response = await postThroughWeb(body);
     assert.equal(response.status, fixture.expected_status, fixture.id + ' HTTP status');
     const payload = await response.json();
