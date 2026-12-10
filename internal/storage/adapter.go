@@ -300,6 +300,9 @@ func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, 
 	if err := os.MkdirAll(absolute, 0700); err != nil {
 		return nil, fmt.Errorf("create storage root: %w", err)
 	}
+	if err := syncDirectoryAncestors(filepath.Dir(absolute)); err != nil {
+		return nil, fmt.Errorf("sync storage root parent directories: %w", err)
+	}
 	if err := ensurePrivateDirectory(absolute); err != nil {
 		return nil, err
 	}
@@ -1090,6 +1093,21 @@ func writeAll(file *os.File, content []byte) error {
 		content = content[written:]
 	}
 	return nil
+}
+
+
+func syncDirectoryAncestors(path string) error {
+	current := filepath.Clean(path)
+	for {
+		if err := syncDirectory(current); err != nil {
+			return err
+		}
+		parent := filepath.Dir(current)
+		if parent == current {
+			return nil
+		}
+		current = parent
+	}
 }
 
 func syncDirectory(path string) error {
