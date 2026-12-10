@@ -107,7 +107,10 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         }
         if (activeEnginePosts >= MAX_CONCURRENT_ENGINE_POSTS) {
           req.resume();
-          send(req, res, 429, JSON.stringify({ error: 'STORAGE_QUEUE_FULL', retryable: true }));
+          const busy = snapshotCommitRoute
+            ? { schema_version: 1, api_version: 'v1', request_id: null, status: 'rejected', result: null, errors: [{ code: 'STORAGE_QUEUE_FULL', path: '', message: 'The bounded storage request limit is full; retry with the same request_id.', retryable: true }] }
+            : { error: 'ENGINE_BUSY' };
+          send(req, res, 429, JSON.stringify(busy));
           return;
         }
         activeEnginePosts += 1;
