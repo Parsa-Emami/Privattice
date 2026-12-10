@@ -68,6 +68,20 @@ func TestFileStoreCommitReplayConflictsAndTenantIsolation(t *testing.T) {
 	}
 }
 
+
+func TestCommitDecoderRejectsDuplicateJSONKeys(t *testing.T) {
+	for _, raw := range []string{
+		`{"schema_version":1,"schema_version":1,"api_version":"v1","request_id":"x","snapshot":{}}`,
+		`{"schema_version":1,"api_version":"v1","request_id":"x","snapshot":{"tenant_id":"tenant:a","tenant_id":"tenant:b"}}`,
+	} {
+		_, err := DecodeCommitRequest(bytes.NewBufferString(raw))
+		var decode *DecodeError
+		if !errors.As(err, &decode) || decode.Code != "DUPLICATE_JSON_KEY" {
+			t.Fatalf("duplicate JSON key was not rejected: %v", err)
+		}
+	}
+}
+
 func TestValidationAndUnknownFieldsFailBeforeDurableSideEffects(t *testing.T) {
 	store, err := OpenFileStore(filepath.Join(t.TempDir(), "data"))
 	if err != nil { t.Fatal(err) }
