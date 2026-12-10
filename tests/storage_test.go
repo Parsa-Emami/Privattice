@@ -1,3 +1,5 @@
+//go:build linux
+
 package storage_test
 
 import (
