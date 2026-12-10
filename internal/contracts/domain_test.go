@@ -53,6 +53,7 @@ func TestCompatibilityAndSemanticFixtures(t *testing.T) {
 		code string
 	}{
 		{"request-unsupported-version.json", "UNSUPPORTED_SCHEMA_VERSION"},
+		{"request-invalid-request-id.json", "REQUEST_ID_INVALID"},
 		{"request-unsupported-api.json", "UNSUPPORTED_API_VERSION"},
 		{"request-tenant-mismatch.json", "TENANT_SCOPE_MISMATCH"},
 		{"request-duplicate-entity.json", "ENTITY_ID_DUPLICATE"},

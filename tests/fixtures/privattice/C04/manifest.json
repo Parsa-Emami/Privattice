@@ -133,6 +133,18 @@
       "description": "Confidence values outside [0,1] are rejected.",
       "license": "Apache-2.0",
       "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "invalid-request-id",
+      "path": "tests/fixtures/privattice/C04/request-invalid-request-id.json",
+      "sha256": "sha256:c56e7f3e895e4eb7ea7d247c7f2698a5c6ef117903aba38431812900b4cf05c4",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "REQUEST_ID_INVALID"
+      ],
+      "description": "Request identifiers longer than 64 characters are rejected and are not echoed in the response.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
     }
   ]
 }

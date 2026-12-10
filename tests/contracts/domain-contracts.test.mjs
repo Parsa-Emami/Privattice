@@ -49,7 +49,7 @@ test('C04 fixture manifest is hash-pinned and Apache-2.0 synthetic data only', a
   assert.equal(manifest.schema_version, 1);
   assert.equal(manifest.license, 'Apache-2.0');
   assert.equal(manifest.provenance.contains_real_customer_data, false);
-  assert.equal(manifest.fixtures.length, 10);
+  assert.equal(manifest.fixtures.length, 11);
   for (const fixture of manifest.fixtures) {
     const bytes = await readFile(resolve(root, fixture.path));
     const digest = 'sha256:' + createHash('sha256').update(bytes).digest('hex');

@@ -187,7 +187,7 @@ func Process(ctx context.Context, body io.Reader) (Response, int) {
 	}
 
 	var requestID *string
-	if input.RequestID != "" {
+	if requestIDPattern.MatchString(input.RequestID) {
 		value := input.RequestID
 		requestID = &value
 	}
