@@ -300,6 +300,9 @@ func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, 
 	if err := ensurePrivateDirectoryTree(absolute); err != nil {
 		return nil, fmt.Errorf("prepare private storage root: %w", err)
 	}
+	if err := syncDirectory(filepath.Dir(absolute)); err != nil {
+		return nil, fmt.Errorf("sync storage root parent directory: %w", err)
+	}
 	lock, err := acquireProcessLock(filepath.Join(absolute, "LOCK"))
 	if err != nil {
 		return nil, err
