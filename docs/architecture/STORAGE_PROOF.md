@@ -20,7 +20,7 @@ $XDG_DATA_HOME/privattice/          (or ~/.local/share/privattice/)
     .stage-*                        temporary files removed during recovery
 ```
 
-The data root can be explicitly selected by the operator with the absolute `PRIVATTICE_DATA_DIR` environment variable or `--data-dir` engine argument. The browser cannot choose or read this path. Directories are restricted to mode 0700 and files to 0600. The store does not follow symlinked root, object, manifest or lock entries.
+The data root can be explicitly selected by the operator with the absolute `PRIVATTICE_DATA_DIR` environment variable or `--data-dir` engine argument. The browser cannot choose or read this path. New storage directories are created with mode 0700 and flushed; files use mode 0600. An existing data root or storage subdirectory with broader permissions is rejected rather than chmodding a pre-existing user directory. The store does not follow symlinked root, object, manifest or lock entries.
 
 ## Commit protocol
 
