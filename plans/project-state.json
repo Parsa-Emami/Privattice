@@ -12,11 +12,11 @@
     "C03 VERIFIED: reproducible Go 1.27.5 engine build, loopback-only supervised local runtime, same-origin health/meta, clean shutdown/restart, crash and startup/runtime cancellation handling.",
     "C04 VERIFIED: typed versioned inventory-snapshot request/result contracts, strict Go semantic validator, stable errors, tenant/provenance/relationship/confidence invariants, bounded request/count/deadline/error limits, same-origin POST validation, 11 hash-pinned synthetic fixtures and browser/clone acceptance."
   ],
-  "engine": "Supervised local Go engine; health/meta and strict v1 inventory-snapshot validation only. Validation is non-persistent and creates no graph projection; domainReady=false.",
+  "engine": "Supervised local Go engine with health, typed snapshot validation and C05 durable local snapshot storage; graph analysis, query, simulation and remediation remain unimplemented; domainReady=false and coreReady=false.",
   "next_task": "C05",
   "next_command": "npm run plan -- show C05",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C05: recoverable local authoritative storage, atomic writes and replay/interruption recovery are not yet implemented."
+    "C05 implementation and verification in progress; do not claim core readiness before C30."
   ]
 }
