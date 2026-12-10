@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -109,6 +110,16 @@ func TestValidationAndUnknownFieldsFailBeforeDurableSideEffects(t *testing.T) {
 	}
 	if _, err := DecodeCommitRequest(bytesReader([]byte(`{"schema_version":1,"api_version":"v1","request_id":"ok","snapshot":{},"data_dir":"/tmp"}`))); err == nil {
 		t.Fatal("unknown storage path field was accepted")
+	}
+}
+
+
+func TestNoSpaceClassifierPreservesWrappedFilesystemErrors(t *testing.T) {
+	if !IsNoSpace(syscall.ENOSPC) || !IsNoSpace(fmt.Errorf("write failed: %w", syscall.ENOSPC)) {
+		t.Fatal("filesystem ENOSPC was not classified")
+	}
+	if IsNoSpace(errors.New("unrelated failure")) {
+		t.Fatal("unrelated error was classified as ENOSPC")
 	}
 }
 
