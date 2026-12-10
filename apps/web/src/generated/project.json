@@ -45,7 +45,7 @@
       "id": "C03",
       "title": "feat(runtime): implement unified local engine setup and launch",
       "stage": "foundation",
-      "status": "in_progress",
+      "status": "verified",
       "acceptance": [
         "npm run setup prepares the actual selected local engine and npm start supervises the web workspace and loopback engine with clean shutdown. Minimal health does not imply completed business features; no second undocumented terminal is required."
       ],
@@ -57,7 +57,7 @@
       "id": "C04",
       "title": "feat(contracts): define typed versioned domain inputs and results",
       "stage": "foundation",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Implement exact typed domain inputs, output/error codes, size/time/cancellation limits and positive/negative compatibility fixtures. Generic nested JSON is not a domain contract. No database schema change is allowed."
       ],

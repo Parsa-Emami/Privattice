@@ -1,37 +1,35 @@
 {
   "project": "Privattice",
-  "date": "2026-12-09",
-  "base_commit": "49729c8a7743d42b28913192e8973884b6a277f4",
-  "scope": "C01 and C02 verification complete. C01 remains limited to its reference/fixture scope. C02 security/toolchain acceptance is verified on Node 24.24.0; all required CI workflows pass. C03 is now the active implementation task.",
+  "date": "2026-12-10",
+  "base_commit": "c7699deac0917c7e95e8d51b4c6e9958d8dd9902",
+  "scope": "C01, C02 and C03 are verified within their documented scopes. C03 proves a real supervised local Go health engine and clone-to-run startup; it does not claim domain validation, import, persistence, graph analysis or core readiness. C04 is the active task.",
   "core_tasks_verified": [
     "C01",
-    "C02"
+    "C02",
+    "C03"
   ],
   "commands": [
-    "node scripts/update-node-security-pin.mjs --check --keyring <pinned-nodejs-release-keyring>",
     "npm ci --ignore-scripts",
     "npm run validate:plan",
     "node scripts/verify-reference.mjs",
-    "npm run verify:resources",
-    "npm test",
-    "download Go 1.27.5 Linux amd64 binary and source archives; sha256sum --check",
-    "download Node.js 24.24.0 Linux x64 binary and source archives; sha256sum --check",
-    "node --version && npm --version && go version",
-    "node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>",
-    "node scripts/verify-resources.mjs --strict-security",
+    "npm run verify:c03-fixtures",
+    "npm run setup -- --skip-install",
+    "npm run doctor",
+    "npm run test:engine",
     "npm run build",
+    "npm test",
     "npm run test:browser",
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C02.json",
-  "final_source_identity": "sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc (computed by web-foundation CI on 49729c8a7743d42b28913192e8973884b6a277f4).",
+  "validation_results": "docs/evidence/C03.json",
+  "final_source_identity": "sha256:0f6be4673ba3b3ce85d02071714421ed1cb3fe431773dd3a19d629d74a8fc672 (computed by web-foundation CI on c7699deac0917c7e95e8d51b4c6e9958d8dd9902).",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C03",
-  "next_command": "npm run plan -- show C03",
-  "continuation": "C01 and C02 are verified. C02 source commit 49729c8a7743d42b28913192e8973884b6a277f4 has identity sha256:3e873c9a8507e6cd071e41f45c6f5a768b8c405fe33caae506d6bce1ced94bfc. Final CI all passed: plan consistency #48276580892, contracts #48276580812, resource-lock #48276580855, web-foundation #48276580876. Node 24.24.0 PGP signature was verified with the pinned release keyring; Go/Node binary and source hashes and installed runtime probes passed. C01 was revalidated in the current source tree. Next implement C03: Go engine bootstrap, loopback process supervisor, same-origin typed engine metadata/health, graceful shutdown, crash/cancellation/occupied-port/partial-setup tests. Do not claim domain engine features, persistence, graph operations, restart/restore or core readiness.",
+  "next_task": "C04",
+  "next_command": "npm run plan -- show C04",
+  "continuation": "C01 and C02 remain verified; C02 PR #14 merged as b3159a2. C03 source commit c7699deac0917c7e95e8d51b4c6e9958d8dd9902 has source identity sha256:0f6be4673ba3b3ce85d02071714421ed1cb3fe431773dd3a19d629d74a8fc672. CI: plan-consistency #48477891950, contracts #48477891937, resource-lock #48477891989, web-foundation #48477892139 — all PASS. Node 24.24.0/npm 11.21.3 and Go 1.27.5 verified; Go tests pass; 36/36 Node tests and 2/2 browser tests pass; real clone -> setup -> npm start -> health/meta -> graceful shutdown passes. Startup cancellation and runtime cancellation both have regression coverage. Next implement C04 typed inventory-snapshot input/result contracts and actual bounded Go validation. Do not claim import, persistence, graph queries, simulation, restart/restore or core readiness.",
   "blockers": [
-    "C03 implementation and acceptance tests are pending; domain engine is not yet implemented."
+    "C04 typed versioned domain contracts and actual engine validation are not yet implemented."
   ]
 }

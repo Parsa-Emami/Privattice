@@ -13,13 +13,15 @@
   "pull_request": {
     "number": 14,
     "url": "https://github.com/Parsa-Emami/Privattice/pull/14",
-    "state": "open",
-    "merged": false,
-    "head_sha": "49729c8a7743d42b28913192e8973884b6a277f4",
+    "state": "closed",
+    "merged": true,
+    "head_sha": "82268199ba4783a274f3fa009c21f700193a0e8a",
     "base_branch": "main",
-    "base_sha": "a20b07b17f676af3d92af197628a4d3d4365d113"
+    "base_sha": "a20b07b17f676af3d92af197628a4d3d4365d113",
+    "merged_at": "2026-12-09T10:04:17Z",
+    "merge_commit_sha": "b3159a2b22d9765142ee56d490216fbdb31db70d"
   },
-  "main_branch_updated": false,
+  "main_branch_updated": true,
   "tools": {
     "node": "v24.24.0",
     "npm": "11.21.3",
@@ -259,7 +261,7 @@
   "core_ready": false,
   "market_validation": "UNVALIDATED",
   "blockers": [],
-  "acceptance_note": "C01 and C02 are VERIFIED within their documented scopes. C01 proves the six-step reference contract and nine synthetic fixtures only. C02 proves reproducible resource pins, npm inventory, signed Node.js 24.24.0 release provenance, Go/Node binary and source integrity, installed toolchain probes, 27 regression tests, browser checks, clean clone/setup/web startup and packaging. C02 does not implement or execute the Go domain engine, durable storage, graph queries, restart/restore, or full product workflows. C03 is now unblocked and is the next implementation task.",
+  "acceptance_note": "C01 and C02 are VERIFIED within their documented scopes. C02 PR #14 was merged into main on 2026-12-09 as b3159a2b22d9765142ee56d490216fbdb31db70d. C03 has since been independently verified in docs/evidence/C03.json. C02 still does not claim domain import, durable storage, graph queries, simulation, restart/restore or core readiness.",
   "latest_ci_head": "49729c8a7743d42b28913192e8973884b6a277f4",
   "latest_ci_checked_at": "2026-12-09T10:01:22Z",
   "latest_ci_runs": [
