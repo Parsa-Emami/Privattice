@@ -6,9 +6,12 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
 
 func TestEngineMetadataAdvertisesContractValidation(t *testing.T) {
@@ -85,6 +88,48 @@ func TestContractValidationRouteRequiresPostAndJSON(t *testing.T) {
 	engineHandler().ServeHTTP(invalidResponse, invalid)
 	if invalidResponse.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("invalid contract status=%d, want 422", invalidResponse.Code)
+	}
+}
+
+
+func TestSnapshotStorageMetadataAndCommitRoute(t *testing.T) {
+	store, err := storage.OpenFileStore(t.TempDir())
+	if err != nil { t.Fatal(err) }
+	defer store.Close(context.Background())
+	handler := engineHandlerWithStore(store)
+
+	metaRequest := httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil)
+	metaRequest.Host = "127.0.0.1:4304"
+	metaResponse := httptest.NewRecorder()
+	handler.ServeHTTP(metaResponse, metaRequest)
+	var meta engineMeta
+	if err := json.Unmarshal(metaResponse.Body.Bytes(), &meta); err != nil { t.Fatal(err) }
+	if !meta.StorageReady || meta.DomainReady || len(meta.Capabilities) != 3 || meta.Capabilities[2] != "snapshot-storage" {
+		t.Fatalf("storage capability not reflected accurately: %#v", meta)
+	}
+
+	fixture, err := os.ReadFile("../../tests/fixtures/privattice/C05/commit-positive.json")
+	if err != nil { t.Fatal(err) }
+	send := func() *httptest.ResponseRecorder {
+		request := httptest.NewRequest(http.MethodPost, "/api/v1/snapshots", strings.NewReader(string(fixture)))
+		request.Host = "127.0.0.1:4304"
+		request.Header.Set("Content-Type", "application/json")
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, request)
+		return response
+	}
+	first := send()
+	if first.Code != http.StatusOK { t.Fatalf("commit status=%d body=%s", first.Code, first.Body.String()) }
+	var committed snapshotCommitResponse
+	if err := json.Unmarshal(first.Body.Bytes(), &committed); err != nil { t.Fatal(err) }
+	if committed.Status != "committed" || committed.Result == nil || !committed.Result.Persisted || committed.Result.GraphProjectionCreated {
+		t.Fatalf("unexpected commit response: %#v", committed)
+	}
+	replay := send()
+	var replayed snapshotCommitResponse
+	if err := json.Unmarshal(replay.Body.Bytes(), &replayed); err != nil { t.Fatal(err) }
+	if replay.Code != http.StatusOK || replayed.Status != "replayed" || replayed.Result == nil || replayed.Result.Revision != committed.Result.Revision {
+		t.Fatalf("idempotent retry changed visible revision: status=%d result=%#v", replay.Code, replayed)
 	}
 }
 
