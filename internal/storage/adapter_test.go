@@ -201,7 +201,7 @@ func TestCrashHelper(t *testing.T) {
 }
 
 func TestRecoveryAfterAbruptProcessInterruption(t *testing.T) {
-	for _, point := range []string{"after_object_publish", "after_manifest_publish"} {
+	for _, point := range []string{"after_object_publish", "before_manifest_rename", "after_manifest_publish"} {
 		t.Run(point, func(t *testing.T) {
 			root := filepath.Join(t.TempDir(), "data")
 			command := exec.Command(os.Args[0], "-test.run=^TestCrashHelper$")
@@ -217,7 +217,7 @@ func TestRecoveryAfterAbruptProcessInterruption(t *testing.T) {
 			if err != nil { t.Fatal(err) }
 			request := fixtureCommitRequest(t)
 			loaded, loadErr := store.Load(context.Background(), request.Snapshot.TenantID, request.Snapshot.SnapshotID)
-			if point == "after_object_publish" {
+			if point != "after_manifest_publish" {
 				if !errors.Is(loadErr, ErrNotFound) { t.Fatalf("unpublished object became visible: %v", loadErr) }
 				if _, err := store.Commit(context.Background(), request); err != nil { t.Fatalf("retry after orphan cleanup: %v", err) }
 			} else {
