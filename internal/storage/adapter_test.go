@@ -113,7 +113,7 @@ func TestValidationAndUnknownFieldsFailBeforeDurableSideEffects(t *testing.T) {
 }
 
 func TestDiskFullDoesNotPublishVisibleStateAndRetrySucceeds(t *testing.T) {
-	for _, point := range []string{"snapshot.write", "manifest.write"} {
+	for _, point := range []string{"snapshot.write", "snapshot.write.partial", "snapshot.sync", "manifest.write", "manifest.write.partial", "manifest.sync"} {
 		t.Run(point, func(t *testing.T) {
 			root := filepath.Join(t.TempDir(), "data")
 			store, err := openFileStore(root, 2, func(current string) error {
@@ -289,6 +289,18 @@ func TestCorruptManifestAndObjectsFailClosed(t *testing.T) {
 		path := filepath.Join(root, "manifest.json")
 		if err := os.WriteFile(path, []byte("{}\n"), 0600); err != nil { t.Fatal(err) }
 		if _, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) { t.Fatalf("corrupt manifest was accepted: %v", err) }
+	})
+
+	t.Run("missing object", func(t *testing.T) {
+		root := filepath.Join(t.TempDir(), "data")
+		store, err := OpenFileStore(root)
+		if err != nil { t.Fatal(err) }
+		request := fixtureCommitRequest(t)
+		if _, err := store.Commit(context.Background(), request); err != nil { t.Fatal(err) }
+		digest := store.state.Snapshots[0].SHA256
+		if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+		if err := os.Remove(filepath.Join(root, "objects", digest+".json")); err != nil { t.Fatal(err) }
+		if _, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) { t.Fatalf("missing referenced object was accepted: %v", err) }
 	})
 	t.Run("object", func(t *testing.T) {
 		root := filepath.Join(t.TempDir(), "data")
