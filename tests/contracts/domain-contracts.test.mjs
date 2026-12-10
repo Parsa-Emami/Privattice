@@ -17,6 +17,8 @@ const storageFixtureRoot = resolve(root, 'tests/fixtures/privattice/C05');
 const storageManifest = JSON.parse(await readFile(resolve(storageFixtureRoot, 'manifest.json'), 'utf8'));
 const storageCommitSchema = JSON.parse(await readFile(resolve(root, 'contracts/storage-commit.schema.json'), 'utf8'));
 const storageResultSchema = JSON.parse(await readFile(resolve(root, 'contracts/storage-result.schema.json'), 'utf8'));
+const inputSchema = JSON.parse(await readFile(resolve(root, 'contracts/input.schema.json'), 'utf8'));
+const resultSchema = JSON.parse(await readFile(resolve(root, 'contracts/result.schema.json'), 'utf8'));
 const MAX_REQUEST_BYTES = 16 * 1024 * 1024;
 let instance;
 let dataDir;
@@ -113,7 +115,9 @@ linuxOnly('C05 commit schemas are self-contained strict v1 contracts', () => {
   assert.equal(storageCommitSchema.properties.snapshot.$ref, '#/$defs/snapshot');
   assert.equal(storageCommitSchema.properties.request_id.$ref, '#/$defs/requestId');
   assert.equal(storageCommitSchema.$defs.snapshot.additionalProperties, false);
+  assert.deepEqual(storageCommitSchema.$defs, inputSchema.$defs, 'C05 snapshot definitions must remain aligned with C04 input schema');
   assert.equal(storageResultSchema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+  assert.deepEqual(storageResultSchema.$defs.validation_error, resultSchema.$defs.error, 'C05 validation errors must remain aligned with C04 result schema');
   assert.equal(storageResultSchema.$defs.commit_result.properties.persisted.const, true);
   assert.equal(storageResultSchema.$defs.commit_result.properties.graph_projection_created.const, false);
   assert.ok(storageResultSchema.$defs.storage_error.properties.code.enum.includes('DUPLICATE_JSON_KEY'));
