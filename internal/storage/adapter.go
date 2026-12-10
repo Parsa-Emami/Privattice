@@ -47,6 +47,8 @@ var (
 	ErrCapacity          = errors.New("authoritative storage capacity limit reached")
 	ErrSnapshotTooLarge  = errors.New("snapshot exceeds the storage object size limit")
 	ErrCommitUncertain   = errors.New("commit outcome is uncertain; retry with the same operation ID")
+	ErrDuplicateJSONKey  = errors.New("duplicate JSON object key")
+	ErrJSONDepthExceeded = errors.New("JSON nesting depth exceeded")
 )
 
 var (
@@ -222,7 +224,14 @@ func DecodeCommitRequest(reader io.Reader) (CommitRequest, error) {
 		return CommitRequest{}, &DecodeError{Code: "REQUEST_TOO_LARGE", Message: "Request exceeds the maximum body size."}
 	}
 	if err := validateUniqueJSONKeys(raw); err != nil {
-		return CommitRequest{}, &DecodeError{Code: "DUPLICATE_JSON_KEY", Message: "Request contains a duplicate JSON object key."}
+		switch {
+		case errors.Is(err, ErrDuplicateJSONKey):
+			return CommitRequest{}, &DecodeError{Code: "DUPLICATE_JSON_KEY", Message: "Request contains a duplicate JSON object key."}
+		case errors.Is(err, ErrJSONDepthExceeded):
+			return CommitRequest{}, &DecodeError{Code: "JSON_DEPTH_EXCEEDED", Message: "Request JSON nesting exceeds the supported depth."}
+		default:
+			return CommitRequest{}, &DecodeError{Code: "INVALID_JSON", Message: "Request is not one valid JSON value."}
+		}
 	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
@@ -813,7 +822,7 @@ func validateUniqueJSONKeys(raw []byte) error {
 	var parseValue func(int) error
 	parseValue = func(depth int) error {
 		if depth > MaxJSONDepth {
-			return errors.New("JSON nesting exceeds the maximum depth")
+			return ErrJSONDepthExceeded
 		}
 		token, err := decoder.Token()
 		if err != nil {
@@ -836,7 +845,7 @@ func validateUniqueJSONKeys(raw []byte) error {
 					return errors.New("JSON object key is not a string")
 				}
 				if _, exists := seen[key]; exists {
-					return fmt.Errorf("duplicate JSON object key %q", key)
+					return fmt.Errorf("%w: %q", ErrDuplicateJSONKey, key)
 				}
 				seen[key] = struct{}{}
 				if err := parseValue(depth + 1); err != nil {
