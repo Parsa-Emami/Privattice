@@ -16,7 +16,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
@@ -456,7 +455,7 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 			_ = stage.Close()
 			return CommitResult{}, fmt.Errorf("secure staged snapshot: %w", err)
 		}
-		if _, err := stage.Write(entry.bytes); err != nil {
+		if err := writeAll(stage, entry.bytes); err != nil {
 			_ = stage.Close()
 			return CommitResult{}, fmt.Errorf("write staged snapshot: %w", err)
 		}
@@ -521,7 +520,7 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 		_ = temporary.Close()
 		return CommitResult{}, fmt.Errorf("secure staged manifest: %w", err)
 	}
-	if _, err := temporary.Write(encoded); err != nil {
+	if err := writeAll(temporary, encoded); err != nil {
 		_ = temporary.Close()
 		return CommitResult{}, fmt.Errorf("write staged manifest: %w", err)
 	}
@@ -590,7 +589,9 @@ func (s *FileStore) Load(ctx context.Context, tenantID, snapshotID string) (Stor
 	if err := ctx.Err(); err != nil {
 		return StoredSnapshot{}, err
 	}
+	s.mu.RLock()
 	operation := operationForSnapshot(s.state, copyRecord)
+	s.mu.RUnlock()
 	return StoredSnapshot{
 		Snapshot: snapshot,
 		Commit: CommitResult{
@@ -916,6 +917,20 @@ func cleanupRegularFiles(directory, prefix string) error {
 		if err := syncDirectory(directory); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+func writeAll(file *os.File, content []byte) error {
+	for len(content) > 0 {
+		written, err := file.Write(content)
+		if err != nil {
+			return err
+		}
+		if written == 0 {
+			return io.ErrShortWrite
+		}
+		content = content[written:]
 	}
 	return nil
 }
