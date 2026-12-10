@@ -375,6 +375,10 @@ func ensurePrivateDirectoryTree(path string) error {
 				return fmt.Errorf("sync parent of newly created storage directory: %w", err)
 			}
 		}
+		info, err := os.Lstat(directory)
+		if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || info.Mode().Perm() != 0700 {
+			return fmt.Errorf("%w: storage directory component is not private: %s", ErrCorrupt, directory)
+		}
 	}
 	if err := ensurePrivateDirectory(absolute); err != nil {
 		return err
