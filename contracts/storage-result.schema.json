@@ -180,7 +180,8 @@
             "DUPLICATE_JSON_KEY",
             "SNAPSHOT_TOO_LARGE",
             "JSON_DEPTH_EXCEEDED",
-            "STORAGE_NO_SPACE"
+            "STORAGE_NO_SPACE",
+            "STORAGE_CORRUPT"
           ]
         },
         "path": {
