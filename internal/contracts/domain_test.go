@@ -15,6 +15,13 @@ func fixtureBytes(t *testing.T, name string) []byte {
 	if err != nil {
 		t.Fatalf("read fixture %s: %v", name, err)
 	}
+	if name == "request-malformed.json" {
+		var malformed string
+		if err := json.Unmarshal(data, &malformed); err != nil {
+			t.Fatalf("decode malformed request fixture: %v", err)
+		}
+		return []byte(malformed)
+	}
 	return data
 }
 
