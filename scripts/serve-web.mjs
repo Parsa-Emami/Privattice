@@ -11,6 +11,7 @@ const engineRoutes = new Map([
   ['/api/engine/v1/health', '/healthz'],
   ['/api/engine/v1/meta', '/api/v1/meta'],
   ['/api/engine/v1/contracts/validate', '/api/v1/contracts/validate'],
+  ['/api/engine/v1/snapshots', '/api/v1/snapshots'],
 ]);
 
 function checkedEngineUrl(value) {
@@ -70,8 +71,10 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
       if (!path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').some(part => part.startsWith('.'))) throw new Error();
     } catch { send(req, res, 400, '{"error":"invalid_path"}'); return; }
     const contractValidationRoute = path === '/api/engine/v1/contracts/validate';
-    if (!['GET', 'HEAD'].includes(req.method ?? '') && !(contractValidationRoute && req.method === 'POST')) {
-      res.setHeader('Allow', contractValidationRoute ? 'GET, HEAD, POST' : 'GET, HEAD');
+    const snapshotCommitRoute = path === '/api/engine/v1/snapshots';
+    const postEngineRoute = contractValidationRoute || snapshotCommitRoute;
+    if (!['GET', 'HEAD'].includes(req.method ?? '') && !(postEngineRoute && req.method === 'POST')) {
+      res.setHeader('Allow', postEngineRoute ? 'GET, HEAD, POST' : 'GET, HEAD');
       send(req, res, 405, '{"error":"method_not_allowed"}');
       return;
     }
@@ -83,18 +86,18 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         const response = await fetch(engineBase + '/readyz', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1500) });
         if (!response.ok) { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); return; }
         const meta = await response.json();
-        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 2 || meta.capabilities[0] !== 'health' || meta.capabilities[1] !== 'contract-validation' || meta?.domainReady !== false) {
+        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 3 || meta.capabilities[0] !== 'health' || meta.capabilities[1] !== 'contract-validation' || meta.capabilities[2] !== 'snapshot-storage' || meta?.storageReady !== true || meta?.domainReady !== false) {
           send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}');
           return;
         }
-        send(req, res, 200, JSON.stringify({ status: 'ready', scope: 'web-and-engine', engineReady: true, engineVersion: meta.version }));
+        send(req, res, 200, JSON.stringify({ status: 'ready', scope: 'web-and-engine', engineReady: true, storageReady: true, engineVersion: meta.version }));
       } catch { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); }
       return;
     }
     if (path === '/runtime-config.json') { send(req, res, 200, JSON.stringify(valid)); return; }
     if (engineRoutes.has(path)) {
       if (!engineBase) { send(req, res, 503, '{"error":"engine_not_integrated"}'); return; }
-      if (contractValidationRoute) {
+      if (postEngineRoute) {
         if (req.method !== 'POST') {
           res.setHeader('Allow', 'POST');
           send(req, res, 405, JSON.stringify({ error: 'METHOD_NOT_ALLOWED' }));
