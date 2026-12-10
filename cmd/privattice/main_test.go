@@ -133,6 +133,55 @@ func TestSnapshotStorageMetadataAndCommitRoute(t *testing.T) {
 	}
 }
 
+
+func TestSnapshotCommitRouteRejectsInvalidTenantIDsUnknownFieldsAndDuplicates(t *testing.T) {
+	store, err := storage.OpenFileStore(t.TempDir())
+	if err != nil { t.Fatal(err) }
+	defer store.Close(context.Background())
+	handler := engineHandlerWithStore(store)
+	fixtures := []struct {
+		name string
+		status int
+		code string
+	}{
+		{"commit-tenant-mismatch.json", http.StatusUnprocessableEntity, "TENANT_SCOPE_MISMATCH"},
+		{"commit-invalid-request-id.json", http.StatusUnprocessableEntity, "REQUEST_ID_INVALID"},
+		{"commit-unknown-field.json", http.StatusBadRequest, "UNKNOWN_FIELD"},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			raw, err := os.ReadFile("../../tests/fixtures/privattice/C05/" + fixture.name)
+			if err != nil { t.Fatal(err) }
+			request := httptest.NewRequest(http.MethodPost, "/api/v1/snapshots", strings.NewReader(string(raw)))
+			request.Host = "127.0.0.1:4304"
+			request.Header.Set("Content-Type", "application/json")
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != fixture.status { t.Fatalf("status=%d body=%s", response.Code, response.Body.String()) }
+			var payload snapshotCommitResponse
+			if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil { t.Fatal(err) }
+			if payload.Status != "rejected" || len(payload.Errors) == 0 || payload.Errors[0].Code != fixture.code {
+				t.Fatalf("unexpected rejection: %#v", payload)
+			}
+			if fixture.name == "commit-invalid-request-id.json" && payload.RequestID != nil {
+				t.Fatal("invalid operation identifier must not be echoed")
+			}
+		})
+	}
+	duplicate := `{"schema_version":1,"schema_version":1,"api_version":"v1","request_id":"c05-duplicate","snapshot":{}}`
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/snapshots", strings.NewReader(duplicate))
+	request.Host = "127.0.0.1:4304"
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusBadRequest { t.Fatalf("duplicate key status=%d", response.Code) }
+	var payload snapshotCommitResponse
+	if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil { t.Fatal(err) }
+	if len(payload.Errors) != 1 || payload.Errors[0].Code != "DUPLICATE_JSON_KEY" {
+		t.Fatalf("duplicate JSON keys were not rejected: %#v", payload)
+	}
+}
+
 func TestDomainEndpointsAreNotPlaceholderSuccess(t *testing.T) {
 	for _, path := range []string{"/api/v1/inventory", "/api/v1/query", "/api/v1/simulate"} {
 		request := httptest.NewRequest(http.MethodGet, path, nil)
