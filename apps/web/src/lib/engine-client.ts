@@ -69,10 +69,12 @@ export function parseSnapshotCommitResponse(value: unknown): SnapshotCommitRespo
     || typeof value.result.operation_id !== 'string'
     || typeof value.result.tenant_id !== 'string'
     || typeof value.result.snapshot_id !== 'string'
-    || !Number.isSafeInteger(value.result.revision)
+    || !Number.isSafeInteger(value.result.revision) || Number(value.result.revision) < 1
+    || value.result.operation_id !== value.request_id
+    || ((value.status === 'replayed') !== (value.result.replayed === true))
     || typeof value.result.snapshot_sha256 !== 'string'
     || !/^sha256:[a-f0-9]{64}$/.test(value.result.snapshot_sha256)
-    || typeof value.result.bytes !== 'number'
+    || !Number.isSafeInteger(value.result.bytes) || Number(value.result.bytes) < 1
     || typeof value.result.committed_at !== 'string'
     || value.result.persisted !== true
     || value.result.graph_projection_created !== false
