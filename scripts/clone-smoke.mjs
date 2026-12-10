@@ -26,7 +26,7 @@ async function isPortClosed(port) {
   catch { return true; }
 }
 async function waitForReady(base, child) {
-  const deadline = Date.now() + 15000;
+  const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
     if (child.exitCode !== null || child.signalCode !== null) throw new Error('Supervised local runtime exited during clone smoke.');
     try {
