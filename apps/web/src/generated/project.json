@@ -71,7 +71,10 @@
       "stage": "foundation",
       "status": "in_progress",
       "acceptance": [
-        "Use ADR-0003 storage ports, a bounded single writer, atomic visible state, stable operation IDs and tested interrupted/disk-full/replay recovery. No database schema, migration, .env or Dockerfile changes."
+        "A validated inventory snapshot can be explicitly committed through the loopback API to immutable hash-checked local storage.",
+        "A bounded single writer atomically publishes a versioned manifest with stable tenant-scoped idempotency records.",
+        "Restart and interruption recovery, injected ENOSPC, replay/conflict, tenant isolation, queue saturation and corruption tests pass.",
+        "The graph remains unbuilt and non-authoritative; no database schema, migration, .env or Dockerfile changes."
       ],
       "dependsOn": [
         "C04"
