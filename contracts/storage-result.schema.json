@@ -81,7 +81,7 @@
           "items": {
             "oneOf": [
               {
-                "$ref": "./result.schema.json#/$defs/error"
+                "$ref": "#/$defs/validation_error"
               },
               {
                 "$ref": "#/$defs/storage_error"
@@ -178,6 +178,73 @@
             "STORAGE_WRITE_FAILED",
             "STORAGE_COMMIT_PENDING",
             "DUPLICATE_JSON_KEY"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "validation_error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_JSON",
+            "UNKNOWN_FIELD",
+            "REQUEST_TOO_LARGE",
+            "UNSUPPORTED_SCHEMA_VERSION",
+            "UNSUPPORTED_API_VERSION",
+            "UNSUPPORTED_OPERATION",
+            "REQUEST_ID_INVALID",
+            "UNSUPPORTED_SNAPSHOT_SCHEMA_VERSION",
+            "SNAPSHOT_ID_INVALID",
+            "TENANT_ID_INVALID",
+            "SOURCE_INVALID",
+            "SNAPSHOT_OBSERVED_AT_INVALID",
+            "SNAPSHOT_ENTITIES_REQUIRED",
+            "SNAPSHOT_ENTITY_LIMIT_EXCEEDED",
+            "SNAPSHOT_RELATIONSHIP_LIMIT_EXCEEDED",
+            "ENTITY_ID_INVALID",
+            "ENTITY_ID_DUPLICATE",
+            "ENTITY_KIND_INVALID",
+            "TENANT_SCOPE_MISMATCH",
+            "ENTITY_DISPLAY_NAME_INVALID",
+            "ENTITY_SOURCE_REF_INVALID",
+            "RELATIONSHIP_ID_INVALID",
+            "RELATIONSHIP_ID_DUPLICATE",
+            "RELATIONSHIP_KIND_INVALID",
+            "RELATIONSHIP_ENDPOINT_INVALID",
+            "RELATIONSHIP_ENDPOINT_NOT_FOUND",
+            "RELATIONSHIP_EFFECT_INVALID",
+            "RELATIONSHIP_PERMISSION_INVALID",
+            "RELATIONSHIP_PROVENANCE_REQUIRED",
+            "RELATIONSHIP_PROVENANCE_SOURCE_MISMATCH",
+            "RELATIONSHIP_PROVENANCE_INVALID",
+            "RELATIONSHIP_CONFIDENCE_REQUIRED",
+            "RELATIONSHIP_CONFIDENCE_INVALID",
+            "RELATIONSHIP_KIND_SEMANTICS_INVALID",
+            "VALIDATION_ERROR_LIMIT_REACHED",
+            "REQUEST_DEADLINE_EXCEEDED",
+            "REQUEST_CANCELLED",
+            "CONTENT_TYPE_UNSUPPORTED",
+            "METHOD_NOT_ALLOWED"
           ]
         },
         "path": {
