@@ -602,7 +602,7 @@ func (s *FileStore) Load(ctx context.Context, tenantID, snapshotID string) (Stor
 		Snapshot: snapshot,
 		Commit: CommitResult{
 			TenantID: copyRecord.TenantID, SnapshotID: copyRecord.SnapshotID,
-			Revision: copyRecord.Revision, SnapshotSHA256: copyRecord.SHA256,
+			Revision: copyRecord.Revision, SnapshotSHA256: "sha256:" + copyRecord.SHA256,
 			Bytes: copyRecord.Bytes, CommittedAt: copyRecord.CommittedAt,
 			Persisted: true, GraphProjectionCreated: false, Created: true,
 			OperationID: operation,
@@ -933,7 +933,7 @@ func resultFromRecords(operation operationRecord, snapshot snapshotRecord, repla
 	return CommitResult{
 		OperationID: operation.OperationID, TenantID: operation.TenantID,
 		SnapshotID: operation.SnapshotID, Revision: operation.Revision,
-		SnapshotSHA256: operation.SnapshotSHA256, Bytes: snapshot.Bytes,
+		SnapshotSHA256: "sha256:" + operation.SnapshotSHA256, Bytes: snapshot.Bytes,
 		CommittedAt: operation.CommittedAt, Persisted: true,
 		GraphProjectionCreated: false, Replayed: replayed, Created: created,
 	}
