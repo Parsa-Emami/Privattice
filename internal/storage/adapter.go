@@ -30,6 +30,7 @@ const (
 	MaxSnapshots        = 10000
 	MaxOperations       = 10000
 	MaxManifestBytes    = int64(8 << 20)
+	MaxRecoveryDuration = 30 * time.Second
 	DefaultQueueCapacity = 4
 )
 
@@ -418,7 +419,7 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 			if record == nil {
 				return CommitResult{}, fmt.Errorf("%w: operation references a missing snapshot", ErrCorrupt)
 			}
-			if err := verifyObjectBytes(filepath.Join(s.objectsDir, record.SHA256+".json"), record.SHA256, record.Bytes); err != nil {
+			if err := verifyObjectBytes(context.Background(), filepath.Join(s.objectsDir, record.SHA256+".json"), record.SHA256, record.Bytes); err != nil {
 				return CommitResult{}, err
 			}
 			return resultFromRecords(operation, *record, true, false), nil
@@ -437,7 +438,7 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 
 	objectPath := filepath.Join(s.objectsDir, entry.digest+".json")
 	if _, err := os.Lstat(objectPath); err == nil {
-		if err := verifyObjectBytes(objectPath, entry.digest, int64(len(entry.bytes))); err != nil {
+		if err := verifyObjectBytes(context.Background(), objectPath, entry.digest, int64(len(entry.bytes))); err != nil {
 			return CommitResult{}, err
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
@@ -588,7 +589,7 @@ func (s *FileStore) Load(ctx context.Context, tenantID, snapshotID string) (Stor
 	s.gate.RUnlock()
 
 	path := filepath.Join(s.objectsDir, copyRecord.SHA256+".json")
-	snapshot, err := readAndValidateObject(path, copyRecord.SHA256, copyRecord.Bytes)
+	snapshot, err := readAndValidateObject(ctx, path, copyRecord.SHA256, copyRecord.Bytes)
 	if err != nil {
 		return StoredSnapshot{}, err
 	}
@@ -643,16 +644,21 @@ func (s *FileStore) recover() (manifestPayload, error) {
 	if err := cleanupRegularFiles(s.root, ".manifest-"); err != nil {
 		return manifestPayload{}, err
 	}
+	recoveryContext, cancel := context.WithTimeout(context.Background(), MaxRecoveryDuration)
+	defer cancel()
 	state, err := readManifest(filepath.Join(s.root, "manifest.json"))
 	if err != nil {
 		return manifestPayload{}, err
 	}
 	referenced := make(map[string]struct{}, len(state.Snapshots))
 	for _, record := range state.Snapshots {
+		if err := recoveryContext.Err(); err != nil {
+			return manifestPayload{}, fmt.Errorf("storage recovery exceeded its %s deadline: %w", MaxRecoveryDuration, err)
+		}
 		filename := record.SHA256 + ".json"
 		referenced[filename] = struct{}{}
 		path := filepath.Join(s.objectsDir, filename)
-		if _, err := readAndValidateObject(path, record.SHA256, record.Bytes); err != nil {
+		if _, err := readAndValidateObject(recoveryContext, path, record.SHA256, record.Bytes); err != nil {
 			return manifestPayload{}, err
 		}
 	}
@@ -855,7 +861,7 @@ func decodeStrict(raw []byte, target any) error {
 	return nil
 }
 
-func readAndValidateObject(path, digest string, expectedBytes int64) (contracts.InventorySnapshot, error) {
+func readAndValidateObject(ctx context.Context, path, digest string, expectedBytes int64) (contracts.InventorySnapshot, error) {
 	info, err := os.Lstat(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -885,19 +891,27 @@ func readAndValidateObject(path, digest string, expectedBytes int64) (contracts.
 	if err != nil || !bytes.Equal(canonical, raw) {
 		return contracts.InventorySnapshot{}, fmt.Errorf("%w: snapshot object is not canonical", ErrCorrupt)
 	}
-	if issues := contracts.ValidateSnapshot(context.Background(), snapshot); len(issues) > 0 {
+	if issues := contracts.ValidateSnapshot(ctx, snapshot); len(issues) > 0 {
+		for _, issue := range issues {
+			if issue.Code == "REQUEST_DEADLINE_EXCEEDED" {
+				return contracts.InventorySnapshot{}, fmt.Errorf("stored snapshot validation deadline exceeded: %w", context.DeadlineExceeded)
+			}
+			if issue.Code == "REQUEST_CANCELLED" {
+				return contracts.InventorySnapshot{}, fmt.Errorf("stored snapshot validation cancelled: %w", context.Canceled)
+			}
+		}
 		return contracts.InventorySnapshot{}, fmt.Errorf("%w: stored snapshot no longer satisfies its domain contract", ErrCorrupt)
 	}
 	return snapshot, nil
 }
 
-func verifyObjectBytes(path, digest string, expectedBytes int64) error {
-	_, err := readAndValidateObject(path, digest, expectedBytes)
+func verifyObjectBytes(ctx context.Context, path, digest string, expectedBytes int64) error {
+	_, err := readAndValidateObject(ctx, path, digest, expectedBytes)
 	return err
 }
 
-func (s *FileStore) loadObject(record snapshotRecord) (contracts.InventorySnapshot, error) {
-	return readAndValidateObject(filepath.Join(s.objectsDir, record.SHA256+".json"), record.SHA256, record.Bytes)
+func (s *FileStore) loadObject(ctx context.Context, record snapshotRecord) (contracts.InventorySnapshot, error) {
+	return readAndValidateObject(ctx, filepath.Join(s.objectsDir, record.SHA256+".json"), record.SHA256, record.Bytes)
 }
 
 func emptyManifest() manifestPayload {
