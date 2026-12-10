@@ -376,7 +376,13 @@ func ensurePrivateDirectoryTree(path string) error {
 			}
 		}
 	}
-	return ensurePrivateDirectory(absolute)
+	if err := ensurePrivateDirectory(absolute); err != nil {
+		return err
+	}
+	if err := syncDirectory(absolute); err != nil {
+		return fmt.Errorf("sync private storage directory: %w", err)
+	}
+	return nil
 }
 
 func ensurePrivateDirectory(path string) error {
