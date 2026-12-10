@@ -12,7 +12,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -21,10 +21,27 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Install pinned Go compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          GO_VERSION="$(jq -r '.runtimes.go.version' docs/engineering/toolchain-lock.json)"
+          GO_URL="$(jq -r '.runtimes.go.artifacts.linux_amd64.url' docs/engineering/toolchain-lock.json)"
+          GO_SHA256="$(jq -r '.runtimes.go.artifacts.linux_amd64.sha256' docs/engineering/toolchain-lock.json)"
+          ARCHIVE="$RUNNER_TEMP/go-$GO_VERSION-linux-amd64.tar.gz"
+          curl --fail --location --retry 3 --output "$ARCHIVE" "$GO_URL"
+          echo "$GO_SHA256  $ARCHIVE" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/privattice-go"
+          tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/privattice-go"
+          echo "$RUNNER_TEMP/privattice-go/go/bin" >> "$GITHUB_PATH"
       - run: npm ci --ignore-scripts
       - run: npm run validate:plan
-      - run: node scripts/verify-reference.mjs
+      - run: npm run verify:reference
+      - run: npm run verify:c03-fixtures
       - run: python3 scripts/source_identity.py
+      - run: npm run setup -- --skip-install
+      - run: npm run doctor
+      - run: npm run test:engine
       - run: npm run build
       - run: npm test
       - run: npx --no-install playwright install --with-deps chromium

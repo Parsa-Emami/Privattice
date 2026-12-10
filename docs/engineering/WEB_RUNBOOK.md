@@ -1,71 +1,62 @@
-# Privattice web runbook
+# Privattice web and local runtime runbook
 
-## Local checkout
+## Exact local toolchain
 
-Use Node 24.19.0 and npm 11.9.0 from the tested toolchain. From the repository root:
+Use Node.js 24.24.0 with npm 11.21.3 and Go 1.27.5. The exact Node/npm and Go artifacts, source checksums and licenses are in docs/engineering/toolchain-lock.json. Go source builds are documented in docs/engineering/RESOURCE_LOCK.md. C03 uses only the Go standard library; there are no external Go modules or provider daemons.
+
+## Unified local workspace
+
+From a clean clone:
 
 ```sh
-npm ci --ignore-scripts
-npm run check
-npx --no-install playwright install chromium
-npm run test:browser
-npm run dev
+npm run setup
+npm run doctor
+npm start
 ```
 
-Browser checks may use an operator-provided Chromium executable through the `WEB_TEST_CHROMIUM` process variable. CI uses the Playwright-managed browser. This test override never changes application configuration.
+Open http://127.0.0.1:4303. Setup compiles the engine into ignored dist/engine output. npm start starts the Go engine on loopback port 4304, waits for its versioned health contract, then starts the Node web server on port 4303. It owns both lifecycles and handles Ctrl+C/SIGTERM.
 
-Development URL: http://127.0.0.1:5173. To run the built shell separately:
+Use npm start -- --port 4313 --engine-port 4314 for another local instance. Both ports must be distinct and the bind address must remain numeric loopback. ops/local-runtime.json is the default nonsecret profile. The optional provider list is empty; a required but unimplemented provider fails closed.
+
+## Health and API boundary
+
+- GET /healthz reports Node web liveness only.
+- GET /readyz verifies web assets and the supervised Go engine. It returns 503 when the engine is unavailable.
+- GET /api/engine/v1/health proxies to the engine health route.
+- GET /api/engine/v1/meta proxies to the versioned metadata contract.
+- The engine binds only to loopback. The browser uses the same-origin web API; no client-controlled upstream URL or arbitrary proxy path exists.
+- Engine metadata currently reports only the health capability and domainReady=false. Unimplemented domain routes return 404.
+
+Web-only modes remain available for development or static previews: npm run dev and direct node scripts/serve-web.mjs use engineEnabled=false. Their readiness response is explicitly scoped to the web shell and does not imply that the Go engine is running.
+
+## Browser tests
+
+```sh
+npx --no-install playwright install chromium
+npm run test:browser
+```
+
+Playwright starts npm start, so the browser suite exercises the real supervised Go process and same-origin metadata route. WEB_TEST_CHROMIUM may select an operator-provided Chromium executable for tests; it does not change application configuration.
+
+## Static web-only serving
+
+For a static web-only preview or artifact:
 
 ```sh
 npm run build
-npm start -- --port 4303
+node scripts/serve-web.mjs --root dist/web --port 4303 --config ops/web/runtime-config.json
 ```
 
-Built URL: http://127.0.0.1:4303. Browser routing uses hashes and hosting at the origin root. There is no subpath deployment in this release. Change the public nonsecret configuration in `ops/web/runtime-config.json`; `apps/web/public/runtime-config.json` must mirror it for static hosts/development. The Node server validates its config at startup and the browser validates its own project identity. Do not put credentials in either file.
-
-## What is runnable
-
-The responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints are implemented. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. This is not a domain import or a security assessment. The PWA manifest supplies install metadata; there is no service worker or offline claim. Cache rules retain only fingerprinted static assets; HTML and runtime configuration are no-store.
-
-`GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. Neither proves engine/provider/database health. `/api` and all `/api/` routes return 503 while the engine is unavailable. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
-
-## Build an artifact
-
-```sh
-npm run package:web
-cd dist/release
-sha256sum -c SHA256SUMS.txt
-node scripts/serve-web.mjs --root web --port 4303 --config ops/web/runtime-config.json
-```
-
-Package after build. `release.json` records the source commit and whether the working tree was dirty; build from a clean commit for a releasable provenance record. Node production serving needs no installed npm dependencies. CI uploads the web package; it does not publish a host or modify repository settings. Copy the complete `dist/release` tree to the chosen immutable release directory.
+This server intentionally has no engine upstream and serves the web shell only. It must not be used to claim local engine readiness. C03 does not yet certify private hosted engine deployment, public ingress, TLS termination, authentication, storage or domain APIs.
 
 ## Private Linux host
 
-Prerequisites: operator-owned domain/DNS, valid TLS certificate/key, installed Node 24.19.0, Nginx, systemd, and an unprivileged `privattice-web` account. Reserve port 4303 for this project. Keep certificates outside the artifact and never commit a private key. Install releases under `/srv/privattice/releases/<source-commit>` and point `/srv/privattice/current` to the selected verified release. Ensure the service user has read/execute access to artifact directories. Match the actual Node binary path in the service file.
-
-Use `ops/web/service.systemd` and render `ops/web/nginx.conf.template` with the real owned domain, TLS paths and reviewed operator network ranges. The proxy passes the trusted local upstream authority in the `Host` header (`$proxy_host`), not an arbitrary external authority. The Node server rejects untrusted `Host` values, including on health endpoints, to reduce DNS-rebinding exposure. Keep the upstream on loopback; do not replace this with `$host` or publish its port. The proxy initially denies external traffic. Keep the deny-all default until private admission is configured and tested; do not treat an IP range as per-user authentication. Runtime APIs remain blocked until W06/W07. Validate the rendered Nginx configuration with `nginx -t` before reload. Install the service under `/etc/systemd/system/privattice-web.service`, then run:
-
-```sh
-sudo systemctl daemon-reload
-sudo systemctl enable --now privattice-web
-curl --fail http://127.0.0.1:4303/healthz
-curl --fail http://127.0.0.1:4303/readyz
-sudo journalctl -u privattice-web --since '10 minutes ago'
-```
-
-Test HTTPS access from an allowed operator and rejection from a disallowed network. Test that `/api/v1/not-implemented` stays unavailable. No domain, certificate, host or credentials were provisioned by the source commit.
+The existing private-web Nginx/systemd examples remain web-shell deployment guidance. Do not expose the Go port, replace loopback with a wildcard bind, or set a public engine flag. A production/private engine service requires later task-specific authentication, storage, backup/restore, access-control and operational evidence. No domain, certificate, host or credentials are provisioned by this source commit.
 
 ## Update and rollback
 
-Build/test/package from a clean source commit; verify SHA256SUMS before switching the current symlink. Retain the previous artifact; switch the symlink and restart the service in a maintenance window. Check both web probes and browser navigation. If either fails, restore the previous symlink and restart. The shell has no durable user data, so it has no data restore operation. Once domain storage/providers are integrated, add backup/restore and schema-compatibility evidence before updates; a frontend rollback does not roll back engine data.
+Build and verify from a clean source commit. Keep the previous source/artifact available, switch only after checks pass, and verify web/engine readiness. C03 has no durable product state to restore; future storage changes must add their own compatible backup/restore and data-preservation evidence before update/rollback is accepted.
 
-## Engine integration and operations still required
+## Current limits
 
-Profile: `private-web`. Retained engine choices: Go embedded service/CLI, SQLite inventory, In-memory bounded graph, React UI. Implement the first vertical slice in IMPLEMENTATION_BLUEPRINT.md and W06, then authenticated negative tests in W07. Route only explicitly supported endpoints through a same-origin authenticated service. Keep secrets exclusively on the server/provider. Add real engine readiness, bounded jobs, cancellation, redacted audit, operational metrics, alerts and retention/restore proof alongside the domain implementation. Public marketing/static demonstrations must use synthetic data; they cannot admit arbitrary runtime work.
-
-For KeyHelix, no plaintext secrets may enter browser file preview; import only synthetic nonsecret metadata. For RiftRange/MirageMesh, orchestration/sensors stay on isolated private hosts. Existing RiskWeft Laravel source is preserved and has not been connected to this shell or certified by web tests.
-
-## Reproduce source evidence
-
-Run `python3 scripts/source_identity.py --check` against the committed checkout. The digest covers tracked and deliverable untracked files, excluding only the self-referential evidence JSON and SHA256SUMS.txt. Build/test output directories are ignored. Verification evidence records web-only checks and the exact tested runtime; it does not certify the domain engine.
+The responsive React shell, roadmap, bounded local JSON structure preview, Go health process and supervisor are implemented. Inventory import, graph construction/query, provenance inspection, simulation, persistence, authentication and restart/restore are not implemented by C03. C30 is the first full local usability gate; C40 is the full published OSS v1 gate.

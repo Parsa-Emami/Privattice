@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "commit": "C03",
+  "status": "repository_authored_synthetic_runtime_contract_fixtures",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "license": "Apache-2.0",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "snapshot-positive",
+      "path": "tests/fixtures/privattice/C03/snapshot-positive.json",
+      "role": "positive",
+      "description": "Versioned synthetic inventory snapshot with three same-tenant entities and two provenance-backed relationships.",
+      "sha256": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "expected": "valid_reference_snapshot",
+      "note": "C03 validates the fixture contract only; it does not import inventory snapshots."
+    },
+    {
+      "id": "snapshot-negative",
+      "path": "tests/fixtures/privattice/C03/snapshot-negative.json",
+      "role": "negative",
+      "description": "Versioned synthetic snapshot with missing provenance and a dangling resource endpoint.",
+      "sha256": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "expected_errors": [
+        "SNAPSHOT_ENDPOINT_MISSING",
+        "SNAPSHOT_PROVENANCE_MISSING"
+      ]
+    },
+    {
+      "id": "launch-valid",
+      "path": "tests/fixtures/privattice/C03/launch-valid.json",
+      "role": "positive",
+      "description": "Loopback-only runtime launch configuration.",
+      "sha256": "sha256:dd5254b008f45c22953d3a88041c43ab5f292a52145d5e12d418a3a7438b0fb6",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "expected": "launch_configuration_valid"
+    },
+    {
+      "id": "launch-invalid-host",
+      "path": "tests/fixtures/privattice/C03/launch-invalid-host.json",
+      "role": "negative",
+      "description": "Wildcard bind address must be rejected.",
+      "sha256": "sha256:550183a51e0db498e7e39c4d679ba3e1cfe09fa6d4aff34a1fef41c17fe8fa11",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "expected_error": "ENGINE_BIND_NOT_LOOPBACK"
+    },
+    {
+      "id": "launch-port-collision",
+      "path": "tests/fixtures/privattice/C03/launch-port-collision.json",
+      "role": "negative",
+      "description": "Web and engine cannot share one TCP port.",
+      "sha256": "sha256:f53701d78ca6bbcdd8701f61035d70f2f44574039bce7d75eda8fb972b97086b",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "expected_error": "ENGINE_WEB_PORT_COLLISION"
+    },
+    {
+      "id": "launch-provider-unavailable",
+      "path": "tests/fixtures/privattice/C03/launch-provider-unavailable.json",
+      "role": "negative",
+      "description": "A required provider that is not selected must fail explicitly.",
+      "sha256": "sha256:b79081045865ad01066e298d93f40d85fb3218eb7376ca9a678bfdc40771dedd",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "expected_error": "REQUIRED_PROVIDER_UNAVAILABLE"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "TOOLCHAIN_VERIFIED",
+  "readiness": "ENGINE_HEALTH_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -24,17 +24,19 @@
     },
     {
       "id": "C03",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Unblocked after verified C02. Implement the real Go local engine, npm setup build, loopback supervisor, typed same-origin health/meta flow, startup/shutdown/crash/cancellation and negative-case fixtures."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C03.json"
+      ],
+      "source_identity": "sha256:cc9ecb6a3645f4d37f305bd452ef516df2dbb2be58f5cc4759bad65fde959603",
+      "notes": "VERIFIED. Pinned Go 1.27.5 engine builds from a clean clone; npm setup/doctor/start supervise the loopback engine and web server; health/meta contract, clean shutdown, deterministic restart, child crash, occupied port, missing binary, partial setup failure and startup/runtime cancellation are covered. 36/36 Node tests, Go tests, 2/2 browser tests, clean clone-to-run and all four required CI workflows pass. Engine remains health/metadata only; domainReady=false and coreReady=false."
     },
     {
       "id": "C04",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Next: freeze typed versioned inventory-snapshot input/result contracts, stable validation errors and bounded request/validation limits; exercise the actual Go validator through positive, negative, compatibility, size and cancellation fixtures. No database schema changes."
     },
     {
       "id": "C05",

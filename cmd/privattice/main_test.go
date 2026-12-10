@@ -1,0 +1,123 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+)
+
+func TestEngineMetadataIsHealthOnly(t *testing.T) {
+	for _, path := range []string{"/healthz", "/readyz", "/api/v1/meta"} {
+		t.Run(path, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodGet, path, nil)
+			request.Host = "127.0.0.1:4304"
+			response := httptest.NewRecorder()
+			engineHandler().ServeHTTP(response, request)
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", response.Code)
+			}
+			var value engineMeta
+			if err := json.Unmarshal(response.Body.Bytes(), &value); err != nil {
+				t.Fatalf("decode metadata: %v", err)
+			}
+			if value.SchemaVersion != 1 || value.APIVersion != "v1" || value.Service != "privattice-engine" || value.Status != "ready" || value.Version != version {
+				t.Fatalf("unexpected metadata: %#v", value)
+			}
+			if value.DomainReady || len(value.Capabilities) != 1 || value.Capabilities[0] != "health" {
+				t.Fatalf("engine must expose health only: %#v", value)
+			}
+			if response.Header().Get("Cache-Control") != "no-store" {
+				t.Fatal("health metadata must not be cached")
+			}
+		})
+	}
+}
+
+func TestRejectNonLoopbackHost(t *testing.T) {
+	for _, host := range []string{"attacker.example", "127.0.0.1.evil", "0.0.0.0:4304"} {
+		request := httptest.NewRequest(http.MethodGet, "/readyz", nil)
+		request.Host = host
+		response := httptest.NewRecorder()
+		engineHandler().ServeHTTP(response, request)
+		if response.Code != http.StatusForbidden {
+			t.Errorf("host %q status = %d, want 403", host, response.Code)
+		}
+	}
+}
+
+func TestOnlyReadMethodsAreAllowed(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/meta", nil)
+	request.Host = "127.0.0.1:4304"
+	response := httptest.NewRecorder()
+	engineHandler().ServeHTTP(response, request)
+	if response.Code != http.StatusMethodNotAllowed || response.Header().Get("Allow") != "GET, HEAD" {
+		t.Fatalf("unexpected method response: status=%d allow=%q", response.Code, response.Header().Get("Allow"))
+	}
+}
+
+func TestDomainEndpointsAreNotPlaceholderSuccess(t *testing.T) {
+	for _, path := range []string{"/api/v1/inventory", "/api/v1/query", "/api/v1/simulate"} {
+		request := httptest.NewRequest(http.MethodGet, path, nil)
+		request.Host = "127.0.0.1:4304"
+		response := httptest.NewRecorder()
+		engineHandler().ServeHTTP(response, request)
+		if response.Code != http.StatusNotFound {
+			t.Errorf("unimplemented domain route %s returned %d, want 404", path, response.Code)
+		}
+	}
+}
+
+func TestOnlyNumericLoopbackAddressesCanBind(t *testing.T) {
+	for _, item := range []struct {
+		host string
+		want bool
+	}{{"127.0.0.1", true}, {"::1", true}, {"0.0.0.0", false}, {"192.0.2.10", false}, {"localhost", false}} {
+		if got := loopbackAddress(item.host); got != item.want {
+			t.Errorf("loopbackAddress(%q) = %v, want %v", item.host, got, item.want)
+		}
+	}
+}
+
+func TestOccupiedPortFailsClosed(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	port := listener.Addr().(*net.TCPAddr).Port
+	if err := run("127.0.0.1", port); err == nil {
+		t.Fatal("expected occupied port to fail")
+	}
+}
+
+func TestGracefulShutdownClosesTheListener(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &http.Server{Handler: engineHandler()}
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(listener) }()
+	base := "http://" + listener.Addr().String()
+	client := &http.Client{Timeout: time.Second}
+	response, err := client.Get(base + "/readyz")
+	if err != nil {
+		t.Fatalf("ready request: %v", err)
+	}
+	response.Body.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		t.Fatalf("shutdown: %v", err)
+	}
+	if err := <-done; err != http.ErrServerClosed {
+		t.Fatalf("Serve result = %v, want ErrServerClosed", err)
+	}
+	if _, err := client.Get(base + "/readyz"); err == nil {
+		t.Fatal("listener remained available after shutdown")
+	}
+}

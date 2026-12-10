@@ -4,12 +4,11 @@
 
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
+Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised Go health engine; complete domain workflow pending.**
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation; complete domain workflow pending.**
+## Clone and run the local workspace
 
-## Clone and run the current workspace
-
-Prerequisites: Git and Node.js 24.x (use the exact release pinned in .nvmrc; npm is bundled).
+Prerequisites: Git, Node.js 24.24.0/npm 11.21.3 and Go 1.27.5. Exact versions and source-build alternatives are documented in the resource lock.
 
 ```sh
 git clone https://github.com/Parsa-Emami/Privattice.git
@@ -18,20 +17,20 @@ npm run setup
 npm start
 ```
 
-Open http://127.0.0.1:4173. Current features are a roadmap browser and local bounded JSON structure preview. No Python, database, paid/cloud account, public domain or sibling clone is needed for this shell. It does not run the domain engine. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
+Open http://127.0.0.1:4303. Setup builds the React workspace and the standard-library-only Go engine. Start supervises both processes and shuts them down together; no second terminal is required. The browser can read typed engine health metadata through a same-origin API. The engine currently exposes only the health capability and reports domainReady=false. The roadmap browser and local bounded JSON structure preview are not domain analysis or security results. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
 
 ## Full product endpoint
 
 Import synthetic access snapshot -> bounded path query -> inspect provenance -> simulate removing edge -> rebuild graph -> verify identical source hash.
 
-[C30](plans/commits/C30.md) proves the first locally usable supported product from a clean clone, including restart/restore. [C40](plans/commits/C40.md) proves complete published OSS v1. These are future evidence gates, not current shell capability claims. [Runtime resources](ops/runtime-requirements.json).
+[C30](plans/commits/C30.md) proves the first locally usable supported product from a clean clone, including restart/restore. [C40](plans/commits/C40.md) proves complete published OSS v1. These are future evidence gates, not current engine capability claims. [Runtime resources](ops/runtime-requirements.json).
 
 ## Implement the next commit
 
 ```sh
 npm run plan -- status
 npm run plan -- next
-npm run plan -- show C07
+npm run plan -- show C03
 npm run check
 ```
 
