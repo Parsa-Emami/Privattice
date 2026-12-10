@@ -18,6 +18,7 @@ C03 established the reproducible Go runtime and process supervisor. C04 adds str
 | /api/engine/v1/meta | GET | Versioned engine metadata |
 | /api/engine/v1/contracts/validate | POST | Validate a v1 inventory snapshot |
 | /api/engine/v1/snapshots | POST | Commit a validated snapshot to local authoritative storage |
+| /api/engine/v1/snapshots | POST | Commit a validated snapshot to local authoritative storage |
 
 The engine-native validation route is POST /api/v1/contracts/validate; the commit route is POST /api/v1/snapshots. The web server proxies only the explicit same-origin routes above; it does not expose arbitrary engine paths or methods. JSON is required and both layers enforce a 16 MiB request limit.
 
@@ -40,6 +41,13 @@ The workspace preview remains in tab memory until the user explicitly validates 
 ## Verification
 
 Run npm run test:engine, npm test, npm run test:browser and npm run test:clone. The clone smoke must clone the repository, run setup, start the local runtime, verify health and contract validation through the same-origin route, then shut down the process group cleanly.
+
+
+## C05 storage boundary
+
+The initial data directory is `$XDG_DATA_HOME/privattice` or `~/.local/share/privattice`; an operator may override it with an absolute `PRIVATTICE_DATA_DIR` or `--data-dir`. The browser never receives the path. The store uses Linux `flock`, private 0700 directories, 0600 files, content-addressed immutable objects and a checksum-protected atomic manifest. Limits and recovery semantics are specified in [STORAGE_PROOF.md](../architecture/STORAGE_PROOF.md).
+
+A successful commit means the manifest is authoritative and durable; it does not mean a graph was built. Same tenant + request_id + same bytes is replay-safe. Reusing the ID with different bytes or replacing a snapshot ID with different bytes is rejected. A full queue, corrupt store or uncertain directory flush fails closed.
 
 
 ## C05 storage boundary
