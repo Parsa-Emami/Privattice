@@ -1,6 +1,6 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "c7699deac0917c7e95e8d51b4c6e9958d8dd9902",
+  "reviewed_commit": "6c553787698df0a2d6c4812e669d3e3e3d4efec0",
   "readiness": "ENGINE_HEALTH_VERIFIED",
   "core_ready": false,
   "implemented": [

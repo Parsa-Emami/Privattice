@@ -7,14 +7,14 @@
   "passed": true,
   "planning_template": false,
   "scope": "Actual pinned Go 1.27.5 local health engine, reproducible setup/doctor, loopback-only web/engine supervision, same-origin health and versioned metadata, clean shutdown, deterministic process restart, child-crash handling, occupied-port/missing-binary/partial-setup failures, and startup/runtime cancellation. No inventory validation/import, persistence, graph analysis, simulation, durable recovery or core readiness is certified.",
-  "tested_commit": "c7699deac0917c7e95e8d51b4c6e9958d8dd9902",
-  "source_tree_sha": "67e6af04be9fa7ab5cd33d6ba0560e10ad2c8417",
-  "source_identity": "sha256:0f6be4673ba3b3ce85d02071714421ed1cb3fe431773dd3a19d629d74a8fc672",
-  "source_identity_method": "scripts/source_identity.py executed by web-foundation CI on the tested commit; SHA-256 over sorted tracked/untracked repository source paths and file contents, excluding docs/evidence/, plans/progress.json, plans/project-state.json, plans/requirements.json, docs/agents/SESSION_HANDOFF.json and SHA256SUMS.txt.",
+  "tested_commit": "6c553787698df0a2d6c4812e669d3e3e3d4efec0",
+  "source_tree_sha": "43040aa9d80df78c2f3dcccb8f12062279ccc764",
+  "source_identity": "sha256:cc9ecb6a3645f4d37f305bd452ef516df2dbb2be58f5cc4759bad65fde959603",
+  "source_identity_method": "scripts/source_identity.py executed by web-foundation CI on the tested commit; SHA-256 over sorted tracked/untracked repository source paths and file contents, excluding docs/evidence/, plans/progress.json, plans/project-state.json, plans/requirements.json, docs/agents/SESSION_HANDOFF.json and SHA256SUMS.txt. The generated web project manifest is included.",
   "pull_request": {
     "number": 15,
     "url": "https://github.com/Parsa-Emami/Privattice/pull/15",
-    "head_sha": "c7699deac0917c7e95e8d51b4c6e9958d8dd9902",
+    "head_sha": "6c553787698df0a2d6c4812e669d3e3e3d4efec0",
     "base_branch": "main",
     "base_sha": "b3159a2b22d9765142ee56d490216fbdb31db70d"
   },
@@ -101,27 +101,27 @@
   "ci_runs": [
     {
       "name": "plan-consistency",
-      "run_id": 48477891950,
+      "run_id": 48478506379,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48477891950"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48478506379"
     },
     {
       "name": "contracts",
-      "run_id": 48477891937,
+      "run_id": 48478506277,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48477891937"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48478506277"
     },
     {
       "name": "resource-lock",
-      "run_id": 48477891989,
+      "run_id": 48478506290,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48477891989"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48478506290"
     },
     {
       "name": "web-foundation",
-      "run_id": 48477892139,
+      "run_id": 48478506372,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48477892139"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48478506372"
     }
   ],
   "commands": [
@@ -129,25 +129,19 @@
       "command": "python3 scripts/source_identity.py",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "sha256:0f6be4673ba3b3ce85d02071714421ed1cb3fe431773dd3a19d629d74a8fc672"
+      "output": "sha256:cc9ecb6a3645f4d37f305bd452ef516df2dbb2be58f5cc4759bad65fde959603"
     },
     {
       "command": "npm run validate:plan",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "Plan consistency workflow passed."
+      "output": "Plan consistency workflow passed with C03 evidence and progress bound to the tested source identity."
     },
     {
       "command": "node scripts/verify-reference.mjs",
       "exit_code": 0,
       "expected_exit_code": 0,
       "output": "C01 reference contract and nine synthetic fixture hashes revalidated."
-    },
-    {
-      "command": "npm run verify:c03-fixtures",
-      "exit_code": 0,
-      "expected_exit_code": 0,
-      "output": "Six C03 positive/negative runtime fixtures and manifest hashes passed."
     },
     {
       "command": "npm ci --ignore-scripts",
@@ -165,7 +159,7 @@
       "command": "npm run doctor",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "Node 24.24.0, Go 1.27.5, web assets and Privattice Engine 0.0.1 verified."
+      "output": "Node 24.24.0, Go 1.27.5, web assets, Privattice Engine 0.0.1 and ENGINE_HEALTH_VERIFIED project readiness confirmed."
     },
     {
       "command": "npm run test:engine",
@@ -195,7 +189,7 @@
       "command": "npm run test:clone",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "Real clone -> setup -> supervised web/engine startup -> same-origin health -> graceful shutdown passed."
+      "output": "Real clone -> setup -> supervised web/engine startup -> same-origin health -> graceful shutdown passed; staged tree 43040aa9d80df78c2f3dcccb8f12062279ccc764."
     },
     {
       "command": "npm run package:web",
@@ -212,5 +206,5 @@
   "market_validation": "UNVALIDATED",
   "protected_paths_changed": [],
   "acceptance_note": "C03 is verified: the actual Go engine is built from the pinned compiler, setup and doctor verify it, npm start supervises both loopback processes, the same-origin health/meta contract is validated, lifecycle and negative cases pass, and a real clean Git clone completes setup/start/shutdown. This is a health-runtime milestone only. domainReady=false and coreReady=false; C04 typed domain contracts and all later product capabilities remain pending.",
-  "source_identity_scope_note": "The source identity binds the tested C03 implementation commit. Evidence, progress, project-state, requirements and session-handoff metadata are excluded; the subsequent evidence bookkeeping commit therefore retains this tested source identity."
+  "source_identity_scope_note": "The identity binds the tested C03 implementation and generated web project manifest. Evidence/progress/project-state/requirements/session-handoff metadata are excluded; subsequent evidence-only bookkeeping retains this source identity."
 }
