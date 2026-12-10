@@ -179,7 +179,8 @@
             "STORAGE_COMMIT_PENDING",
             "DUPLICATE_JSON_KEY",
             "SNAPSHOT_TOO_LARGE",
-            "JSON_DEPTH_EXCEEDED"
+            "JSON_DEPTH_EXCEEDED",
+            "STORAGE_NO_SPACE"
           ]
         },
         "path": {
