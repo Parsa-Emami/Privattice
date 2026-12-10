@@ -200,6 +200,29 @@ func TestCrashHelper(t *testing.T) {
 	os.Exit(79)
 }
 
+
+func TestUncertainCommitIsResolvedByIdempotentRetry(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "data")
+	store, err := openFileStore(root, 2, func(point string) error {
+		if point == "after_manifest_publish" { return errors.New("simulated directory sync failure") }
+		return nil
+	})
+	if err != nil { t.Fatal(err) }
+	request := fixtureCommitRequest(t)
+	if _, err := store.Commit(context.Background(), request); !errors.Is(err, ErrCommitUncertain) {
+		t.Fatalf("expected uncertain commit outcome, got %v", err)
+	}
+	if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+	recovered, err := OpenFileStore(root)
+	if err != nil { t.Fatal(err) }
+	defer recovered.Close(context.Background())
+	replayed, err := recovered.Commit(context.Background(), request)
+	if err != nil { t.Fatal(err) }
+	if !replayed.Replayed || replayed.Revision != 1 {
+		t.Fatalf("retry did not resolve the uncertain outcome: %#v", replayed)
+	}
+}
+
 func TestRecoveryAfterAbruptProcessInterruption(t *testing.T) {
 	for _, point := range []string{"after_object_publish", "before_manifest_rename", "after_manifest_publish"} {
 		t.Run(point, func(t *testing.T) {
