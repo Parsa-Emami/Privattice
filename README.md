@@ -30,7 +30,7 @@ Import synthetic access snapshot -> bounded path query -> inspect provenance -> 
 ```sh
 npm run plan -- status
 npm run plan -- next
-npm run plan -- show C03
+npm run plan -- show C04
 npm run check
 ```
 
