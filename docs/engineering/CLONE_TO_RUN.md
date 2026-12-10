@@ -26,7 +26,7 @@ npm run setup -- --check checks prerequisites and planned steps without building
 
 ## What is implemented
 
-The responsive React workspace, roadmap browser, bounded JSON preview, Go engine process, same-origin health/meta API and unified process supervisor are available. The browser sends a selected snapshot to the local engine only after the user clicks Validate. The Go engine exposes health and contract-validation capabilities (capabilities: ["health", "contract-validation"], domainReady: false). Validation is strict and tenant-scoped, but it does not import inventory, persist data, query a graph, simulate access changes or produce security findings. A valid snapshot is not a completed security analysis.
+The responsive React workspace, roadmap browser, bounded JSON preview, Go engine, same-origin health/meta, strict v1 validation, and explicit local snapshot commit are available. The Go engine exposes health, contract-validation and snapshot-storage capabilities (storageReady: true; domainReady: false). The browser sends data only after explicit validation or save. Durable snapshot storage does not build a graph, query paths, simulate changes or produce security findings.
 
 Health endpoints:
 
@@ -34,9 +34,10 @@ Health endpoints:
 - GET /readyz: web assets plus supervised engine readiness.
 - GET /api/engine/v1/health and GET /api/engine/v1/meta: same-origin, typed Go health responses.
 - POST /api/engine/v1/contracts/validate: allowlisted JSON-only proxy to the Go v1 inventory-snapshot validator.
+- POST /api/engine/v1/snapshots: allowlisted JSON-only proxy to the durable local snapshot commit adapter.
 - Other unimplemented domain endpoints return 404; there is no placeholder success route.
 
-The engine is loopback-only. The browser cannot choose its upstream, bind address or arbitrary engine route. The validation route is POST-only, JSON-only and capped at 16 MiB; the engine caps entities, relationships, validation time and returned errors. No authentication, public ingress, general upload API, database or external provider is introduced by C04.
+The engine is loopback-only. The browser cannot choose its upstream, bind address, data directory or arbitrary engine route. Both write routes are POST-only, JSON-only and capped at 16 MiB. The file store is Linux-only, uses a process lock, a four-operation queue, five concurrent POST slots, a 64-level JSON depth limit, 256 MiB total snapshot limit, atomic manifest publication and checksum-verified recovery. No database schema, migration, .env, Dockerfile or external provider is introduced.
 
 ## Verification
 
@@ -59,4 +60,4 @@ The supported product profile and full clone-to-value workflow remain gated by C
 
 ## Full-product contract
 
-C30 proves the complete reference workflow, negative cases, restart and restore on a clean supported host. C40 proves the full published OSS v1. C03 is the runtime foundation; C04 adds validation-only domain contracts. Neither phase is full product readiness. No paid account, cloud service, public domain, sibling clone, customer pilot count or app-store launch is required.
+C30 proves the complete reference workflow, negative cases, restart and restore on a clean supported host. C40 proves the full published OSS v1. C03 is the runtime foundation; C04 adds typed validation; C05 adds durable local snapshot commits. Graph analysis and full product readiness remain gated by later phases. No paid account, cloud service, public domain, sibling clone, customer pilot count or app-store launch is required.

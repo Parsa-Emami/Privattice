@@ -42,10 +42,10 @@
     },
     {
       "id": "C05",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "C05 implementation in progress on work/c05-recoverable-local-storage, stacked on the verified C04 branch. No C05 completion claim until storage crash/replay/ENOSPC tests and CI pass."
     },
     {
       "id": "C06",

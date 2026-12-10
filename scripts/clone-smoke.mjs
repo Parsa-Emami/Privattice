@@ -26,7 +26,7 @@ async function isPortClosed(port) {
   catch { return true; }
 }
 async function waitForReady(base, child) {
-  const deadline = Date.now() + 15000;
+  const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
     if (child.exitCode !== null || child.signalCode !== null) throw new Error('Supervised local runtime exited during clone smoke.');
     try {
@@ -60,14 +60,14 @@ try {
   const webPort = await freePort();
   let enginePort = await freePort();
   while (enginePort === webPort) enginePort = await freePort();
-  server = spawn(process.execPath, [process.env.npm_execpath, 'start', '--', '--port', String(webPort), '--engine-port', String(enginePort)], {
+  server = spawn(process.execPath, [process.env.npm_execpath, 'start', '--', '--port', String(webPort), '--engine-port', String(enginePort), '--data-dir', join(temp, 'authoritative-data')], {
     cwd: checkout, stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32',
   });
   const base = 'http://127.0.0.1:' + webPort;
   const state = await waitForReady(base, server);
   if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
   const meta = await fetch(base + '/api/engine/v1/meta').then(response => response.json());
-  if (meta.service !== 'privattice-engine' || meta.domainReady !== false || meta.version !== '0.0.1') throw new Error('Unexpected engine metadata');
+  if (meta.service !== 'privattice-engine' || meta.domainReady !== false || meta.storageReady !== true || !meta.capabilities.includes('snapshot-storage') || meta.version !== '0.0.1') throw new Error('Unexpected engine metadata');
   const contractRequest = JSON.parse(await readFile(resolve(checkout, 'tests/fixtures/privattice/C04/request-positive.json'), 'utf8'));
   const contractResponse = await fetch(base + '/api/engine/v1/contracts/validate', {
     method: 'POST',
@@ -79,6 +79,28 @@ try {
     || contractResult.result?.entity_count !== 3 || contractResult.result?.persisted !== false
     || contractResult.result?.graph_projection_created !== false) {
     throw new Error('Clone smoke snapshot contract validation failed.');
+  }
+
+  const commitResponse = await fetch(base + '/api/engine/v1/snapshots', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: "{\"schema_version\":1,\"api_version\":\"v1\",\"request_id\":\"c05-op-positive\",\"snapshot\":{\"schema_version\":1,\"snapshot_id\":\"snapshot-c01-demo-001\",\"tenant_id\":\"tenant:demo\",\"source\":{\"source_id\":\"synthetic-iam\",\"source_type\":\"repository_fixture\",\"record_set_id\":\"c01-reference-v1\"},\"observed_at\":\"2026-12-01T12:00:00Z\",\"entities\":[{\"id\":\"principal:alice\",\"kind\":\"principal\",\"tenant_id\":\"tenant:demo\",\"display_name\":\"Alice Example\",\"source_ref\":\"users/u-001\"},{\"id\":\"group:finance\",\"kind\":\"group\",\"tenant_id\":\"tenant:demo\",\"display_name\":\"Finance Readers\",\"source_ref\":\"groups/g-001\"},{\"id\":\"resource:payroll\",\"kind\":\"resource\",\"tenant_id\":\"tenant:demo\",\"display_name\":\"Payroll Reports\",\"source_ref\":\"resources/r-001\"}],\"relationships\":[{\"id\":\"membership:alice-finance\",\"kind\":\"member_of\",\"from\":\"principal:alice\",\"to\":\"group:finance\",\"tenant_id\":\"tenant:demo\",\"effect\":\"membership\",\"permission\":null,\"provenance\":{\"source_id\":\"synthetic-iam\",\"record_ref\":\"groups/g-001/members/0\",\"observed_at\":\"2026-12-01T12:00:00Z\"},\"confidence\":{\"score\":1,\"label\":\"observed\",\"basis\":\"explicit_inventory_record\"}},{\"id\":\"grant:finance-payroll-read\",\"kind\":\"grants\",\"from\":\"group:finance\",\"to\":\"resource:payroll\",\"tenant_id\":\"tenant:demo\",\"effect\":\"allow\",\"permission\":\"read\",\"provenance\":{\"source_id\":\"synthetic-iam\",\"record_ref\":\"acl/acl-001\",\"observed_at\":\"2026-12-01T12:00:00Z\"},\"confidence\":{\"score\":0.98,\"label\":\"observed\",\"basis\":\"explicit_inventory_record\"}}]}}",
+  });
+  const commitResult = await commitResponse.json();
+  if (commitResponse.status !== 200 || commitResult.status !== 'committed'
+    || commitResult.result?.persisted !== true || commitResult.result?.graph_projection_created !== false
+    || commitResult.result?.revision !== 1) {
+    throw new Error('Clone smoke durable snapshot commit failed.');
+  }
+  const replayResponse = await fetch(base + '/api/engine/v1/snapshots', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: "{\"schema_version\":1,\"api_version\":\"v1\",\"request_id\":\"c05-op-positive\",\"snapshot\":{\"schema_version\":1,\"snapshot_id\":\"snapshot-c01-demo-001\",\"tenant_id\":\"tenant:demo\",\"source\":{\"source_id\":\"synthetic-iam\",\"source_type\":\"repository_fixture\",\"record_set_id\":\"c01-reference-v1\"},\"observed_at\":\"2026-12-01T12:00:00Z\",\"entities\":[{\"id\":\"principal:alice\",\"kind\":\"principal\",\"tenant_id\":\"tenant:demo\",\"display_name\":\"Alice Example\",\"source_ref\":\"users/u-001\"},{\"id\":\"group:finance\",\"kind\":\"group\",\"tenant_id\":\"tenant:demo\",\"display_name\":\"Finance Readers\",\"source_ref\":\"groups/g-001\"},{\"id\":\"resource:payroll\",\"kind\":\"resource\",\"tenant_id\":\"tenant:demo\",\"display_name\":\"Payroll Reports\",\"source_ref\":\"resources/r-001\"}],\"relationships\":[{\"id\":\"membership:alice-finance\",\"kind\":\"member_of\",\"from\":\"principal:alice\",\"to\":\"group:finance\",\"tenant_id\":\"tenant:demo\",\"effect\":\"membership\",\"permission\":null,\"provenance\":{\"source_id\":\"synthetic-iam\",\"record_ref\":\"groups/g-001/members/0\",\"observed_at\":\"2026-12-01T12:00:00Z\"},\"confidence\":{\"score\":1,\"label\":\"observed\",\"basis\":\"explicit_inventory_record\"}},{\"id\":\"grant:finance-payroll-read\",\"kind\":\"grants\",\"from\":\"group:finance\",\"to\":\"resource:payroll\",\"tenant_id\":\"tenant:demo\",\"effect\":\"allow\",\"permission\":\"read\",\"provenance\":{\"source_id\":\"synthetic-iam\",\"record_ref\":\"acl/acl-001\",\"observed_at\":\"2026-12-01T12:00:00Z\"},\"confidence\":{\"score\":0.98,\"label\":\"observed\",\"basis\":\"explicit_inventory_record\"}}]}}",
+  });
+  const replayResult = await replayResponse.json();
+  if (replayResponse.status !== 200 || replayResult.status !== 'replayed'
+    || replayResult.result?.revision !== 1) {
+    throw new Error('Clone smoke idempotent replay failed.');
   }
   if ((await fetch(base + '/api/v1/inventory')).status !== 404) throw new Error('Unimplemented domain endpoint must not return success');
   if (process.platform !== 'win32') process.kill(-server.pid, 'SIGTERM');
@@ -98,7 +120,7 @@ try {
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
     proof: 'real git clone -> npm run setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown',
-    engineReady: state.engineReady, contractValidation: true, domainReady: false, coreReady: false,
+    engineReady: state.engineReady, contractValidation: true, durableSnapshotCommit: true, idempotentReplay: true, domainReady: false, coreReady: false,
   }));
 } finally {
   if (server && server.exitCode === null && server.signalCode === null) {

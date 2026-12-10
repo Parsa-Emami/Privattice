@@ -4,7 +4,7 @@
 
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised loopback Go engine with health/meta and strict v1 inventory-snapshot validation. Import, persistence, graph analysis and remediation remain pending.**
+Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised loopback Go engine with strict v1 snapshot validation and C05 Linux-only local durable snapshot commits. Graph analysis, path queries, simulation and remediation remain pending.**
 
 ## Clone and run the local workspace
 
@@ -17,7 +17,7 @@ npm run setup
 npm start
 ```
 
-Open http://127.0.0.1:4303. Setup builds the React workspace and the standard-library-only Go engine. Start supervises both processes and shuts them down together; no second terminal is required. The browser reads typed health/meta through a same-origin API and can explicitly send a selected snapshot to the loopback engine for strict v1 validation. Validation returns stable errors and never imports or persists data. The roadmap browser and validator are not graph analysis or security findings; domainReady remains false. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
+Open http://127.0.0.1:4303. Setup builds the React workspace and the standard-library-only Go engine. Start supervises both processes and shuts them down together; no second terminal is required. The browser reads typed health/meta through a same-origin API. It can validate a selected snapshot and explicitly save it to the local Linux file store through a separate same-origin POST. The store uses immutable content-addressed bytes, an atomic manifest and stable tenant-scoped operation IDs. No graph projection is created; path analysis, simulation and remediation remain pending and domainReady remains false. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
 
 ## Full product endpoint
 

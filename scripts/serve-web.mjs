@@ -11,6 +11,7 @@ const engineRoutes = new Map([
   ['/api/engine/v1/health', '/healthz'],
   ['/api/engine/v1/meta', '/api/v1/meta'],
   ['/api/engine/v1/contracts/validate', '/api/v1/contracts/validate'],
+  ['/api/engine/v1/snapshots', '/api/v1/snapshots'],
 ]);
 
 function checkedEngineUrl(value) {
@@ -27,6 +28,8 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
   const valid = validateRuntimeConfig(config, projectId);
   const engineBase = checkedEngineUrl(engineUrl);
   const publicRoot = resolve(root);
+  const MAX_CONCURRENT_ENGINE_POSTS = 5;
+  let activeEnginePosts = 0;
   const within = path => { const diff = relative(publicRoot, path); return diff !== '..' && !diff.startsWith('../') && !isAbsolute(diff); };
   const send = (req, res, status, body, type = 'application/json; charset=utf-8') => {
     const bytes = Buffer.isBuffer(body) ? body : Buffer.from(body);
@@ -42,7 +45,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         credentials: 'omit',
         redirect: 'error',
         headers,
-        signal: AbortSignal.timeout(2500),
+        signal: AbortSignal.timeout(upstreamPath === '/api/v1/snapshots' ? 8000 : 2500),
       };
       if (requestBody !== null) {
         headers['content-type'] = 'application/json';
@@ -70,8 +73,10 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
       if (!path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').some(part => part.startsWith('.'))) throw new Error();
     } catch { send(req, res, 400, '{"error":"invalid_path"}'); return; }
     const contractValidationRoute = path === '/api/engine/v1/contracts/validate';
-    if (!['GET', 'HEAD'].includes(req.method ?? '') && !(contractValidationRoute && req.method === 'POST')) {
-      res.setHeader('Allow', contractValidationRoute ? 'GET, HEAD, POST' : 'GET, HEAD');
+    const snapshotCommitRoute = path === '/api/engine/v1/snapshots';
+    const postEngineRoute = contractValidationRoute || snapshotCommitRoute;
+    if (!['GET', 'HEAD'].includes(req.method ?? '') && !(postEngineRoute && req.method === 'POST')) {
+      res.setHeader('Allow', postEngineRoute ? 'GET, HEAD, POST' : 'GET, HEAD');
       send(req, res, 405, '{"error":"method_not_allowed"}');
       return;
     }
@@ -83,56 +88,69 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         const response = await fetch(engineBase + '/readyz', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1500) });
         if (!response.ok) { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); return; }
         const meta = await response.json();
-        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 2 || meta.capabilities[0] !== 'health' || meta.capabilities[1] !== 'contract-validation' || meta?.domainReady !== false) {
+        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 3 || meta.capabilities[0] !== 'health' || meta.capabilities[1] !== 'contract-validation' || meta.capabilities[2] !== 'snapshot-storage' || meta?.storageReady !== true || meta?.domainReady !== false) {
           send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}');
           return;
         }
-        send(req, res, 200, JSON.stringify({ status: 'ready', scope: 'web-and-engine', engineReady: true, engineVersion: meta.version }));
+        send(req, res, 200, JSON.stringify({ status: 'ready', scope: 'web-and-engine', engineReady: true, storageReady: true, engineVersion: meta.version }));
       } catch { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); }
       return;
     }
     if (path === '/runtime-config.json') { send(req, res, 200, JSON.stringify(valid)); return; }
     if (engineRoutes.has(path)) {
       if (!engineBase) { send(req, res, 503, '{"error":"engine_not_integrated"}'); return; }
-      if (contractValidationRoute) {
+      if (postEngineRoute) {
         if (req.method !== 'POST') {
           res.setHeader('Allow', 'POST');
           send(req, res, 405, JSON.stringify({ error: 'METHOD_NOT_ALLOWED' }));
           return;
         }
-        const mediaType = String(req.headers['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase();
-        if (mediaType !== 'application/json') {
-          send(req, res, 415, JSON.stringify({ error: 'CONTENT_TYPE_UNSUPPORTED' }));
-          return;
-        }
-        const declaredLength = Number(req.headers['content-length'] ?? 0);
-        if (Number.isFinite(declaredLength) && declaredLength > MAX_ENGINE_REQUEST_BYTES) {
+        if (activeEnginePosts >= MAX_CONCURRENT_ENGINE_POSTS) {
           req.resume();
-          send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+          const busy = snapshotCommitRoute
+            ? { schema_version: 1, api_version: 'v1', request_id: null, status: 'rejected', result: null, errors: [{ code: 'STORAGE_QUEUE_FULL', path: '', message: 'The bounded storage request limit is full; retry with the same request_id.', retryable: true }] }
+            : { error: 'ENGINE_BUSY' };
+          send(req, res, 429, JSON.stringify(busy));
           return;
         }
-        const chunks = [];
-        let size = 0;
-        let tooLarge = false;
+        activeEnginePosts += 1;
         try {
-          for await (const chunk of req) {
-            size += chunk.length;
-            if (size > MAX_ENGINE_REQUEST_BYTES) {
-              tooLarge = true;
-              chunks.length = 0;
-            } else if (!tooLarge) {
-              chunks.push(chunk);
-            }
+          const mediaType = String(req.headers['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase();
+          if (mediaType !== 'application/json') {
+            send(req, res, 415, JSON.stringify({ error: 'CONTENT_TYPE_UNSUPPORTED' }));
+            return;
           }
-        } catch {
-          send(req, res, 400, JSON.stringify({ error: 'INVALID_REQUEST_BODY' }));
-          return;
+          const declaredLength = Number(req.headers['content-length'] ?? 0);
+          if (Number.isFinite(declaredLength) && declaredLength > MAX_ENGINE_REQUEST_BYTES) {
+            req.resume();
+            send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+            return;
+          }
+          const chunks = [];
+          let size = 0;
+          let tooLarge = false;
+          try {
+            for await (const chunk of req) {
+              size += chunk.length;
+              if (size > MAX_ENGINE_REQUEST_BYTES) {
+                tooLarge = true;
+                chunks.length = 0;
+              } else if (!tooLarge) {
+                chunks.push(chunk);
+              }
+            }
+          } catch {
+            send(req, res, 400, JSON.stringify({ error: 'INVALID_REQUEST_BODY' }));
+            return;
+          }
+          if (tooLarge) {
+            send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+            return;
+          }
+          await engineRequest(req, res, engineRoutes.get(path), Buffer.concat(chunks));
+        } finally {
+          activeEnginePosts -= 1;
         }
-        if (tooLarge) {
-          send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
-          return;
-        }
-        await engineRequest(req, res, engineRoutes.get(path), Buffer.concat(chunks));
         return;
       }
       if (!['GET', 'HEAD'].includes(req.method ?? '')) {

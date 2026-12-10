@@ -40,7 +40,7 @@
     {
       "id": "N05",
       "kind": "engineering-release",
-      "description": "Use ADR-0003 storage ports, a bounded single writer, atomic visible state, stable operation IDs and tested interrupted/disk-full/replay recovery. No database schema, migration, .env or Dockerfile changes.",
+      "description": "Use ADR-0003 storage ports, one process-locked bounded writer, immutable hash-checked snapshot objects, atomic versioned manifest publication, stable tenant-scoped operation IDs, directory flush and tested interruption, injected ENOSPC and replay recovery. No database schema, migration, .env or Dockerfile changes.",
       "mandatory": true,
       "planned_commit": "C05",
       "evidence_path": "docs/evidence/C05.json",

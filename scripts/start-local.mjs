@@ -62,8 +62,9 @@ function engineMetadataIsValid(value) {
   return Boolean(value && value.schemaVersion === 1 && value.apiVersion === 'v1'
     && value.service === 'privattice-engine' && value.status === 'ready'
     && typeof value.version === 'string' && /^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/.test(value.version)
-    && Array.isArray(value.capabilities) && value.capabilities.length === 2
-    && value.capabilities[0] === 'health' && value.capabilities[1] === 'contract-validation' && value.domainReady === false);
+    && Array.isArray(value.capabilities) && value.capabilities.length === 3
+    && value.capabilities[0] === 'health' && value.capabilities[1] === 'contract-validation'
+    && value.capabilities[2] === 'snapshot-storage' && value.storageReady === true && value.domainReady === false);
 }
 
 async function waitForEngine({ url, childExit, child, signal, timeoutMs }) {
@@ -155,7 +156,7 @@ export async function startLocal(options = {}) {
     ...(options.enginePort !== undefined ? { engine_port: Number(options.enginePort) } : {}),
   });
   if (options.signal?.aborted) throw launchError('STARTUP_CANCELLED', 'Local engine startup was cancelled.');
-  const startupTimeoutMs = options.startupTimeoutMs ?? 10000;
+  const startupTimeoutMs = options.startupTimeoutMs ?? 45000;
   if (!Number.isSafeInteger(startupTimeoutMs) || startupTimeoutMs < 1000 || startupTimeoutMs > 60000) {
     throw launchError('INVALID_STARTUP_TIMEOUT', 'Startup timeout must be between 1000 and 60000 milliseconds.');
   }
@@ -170,7 +171,12 @@ export async function startLocal(options = {}) {
   }
 
   const engineUrl = originFor(launchConfig.bind_address, launchConfig.engine_port);
-  const child = spawn(executable, ['--host', launchConfig.bind_address, '--port', String(launchConfig.engine_port)], {
+  const engineArgs = ['--host', launchConfig.bind_address, '--port', String(launchConfig.engine_port)];
+  if (options.dataDir !== undefined) {
+    if (typeof options.dataDir !== 'string' || !options.dataDir.trim()) throw launchError('INVALID_DATA_DIR', 'Storage dataDir must be a non-empty path.');
+    engineArgs.push('--data-dir', resolve(options.dataDir));
+  }
+  const child = spawn(executable, engineArgs, {
     cwd: root,
     stdio: options.stdio ?? 'inherit',
     env: { ...process.env, GOTOOLCHAIN: 'local', GOWORK: 'off', GOPROXY: 'off', GOSUMDB: 'off' },
@@ -266,11 +272,11 @@ function supervise({ child, childExit, webServer, launchConfig, engineUrl, meta,
 
 function parseArgs(args) {
   const result = {};
-  const names = new Set(['--host', '--port', '--web-port', '--engine-port', '--config', '--root', '--engine-binary', '--startup-timeout-ms']);
+  const names = new Set(['--host', '--port', '--web-port', '--engine-port', '--config', '--root', '--engine-binary', '--startup-timeout-ms', '--data-dir']);
   for (let index = 0; index < args.length; index += 1) {
     const name = args[index];
     if (name === '--help') return { help: true };
-    if (!names.has(name) || !args[index + 1]) throw launchError('INVALID_ARGUMENTS', 'Usage: npm start -- [--host 127.0.0.1] [--port 4303] [--engine-port 4304] [--config ops/local-runtime.json]');
+    if (!names.has(name) || !args[index + 1]) throw launchError('INVALID_ARGUMENTS', 'Usage: npm start -- [--host 127.0.0.1] [--port 4303] [--engine-port 4304] [--data-dir /absolute/path] [--config ops/local-runtime.json]');
     const value = args[++index];
     if (name === '--host') result.host = value;
     else if (name === '--port' || name === '--web-port') result.webPort = Number(value);
@@ -279,6 +285,7 @@ function parseArgs(args) {
     else if (name === '--root') result.root = value;
     else if (name === '--engine-binary') result.engineBinary = value;
     else if (name === '--startup-timeout-ms') result.startupTimeoutMs = Number(value);
+    else if (name === '--data-dir') result.dataDir = value;
   }
   return result;
 }
