@@ -456,14 +456,15 @@
         "Corrupt manifest/object, missing reference, symlinked storage entry or active writer lock prevents readiness.",
         "A full bounded writer queue returns a retryable error without unbounded goroutines or memory growth.",
         "Unknown request fields, client-supplied storage paths and invalid operation IDs are rejected before durable side effects.",
-        "Only a valid manifest reference makes a snapshot authoritative; a graph or orphan object cannot create authority."
+        "Only a valid manifest reference makes a snapshot authoritative; a graph or orphan object cannot create authority.",
+        "Duplicate JSON object keys and nesting deeper than 64 levels are rejected before typed request validation."
       ],
       "implementation_steps": [
         "Inspect C01-C04 source, evidence, locks and tests; preserve the validated behavior and keep historical evidence source-bound.",
         "Define positive, tenant-mismatch, invalid-operation-ID and unknown-field synthetic commit fixtures with Apache-2.0 provenance and exact SHA-256 hashes.",
         "Implement a storage port and Linux file adapter using immutable content-addressed objects and one versioned manifest with tenant-scoped snapshots and idempotency records.",
         "Enforce one process writer using an OS file lock and one bounded in-process writer queue (capacity four).",
-        "Stage and hash-check snapshot bytes, fsync the object, atomically publish it, fsync the object directory, then stage/fsync/atomically rename the manifest and fsync the root directory before acknowledging.",
+        "Stage and hash-check snapshot bytes, fsync the object, atomically publish it, fsync the object directory, then stage/fsync/atomically rename the manifest and fsync the root directory before acknowledging. Bound total startup recovery to 30 seconds.",
         "Persist operation ID, tenant, snapshot digest, revision and timestamp in the same manifest publication; implement deterministic replay and immutable snapshot conflicts.",
         "On startup verify canonical manifest checksum, every referenced object and domain invariant; remove orphan staging/object files and fail closed on corruption, symlinks or lock contention.",
         "Add strict POST-only JSON same-origin snapshot commit route, server-owned storage path and explicit browser save/retry action using a stable operation ID.",
