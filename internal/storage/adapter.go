@@ -218,6 +218,9 @@ func DecodeCommitRequest(reader io.Reader) (CommitRequest, error) {
 	if int64(len(raw)) > MaxRequestBytes {
 		return CommitRequest{}, &DecodeError{Code: "REQUEST_TOO_LARGE", Message: "Request exceeds the maximum body size."}
 	}
+	if err := validateUniqueJSONKeys(raw); err != nil {
+		return CommitRequest{}, &DecodeError{Code: "DUPLICATE_JSON_KEY", Message: "Request contains a duplicate JSON object key."}
+	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	var request CommitRequest
@@ -414,6 +417,9 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 			record := findSnapshot(current, operation.TenantID, operation.SnapshotID)
 			if record == nil {
 				return CommitResult{}, fmt.Errorf("%w: operation references a missing snapshot", ErrCorrupt)
+			}
+			if err := verifyObjectBytes(filepath.Join(s.objectsDir, record.SHA256+".json"), record.SHA256, record.Bytes); err != nil {
+				return CommitResult{}, err
 			}
 			return resultFromRecords(operation, *record, true, false), nil
 		}
@@ -689,7 +695,7 @@ func readManifest(path string) (manifestPayload, error) {
 	if err != nil {
 		return manifestPayload{}, err
 	}
-	if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() || info.Size() > MaxManifestBytes {
+	if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 || info.Size() > MaxManifestBytes {
 		return manifestPayload{}, fmt.Errorf("%w: invalid manifest file", ErrCorrupt)
 	}
 	raw, err := os.ReadFile(path)
@@ -775,6 +781,67 @@ func encodeManifest(state manifestPayload) ([]byte, error) {
 	return json.Marshal(envelope)
 }
 
+
+func validateUniqueJSONKeys(raw []byte) error {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	var parseValue func() error
+	parseValue = func() error {
+		token, err := decoder.Token()
+		if err != nil {
+			return err
+		}
+		delimiter, ok := token.(json.Delim)
+		if !ok {
+			return nil
+		}
+		switch delimiter {
+		case '{':
+			seen := make(map[string]struct{})
+			for decoder.More() {
+				keyToken, err := decoder.Token()
+				if err != nil {
+					return err
+				}
+				key, ok := keyToken.(string)
+				if !ok {
+					return errors.New("JSON object key is not a string")
+				}
+				if _, exists := seen[key]; exists {
+					return fmt.Errorf("duplicate JSON object key %q", key)
+				}
+				seen[key] = struct{}{}
+				if err := parseValue(); err != nil {
+					return err
+				}
+			}
+			end, err := decoder.Token()
+			if err != nil || end != json.Delim('}') {
+				return errors.New("unterminated JSON object")
+			}
+		case '[':
+			for decoder.More() {
+				if err := parseValue(); err != nil {
+					return err
+				}
+			}
+			end, err := decoder.Token()
+			if err != nil || end != json.Delim(']') {
+				return errors.New("unterminated JSON array")
+			}
+		default:
+			return errors.New("unexpected JSON delimiter")
+		}
+		return nil
+	}
+	if err := parseValue(); err != nil {
+		return err
+	}
+	if _, err := decoder.Token(); err != io.EOF {
+		return errors.New("trailing JSON content")
+	}
+	return nil
+}
+
 func decodeStrict(raw []byte, target any) error {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
@@ -796,7 +863,7 @@ func readAndValidateObject(path, digest string, expectedBytes int64) (contracts.
 		}
 		return contracts.InventorySnapshot{}, err
 	}
-	if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() || info.Size() != expectedBytes || info.Size() > MaxSnapshotBytes {
+	if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 || info.Size() != expectedBytes || info.Size() > MaxSnapshotBytes {
 		return contracts.InventorySnapshot{}, fmt.Errorf("%w: snapshot object metadata mismatch", ErrCorrupt)
 	}
 	raw, err := os.ReadFile(path)
