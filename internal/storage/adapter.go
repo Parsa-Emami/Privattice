@@ -365,6 +365,9 @@ func ensurePrivateDirectoryTree(path string) error {
 			if err := os.Chmod(directory, 0700); err != nil {
 				return fmt.Errorf("secure newly created storage directory: %w", err)
 			}
+			if err := syncDirectory(directory); err != nil {
+				return fmt.Errorf("sync newly created storage directory: %w", err)
+			}
 			if err := syncDirectory(filepath.Dir(directory)); err != nil {
 				return fmt.Errorf("sync parent of newly created storage directory: %w", err)
 			}
