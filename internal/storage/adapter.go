@@ -849,7 +849,7 @@ func validateUniqueJSONKeys(raw []byte) error {
 			}
 		case '[':
 			for decoder.More() {
-				if err := parseValue(); err != nil {
+				if err := parseValue(depth + 1); err != nil {
 					return err
 				}
 			}
