@@ -1,16 +1,24 @@
 import { test, expect } from '@playwright/test';
-test('workspace, local preview, navigation and roadmap filters work', async ({ page }) => {
+import { readFile } from 'node:fs/promises';
+
+test('workspace, local snapshot validation, navigation and roadmap filters work', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  const uploads: string[] = [];
-  page.on('request', request => { if (request.method() !== 'GET') uploads.push(request.url()); });
+  const nonGetRequests: string[] = [];
+  page.on('request', request => { if (request.method() !== 'GET') nonGetRequests.push(request.url()); });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByLabel('Engine status')).toContainText('Engine ready');
-  await expect(page.getByLabel('Engine status')).toContainText('health capability only');
+  await expect(page.getByLabel('Engine status')).toContainText('snapshot validation');
   await page.getByLabel('Choose JSON file').setInputFiles({ name: 'example.json', mimeType: 'application/json', buffer: Buffer.from('{"review":"synthetic"}') });
   await expect(page.getByRole('status')).toContainText('example.json');
   await expect(page.getByRole('status')).toContainText('1 top-level fields');
+  const snapshot = await readFile(new URL('../fixtures/privattice/C03/snapshot-positive.json', import.meta.url));
+  await page.getByLabel('Choose JSON file').setInputFiles({ name: 'snapshot.json', mimeType: 'application/json', buffer: snapshot });
+  await page.getByRole('button', { name: 'Validate snapshot with local engine' }).click();
+  await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
+  await expect(page.locator('.validation-result')).toContainText('3 entities');
+  await expect(page.locator('.validation-result')).toContainText('not persisted');
   await page.getByRole('button', { name: 'Clear preview' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
   await page.getByLabel('Choose JSON file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{') });
@@ -21,7 +29,11 @@ test('workspace, local preview, navigation and roadmap filters work', async ({ p
   await expect(page.locator('.tasks')).toContainText('C40');
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(uploads).toEqual([]); expect(errors).toEqual([]);
+  expect(nonGetRequests).toHaveLength(1);
+  const validationUrl = new URL(nonGetRequests[0]);
+  expect(validationUrl.origin).toBe(new URL(page.url()).origin);
+  expect(validationUrl.pathname).toBe('/api/engine/v1/contracts/validate');
+  expect(errors).toEqual([]);
 });
 test('configuration failure blocks workspace startup', async ({ page }) => {
   await page.route('**/runtime-config.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"engineEnabled":true}' }));

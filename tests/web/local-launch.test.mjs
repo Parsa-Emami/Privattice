@@ -69,7 +69,7 @@ test('launch configuration rejects wildcard binds, port collisions and unavailab
   }
 });
 
-test('real Go engine starts, same-origin health is typed, shutdown is clean and restart is deterministic', async () => {
+test('real Go engine exposes health and contract validation, shutdown is clean and restart is deterministic', async () => {
   const options = await startOptions();
   const first = await startLocal(options);
   let firstMeta;
@@ -87,7 +87,7 @@ test('real Go engine starts, same-origin health is typed, shutdown is clean and 
     assert.equal(firstMeta.service, 'privattice-engine');
     assert.equal(firstMeta.status, 'ready');
     assert.equal(firstMeta.domainReady, false);
-    assert.deepEqual(firstMeta.capabilities, ['health']);
+    assert.deepEqual(firstMeta.capabilities, ['health', 'contract-validation']);
     assert.equal((await fetch(first.webAddress + '/api/v1/inventory')).status, 404);
   } finally {
     await first.stop();
