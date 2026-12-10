@@ -148,6 +148,7 @@ func snapshotCommitHandler(store storage.Store) http.HandlerFunc {
 				}, false)
 				return
 			}
+			var pending *storage.CommitPendingError
 			switch {
 			case errors.Is(err, storage.ErrQueueFull):
 				writeJSON(w, http.StatusTooManyRequests, commitFailure("STORAGE_QUEUE_FULL", "The bounded storage writer is busy; retry with the same request_id.", true), false)
@@ -157,9 +158,7 @@ func snapshotCommitHandler(store storage.Store) http.HandlerFunc {
 				writeJSON(w, http.StatusConflict, commitFailure("SNAPSHOT_ID_CONFLICT", "snapshot_id is immutable and already contains different bytes.", false), false)
 			case errors.Is(err, storage.ErrCommitUncertain):
 				writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_COMMIT_UNCERTAIN", "Commit durability is uncertain; retry the identical request with the same request_id.", true), false)
-			case errors.As(err, new(*storage.CommitPendingError)):
-				var pending *storage.CommitPendingError
-				_ = errors.As(err, &pending)
+			case errors.As(err, &pending):
 				response := commitFailure("STORAGE_COMMIT_PENDING", "The writer accepted the operation; retry the identical request with the same request_id.", true)
 				response.Status = "pending"
 				response.RequestID = &pending.OperationID
