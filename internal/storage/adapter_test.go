@@ -82,6 +82,16 @@ func TestCommitDecoderRejectsDuplicateJSONKeys(t *testing.T) {
 	}
 }
 
+
+func TestCommitDecoderBoundsJSONNesting(t *testing.T) {
+	raw := strings.Repeat("[", MaxJSONDepth+2) + "0" + strings.Repeat("]", MaxJSONDepth+2)
+	_, err := DecodeCommitRequest(bytes.NewBufferString(raw))
+	var decode *DecodeError
+	if !errors.As(err, &decode) || decode.Code != "JSON_DEPTH_EXCEEDED" {
+		t.Fatalf("deeply nested JSON was not rejected with a typed error: %v", err)
+	}
+}
+
 func TestValidationAndUnknownFieldsFailBeforeDurableSideEffects(t *testing.T) {
 	store, err := OpenFileStore(filepath.Join(t.TempDir(), "data"))
 	if err != nil { t.Fatal(err) }
