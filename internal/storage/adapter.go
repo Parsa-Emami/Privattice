@@ -44,6 +44,7 @@ var (
 	ErrNotFound          = errors.New("snapshot not found in this tenant")
 	ErrCorrupt           = errors.New("authoritative storage is corrupt")
 	ErrCapacity          = errors.New("authoritative storage capacity limit reached")
+	ErrSnapshotTooLarge  = errors.New("snapshot exceeds the storage object size limit")
 	ErrCommitUncertain   = errors.New("commit outcome is uncertain; retry with the same operation ID")
 )
 
@@ -357,7 +358,7 @@ func (s *FileStore) Commit(ctx context.Context, request CommitRequest) (CommitRe
 		return CommitResult{}, fmt.Errorf("encode canonical snapshot: %w", err)
 	}
 	if int64(len(snapshotBytes)) > MaxSnapshotBytes {
-		return CommitResult{}, fmt.Errorf("snapshot exceeds %d bytes", MaxSnapshotBytes)
+		return CommitResult{}, ErrSnapshotTooLarge
 	}
 	digestBytes := sha256.Sum256(snapshotBytes)
 	digest := hex.EncodeToString(digestBytes[:])
