@@ -107,6 +107,22 @@ func TestEntityAndRelationshipLimitsAreEnforced(t *testing.T) {
 	}
 }
 
+func TestValidationErrorLimitIsEnforced(t *testing.T) {
+	var request Request
+	if err := json.Unmarshal(fixtureBytes(t, "request-positive.json"), &request); err != nil {
+		t.Fatal(err)
+	}
+	request.Snapshot.Entities = make([]Entity, 30)
+	raw, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, status := Process(context.Background(), strings.NewReader(string(raw)))
+	if status != 422 || len(response.Errors) != MaxValidationErrors || !issueCodes(response)["VALIDATION_ERROR_LIMIT_REACHED"] {
+		t.Fatalf("expected capped errors with truncation marker; status=%d count=%d response=%#v", status, len(response.Errors), response)
+	}
+}
+
 func TestCancellationAndDeadlineAreTypedAndRetryable(t *testing.T) {
 	body := strings.NewReader(string(fixtureBytes(t, "request-positive.json")))
 	cancelled, cancel := context.WithCancel(context.Background())
