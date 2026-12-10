@@ -114,7 +114,7 @@ export async function commitSnapshot(
     signal,
   });
   const payload: unknown = await response.json();
-  if (!response.ok) {
+  if (response.status !== 200) {
     const issues = isRecord(payload) && Array.isArray(payload.errors)
       ? payload.errors.filter(isRecord).map(issue => String(issue.code ?? 'STORAGE_ERROR') + ': ' + String(issue.message ?? 'Snapshot commit failed.'))
       : [];
