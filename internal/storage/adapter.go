@@ -420,6 +420,18 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 	s.mu.RLock()
 	current := cloneManifest(s.state)
 	s.mu.RUnlock()
+	diskState, err := readManifest(filepath.Join(s.root, "manifest.json"))
+	if err != nil {
+		return CommitResult{}, err
+	}
+	expectedManifest, err := encodeManifest(current)
+	if err != nil {
+		return CommitResult{}, err
+	}
+	actualManifest, err := encodeManifest(diskState)
+	if err != nil || !bytes.Equal(expectedManifest, actualManifest) {
+		return CommitResult{}, fmt.Errorf("%w: on-disk manifest differs from the last verified state", ErrCorrupt)
+	}
 
 	for _, operation := range current.Operations {
 		if operation.TenantID == request.Snapshot.TenantID && operation.OperationID == request.RequestID {
@@ -455,6 +467,9 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return CommitResult{}, err
 	} else {
+		if existingSnapshot != nil {
+			return CommitResult{}, fmt.Errorf("%w: manifest references a missing snapshot object", ErrCorrupt)
+		}
 		if err := s.fault("snapshot.write"); err != nil {
 			return CommitResult{}, err
 		}
