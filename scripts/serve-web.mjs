@@ -43,7 +43,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         credentials: 'omit',
         redirect: 'error',
         headers,
-        signal: AbortSignal.timeout(2500),
+        signal: AbortSignal.timeout(upstreamPath === '/api/v1/snapshots' ? 8000 : 2500),
       };
       if (requestBody !== null) {
         headers['content-type'] = 'application/json';
