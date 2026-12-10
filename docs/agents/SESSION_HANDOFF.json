@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
   "date": "2026-12-10",
-  "base_commit": "9747d5723452619a3c208faa6f19a56fd38cb61d",
+  "base_commit": "7fc2d2f93b5df300bfefa917b35b587a07ba5706",
   "scope": "C01, C02, C03 and C04 are verified within their documented scopes. C04 adds typed versioned inventory-snapshot validation only; it does not import, persist, query or project a graph. C05 is the next task.",
   "core_tasks_verified": [
     "C01",
@@ -25,12 +25,12 @@
     "npm run package:web"
   ],
   "validation_results": "docs/evidence/C04.json",
-  "final_source_identity": "sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5 (computed by web-foundation CI on 9747d5723452619a3c208faa6f19a56fd38cb61d).",
+  "final_source_identity": "sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5 (computed by web-foundation CI on 7fc2d2f93b5df300bfefa917b35b587a07ba5706).",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C05",
   "next_command": "npm run plan -- show C05",
-  "continuation": "C01–C04 are verified within scope; C02 PR #14 merged. C03 PR #15 remains open on main; C04 PR #18 is stacked on work/c03-local-engine-runtime and remains open. C04 tested commit 9747d5723452619a3c208faa6f19a56fd38cb61d has source identity sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5. CI: plan-consistency #48482640567, contracts #48482640573, resource-lock #48482640548, web-foundation #48482640558 — all PASS. Go tests pass; 40 Node tests pass; 2/2 browser tests pass; clean clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful shutdown passes. The engine remains validation-only; no persistence, graph projection or core readiness. Next implement C05 recoverable local authoritative storage.",
+  "continuation": "C01–C04 are verified within scope; C02 PR #14 merged. C03 PR #15 remains open on main; C04 PR #18 is stacked on work/c03-local-engine-runtime and remains open. C04 tested commit 7fc2d2f93b5df300bfefa917b35b587a07ba5706 has source identity sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5. CI: plan-consistency #48483005151, contracts #48483003946, resource-lock #48483003926, web-foundation #48483003916 — all PASS. Go tests pass; 40/40 Node tests and 2/2 browser tests pass; clean clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful shutdown passes. The engine remains validation-only; no persistence, graph projection or core readiness. Next implement C05 recoverable local authoritative storage.",
   "blockers": [
     "C05 recoverable local authoritative storage, atomic writes and replay/interruption recovery are not yet implemented."
   ]

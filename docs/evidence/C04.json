@@ -7,8 +7,8 @@
   "passed": true,
   "planning_template": false,
   "scope": "Typed versioned inventory-snapshot request/result/error contracts and bounded validation in the supervised local Go engine, including same-origin browser workflow and synthetic fixtures. No persistence or graph semantics.",
-  "tested_commit": "9747d5723452619a3c208faa6f19a56fd38cb61d",
-  "source_tree_sha": "12e7650318628ae93db46900e4dae186d0cfc02b",
+  "tested_commit": "7fc2d2f93b5df300bfefa917b35b587a07ba5706",
+  "source_tree_sha": "69c4ac13e7112fd163d30142ace497cfc8733573",
   "source_identity": "sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5",
   "source_identity_method": "scripts/source_identity.py executed by web-foundation CI; SHA-256 over sorted repository source paths and contents, excluding docs/evidence/, plans/progress.json, plans/project-state.json, plans/requirements.json, docs/agents/SESSION_HANDOFF.json and SHA256SUMS.txt. Generated web project data is included.",
   "pull_request": {
@@ -16,7 +16,7 @@
     "url": "https://github.com/Parsa-Emami/Privattice/pull/18",
     "base": "work/c03-local-engine-runtime",
     "head": "work/c04-typed-domain-contracts",
-    "head_sha": "9747d5723452619a3c208faa6f19a56fd38cb61d",
+    "head_sha": "7fc2d2f93b5df300bfefa917b35b587a07ba5706",
     "state": "open",
     "mergeable": true
   },
@@ -69,7 +69,7 @@
     "node_tests": "40/40 PASS",
     "go_tests": "PASS (cmd/privattice, internal/contracts)",
     "browser_tests": "2/2 PASS",
-    "clone_smoke": "PASS (real clone, setup, start, same-origin health + snapshot validation, graceful shutdown; staged tree 12e7650318628ae93db46900e4dae186d0cfc02b)",
+    "clone_smoke": "PASS (real clone, setup, start, same-origin health + snapshot validation, graceful shutdown; staged tree 69c4ac13e7112fd163d30142ace497cfc8733573)",
     "web_package": "PASS (source dirty=false; engineReady=false)",
     "domain_ready": false,
     "core_ready": false
@@ -77,27 +77,27 @@
   "ci_runs": [
     {
       "name": "plan-consistency",
-      "run_id": 48482640567,
+      "run_id": 48483005151,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482640567"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48483005151"
     },
     {
       "name": "contracts",
-      "run_id": 48482640573,
+      "run_id": 48483003946,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482640573"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48483003946"
     },
     {
       "name": "resource-lock",
-      "run_id": 48482640548,
+      "run_id": 48483003926,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482640548"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48483003926"
     },
     {
       "name": "web-foundation",
-      "run_id": 48482640558,
+      "run_id": 48483003916,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48482640558"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/48483003916"
     }
   ],
   "commands": [
@@ -171,7 +171,7 @@
       "command": "npm run test:clone",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "Real clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown passed; staged tree 12e7650318628ae93db46900e4dae186d0cfc02b."
+      "output": "Real clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown passed; staged tree 69c4ac13e7112fd163d30142ace497cfc8733573."
     },
     {
       "command": "npm run package:web",
