@@ -156,7 +156,7 @@ export async function startLocal(options = {}) {
     ...(options.enginePort !== undefined ? { engine_port: Number(options.enginePort) } : {}),
   });
   if (options.signal?.aborted) throw launchError('STARTUP_CANCELLED', 'Local engine startup was cancelled.');
-  const startupTimeoutMs = options.startupTimeoutMs ?? 10000;
+  const startupTimeoutMs = options.startupTimeoutMs ?? 45000;
   if (!Number.isSafeInteger(startupTimeoutMs) || startupTimeoutMs < 1000 || startupTimeoutMs > 60000) {
     throw launchError('INVALID_STARTUP_TIMEOUT', 'Startup timeout must be between 1000 and 60000 milliseconds.');
   }
