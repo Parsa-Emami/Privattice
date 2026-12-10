@@ -297,14 +297,8 @@ func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, 
 	if err != nil {
 		return nil, fmt.Errorf("resolve storage root: %w", err)
 	}
-	if err := os.MkdirAll(absolute, 0700); err != nil {
-		return nil, fmt.Errorf("create storage root: %w", err)
-	}
-	if err := syncDirectoryAncestors(filepath.Dir(absolute)); err != nil {
-		return nil, fmt.Errorf("sync storage root parent directories: %w", err)
-	}
-	if err := ensurePrivateDirectory(absolute); err != nil {
-		return nil, err
+	if err := ensurePrivateDirectoryTree(absolute); err != nil {
+		return nil, fmt.Errorf("prepare private storage root: %w", err)
 	}
 	lock, err := acquireProcessLock(filepath.Join(absolute, "LOCK"))
 	if err != nil {
@@ -313,11 +307,7 @@ func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, 
 	objectsDir := filepath.Join(absolute, "objects")
 	stageDir := filepath.Join(absolute, "staging")
 	for _, directory := range []string{objectsDir, stageDir} {
-		if err := os.MkdirAll(directory, 0700); err != nil {
-			_ = releaseProcessLock(lock)
-			return nil, fmt.Errorf("create storage directory: %w", err)
-		}
-		if err := ensurePrivateDirectory(directory); err != nil {
+		if err := ensurePrivateDirectoryTree(directory); err != nil {
 			_ = releaseProcessLock(lock)
 			return nil, err
 		}
@@ -336,16 +326,53 @@ func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, 
 	return store, nil
 }
 
+func ensurePrivateDirectoryTree(path string) error {
+	absolute, err := filepath.Abs(path)
+	if err != nil {
+		return err
+	}
+	missing := make([]string, 0)
+	current := filepath.Clean(absolute)
+	for {
+		info, statErr := os.Lstat(current)
+		if statErr == nil {
+			if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+				return fmt.Errorf("%w: storage parent is not a real directory: %s", ErrCorrupt, current)
+			}
+			break
+		}
+		if !errors.Is(statErr, os.ErrNotExist) {
+			return fmt.Errorf("inspect storage directory: %w", statErr)
+		}
+		missing = append(missing, current)
+		parent := filepath.Dir(current)
+		if parent == current {
+			return errors.New("storage directory path has no existing ancestor")
+		}
+		current = parent
+	}
+	for index := len(missing) - 1; index >= 0; index-- {
+		directory := missing[index]
+		if err := os.Mkdir(directory, 0700); err != nil && !errors.Is(err, os.ErrExist) {
+			return fmt.Errorf("create private storage directory: %w", err)
+		}
+		if err := os.Chmod(directory, 0700); err != nil {
+			return fmt.Errorf("secure newly created storage directory: %w", err)
+		}
+		if err := syncDirectory(filepath.Dir(directory)); err != nil {
+			return fmt.Errorf("sync parent of newly created storage directory: %w", err)
+		}
+	}
+	return ensurePrivateDirectory(absolute)
+}
+
 func ensurePrivateDirectory(path string) error {
 	info, err := os.Lstat(path)
 	if err != nil {
 		return fmt.Errorf("inspect storage directory: %w", err)
 	}
-	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
-		return fmt.Errorf("%w: storage path is not a real directory: %s", ErrCorrupt, path)
-	}
-	if err := os.Chmod(path, 0700); err != nil {
-		return fmt.Errorf("secure storage directory: %w", err)
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || info.Mode().Perm() != 0700 {
+		return fmt.Errorf("%w: storage directory must be a real directory with mode 0700: %s", ErrCorrupt, path)
 	}
 	return nil
 }
@@ -1095,20 +1122,6 @@ func writeAll(file *os.File, content []byte) error {
 	return nil
 }
 
-
-func syncDirectoryAncestors(path string) error {
-	current := filepath.Clean(path)
-	for {
-		if err := syncDirectory(current); err != nil {
-			return err
-		}
-		parent := filepath.Dir(current)
-		if parent == current {
-			return nil
-		}
-		current = parent
-	}
-}
 
 func syncDirectory(path string) error {
 	directory, err := os.Open(path)
