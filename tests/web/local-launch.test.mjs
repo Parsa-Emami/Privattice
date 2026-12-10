@@ -139,6 +139,32 @@ test('engine crash closes the web listener and is reported as an unexpected exit
   assert.equal(await isClosed(options.enginePort), true);
 });
 
+test('startup cancellation terminates the engine before the web listener is opened', async () => {
+  const options = await startOptions();
+  const controller = new AbortController();
+  const originalFetch = globalThis.fetch;
+  let intercepted = false;
+  globalThis.fetch = async (input, init) => {
+    if (!intercepted && String(input).endsWith('/healthz')) {
+      intercepted = true;
+      controller.abort();
+      throw new Error('synthetic readiness delay');
+    }
+    return originalFetch(input, init);
+  };
+  try {
+    await assert.rejects(
+      startLocal({ ...options, signal: controller.signal }),
+      error => error.code === 'STARTUP_CANCELLED',
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(intercepted, true);
+  assert.equal(await isClosed(options.webPort), true);
+  assert.equal(await isClosed(options.enginePort), true);
+});
+
 test('cancellation stops both supervised processes cleanly', async () => {
   const controller = new AbortController();
   const options = await startOptions({ signal: controller.signal });
