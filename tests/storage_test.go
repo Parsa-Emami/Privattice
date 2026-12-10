@@ -79,8 +79,11 @@ func TestC05PublicStoreAPICommitsAndRestoresARealSnapshot(t *testing.T) {
 	if loaded.Snapshot.SnapshotID != request.Snapshot.SnapshotID || loaded.Commit.SnapshotSHA256 != committed.SnapshotSHA256 {
 		t.Fatalf("restored snapshot differs from accepted source: %#v", loaded)
 	}
-	if bytes.Contains([]byte(loaded.Commit.SnapshotSHA256), []byte("tenant:")) {
-		t.Fatal("snapshot digest unexpectedly contains tenant data")
+	canonical, err := json.Marshal(loaded.Snapshot)
+	if err != nil { t.Fatal(err) }
+	digest := sha256.Sum256(canonical)
+	if loaded.Commit.SnapshotSHA256 != "sha256:"+hex.EncodeToString(digest[:]) {
+		t.Fatalf("restored snapshot digest mismatch: %s", loaded.Commit.SnapshotSHA256)
 	}
 }
 
