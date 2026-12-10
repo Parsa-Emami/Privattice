@@ -152,6 +152,19 @@ linuxOnly('actual Go engine durably commits a snapshot and replays the same oper
   assert.equal(replayed.status, 'replayed');
   assert.equal(replayed.result.replayed, true);
   assert.equal(replayed.result.revision, committed.result.revision);
+
+  const operationConflict = JSON.parse(body.toString('utf8'));
+  operationConflict.snapshot.entities[0].display_name = 'Alice Changed';
+  const operationConflictResponse = await postCommitThroughWeb(JSON.stringify(operationConflict));
+  assert.equal(operationConflictResponse.status, 409);
+  assert.equal((await operationConflictResponse.json()).errors[0].code, 'OPERATION_ID_CONFLICT');
+
+  const snapshotConflict = JSON.parse(body.toString('utf8'));
+  snapshotConflict.request_id = 'c05-op-snapshot-conflict';
+  snapshotConflict.snapshot.entities[0].display_name = 'Alice Changed';
+  const snapshotConflictResponse = await postCommitThroughWeb(JSON.stringify(snapshotConflict));
+  assert.equal(snapshotConflictResponse.status, 409);
+  assert.equal((await snapshotConflictResponse.json()).errors[0].code, 'SNAPSHOT_ID_CONFLICT');
 });
 
 linuxOnly('C05 commit endpoint rejects tenant mismatch, invalid IDs, unknown fields and duplicate JSON keys', async () => {
