@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import project from './generated/project.json';
 import { validateRuntimeConfig } from './lib/runtime-config.mjs';
 import { inspectJson } from './lib/preview.mjs';
-import { fetchEngineMeta, type EngineMeta } from './lib/engine-client';
+import { commitSnapshot, fetchEngineMeta, type EngineMeta, type SnapshotCommitResponse } from './lib/engine-client';
 import './styles.css';
 
 type Runtime = { projectId: string; apiBasePath: string; engineEnabled: false; maxPreviewBytes: number };
@@ -23,9 +23,12 @@ function App({ config }: { config: Runtime }) {
   const [preview, setPreview] = useState<{ name: string; bytes: number; fields: string[]; text: string } | null>(null);
   const [validation, setValidation] = useState<ValidationResponse | null>(null);
   const [validationBusy, setValidationBusy] = useState(false);
+  const [commitResult, setCommitResult] = useState<SnapshotCommitResponse | null>(null);
+  const [commitBusy, setCommitBusy] = useState(false);
   const [error, setError] = useState('');
   const busy = useRef(false);
   const generation = useRef(0);
+  const operationId = useRef<string | null>(null);
   const [engine, setEngine] = useState<EngineState>({ state: 'checking' });
   useEffect(() => {
     const controller = new AbortController();
@@ -43,13 +46,16 @@ function App({ config }: { config: Runtime }) {
   async function importFile(file: File | undefined) {
     if (!file || busy.current) return;
     const current = ++generation.current;
-    setError(''); setPreview(null); setValidation(null);
+    setError(''); setPreview(null); setValidation(null); setCommitResult(null); operationId.current = null;
     if (file.size > config.maxPreviewBytes) { setError('File exceeds the preview limit.'); return; }
     busy.current = true;
     try {
       const source = await file.text();
       const result = inspectJson(source, config.maxPreviewBytes);
-      if (current === generation.current) setPreview({ name: file.name, fields: result.fields, bytes: result.bytes, text: source });
+      if (current === generation.current) {
+        operationId.current = 'ui-' + crypto.randomUUID();
+        setPreview({ name: file.name, fields: result.fields, bytes: result.bytes, text: source });
+      }
     } catch (reason) {
       if (current === generation.current) setError(reason instanceof Error ? reason.message : 'Unable to read this file.');
     } finally { busy.current = false; }
@@ -58,6 +64,7 @@ function App({ config }: { config: Runtime }) {
     if (!preview || engine.state !== 'ready') return;
     setError('');
     setValidation(null);
+    setCommitResult(null);
     setValidationBusy(true);
     try {
       const snapshot: unknown = JSON.parse(preview.text);
@@ -92,6 +99,28 @@ function App({ config }: { config: Runtime }) {
       setValidationBusy(false);
     }
   }
+
+  async function saveSnapshot() {
+    if (!preview || validation?.status !== 'accepted' || engine.state !== 'ready') return;
+    setError('');
+    setCommitBusy(true);
+    try {
+      const snapshot: unknown = JSON.parse(preview.text);
+      const requestId = operationId.current ?? ('ui-' + crypto.randomUUID());
+      operationId.current = requestId;
+      const result = await commitSnapshot(config.apiBasePath, {
+        schema_version: 1,
+        api_version: 'v1',
+        request_id: requestId,
+        snapshot,
+      });
+      setCommitResult(result);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Local snapshot commit failed. Retry using the same operation ID.');
+    } finally {
+      setCommitBusy(false);
+    }
+  }
   const tasks = project.tasks.filter(task => (stage === 'all' || task.stage === stage) && `${task.id} ${task.title}`.toLowerCase().includes(query.toLowerCase()));
   return <div className="app" style={{ '--accent': project.accent } as React.CSSProperties}>
     <a className="skip" href="#content">Skip to content</a>
@@ -102,10 +131,10 @@ function App({ config }: { config: Runtime }) {
       <p className="intro">{page === 'workspace' ? project.description : 'Track the product plan separately from the web foundation. Each task includes an acceptance target.'}</p>
       {page === 'workspace' ? <>
         <section className="notice" aria-label="Availability"><span className="dot"/>The workspace is available.</section>
-        <section className="notice" aria-label="Engine status"><span className="dot"/>{engine.state === 'ready' && engine.meta ? `Engine ready · v${engine.meta.version} · health and snapshot validation; import, persistence and graph workflows are not implemented.` : engine.state === 'checking' ? 'Checking the local engine…' : engine.state === 'unavailable' ? 'The local engine is unavailable. Restart the workspace with npm start.' : 'The local engine is unavailable in this web-only serving mode.'}</section>
-        <div className="grid"><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON inventory snapshot to inspect its top-level fields. It stays in this tab and is sent only to the local loopback engine if you explicitly validate it; it is never persisted.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · JSON structure · local validation only</p>
+        <section className="notice" aria-label="Engine status"><span className="dot"/>{engine.state === 'ready' && engine.meta ? `Engine ready · v${engine.meta.version} · health, validation and durable local snapshot storage; graph analysis and simulation are not implemented.` : engine.state === 'checking' ? 'Checking the local engine…' : engine.state === 'unavailable' ? 'The local engine is unavailable. Restart the workspace with npm start.' : 'The local engine is unavailable in this web-only serving mode.'}</section>
+        <div className="grid"><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON inventory snapshot to inspect its top-level fields. It stays in this tab until you explicitly validate or save it through the local loopback engine; no remote service receives it.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · local validation and explicit local save</p>
           {error && <p role="alert" className="error">{error}</p>}
-          {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><button onClick={() => void validateSnapshot()} disabled={engine.state !== 'ready' || validationBusy}>{validationBusy ? 'Validating…' : 'Validate snapshot with local engine'}</button><p className="muted">Validation only. No inventory is imported, persisted or converted into a graph.</p>{validation && <div className="validation-result" aria-live="polite"><strong>{validation.status === 'accepted' ? 'Snapshot valid' : 'Snapshot rejected'}</strong>{validation.result && <p>{validation.result.entity_count} entities · {validation.result.relationship_count} relationships · not persisted</p>}{validation.errors.map((issue, index) => <p className="validation-issue" key={issue.code + issue.path + index}><code>{issue.code}</code> {issue.path && <span>at {issue.path}: </span>}{issue.message}</p>)}</div>}<button className="secondary-button" onClick={() => { generation.current++; setPreview(null); setValidation(null); }}>Clear preview</button></div>}
+          {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><button onClick={() => void validateSnapshot()} disabled={engine.state !== 'ready' || validationBusy}>{validationBusy ? 'Validating…' : 'Validate snapshot with local engine'}</button><p className="muted">Validation only. No inventory is imported, persisted or converted into a graph.</p>{validation && <div className="validation-result" aria-live="polite"><strong>{validation.status === 'accepted' ? 'Snapshot valid' : 'Snapshot rejected'}</strong>{validation.result && <p>{validation.result.entity_count} entities · {validation.result.relationship_count} relationships · not persisted yet</p>}{validation.errors.map((issue, index) => <p className="validation-issue" key={issue.code + issue.path + index}><code>{issue.code}</code> {issue.path && <span>at {issue.path}: </span>}{issue.message}</p>)}</div>}{validation?.status === 'accepted' && <button onClick={() => void saveSnapshot()} disabled={commitBusy || Boolean(commitResult) || engine.state !== 'ready'}>{commitBusy ? 'Saving locally…' : 'Save validated snapshot locally'}</button>}{commitResult && <div className="validation-result" aria-live="polite"><strong>Snapshot saved locally</strong><p>Revision {commitResult.result.revision} · {commitResult.result.bytes} bytes · {commitResult.status === 'replayed' ? 'idempotent replay' : 'new durable commit'}</p><p><code>{commitResult.result.snapshot_sha256}</code></p><p className="muted">Persisted locally. No graph projection was created.</p></div>}<button className="secondary-button" onClick={() => { generation.current++; operationId.current = null; setPreview(null); setValidation(null); setCommitResult(null); }}>Clear preview</button></div>}
         </section><section className="panel"><div className="eyebrow">Product contract</div><h2>{project.documentType.replaceAll('-', ' ')}</h2><p>The engine will enforce these domain guarantees.</p><ul className="invariants">{project.invariants.map(invariant => <li key={invariant}>{invariant}</li>)}</ul><a className="text-link" href="#roadmap">Explore the implementation plan <span aria-hidden="true">→</span></a></section></div>
         <section className="panel"><div className="eyebrow">Web foundation</div><h2>Release preparation</h2><div className="milestones">{project.webTasks.map(task => <article key={task.id}><span className="task-id">{task.id}</span><h3>{task.title}</h3><span className={'state ' + task.status}>{task.status.replaceAll('_', ' ')}</span></article>)}</div></section>
       </> : <section className="panel"><div className="filters"><label>Search tasks<input value={query} onChange={event => setQuery(event.target.value)} placeholder="ID or task title" type="search"/></label><label>Stage<select value={stage} onChange={event => setStage(event.target.value)}><option value="all">All stages</option>{[...new Set(project.tasks.map(task => task.stage))].map(value => <option key={value} value={value}>{value}</option>)}</select></label></div><p aria-live="polite" className="muted">{tasks.length} of {project.tasks.length} product tasks</p><ol className="tasks">{tasks.map(task => <li key={task.id}><div className="task-line"><span className="task-id">{task.id}</span><h2>{task.title}</h2><span className="state">{task.status.replaceAll('_', ' ')}</span></div><p>{task.acceptance.join(' ')}</p><p className="muted">Stage: {task.stage} · Prerequisites: {task.dependsOn.join(', ') || 'None'}</p></li>)}</ol>{tasks.length === 0 && <p>No matching tasks.</p>}</section>}
