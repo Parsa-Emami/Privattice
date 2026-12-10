@@ -1,7 +1,9 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +14,7 @@ const fixtureRoot = resolve(root, 'tests/fixtures/privattice/C04');
 const manifest = JSON.parse(await readFile(resolve(fixtureRoot, 'manifest.json'), 'utf8'));
 const MAX_REQUEST_BYTES = 16 * 1024 * 1024;
 let instance;
+let dataDir;
 
 async function freePort(excluded = new Set()) {
   const server = createServer();
@@ -30,11 +33,13 @@ before(async () => {
   const ports = new Set();
   const webPort = await freePort(ports);
   const enginePort = await freePort(ports);
-  instance = await startLocal({ root, webPort, enginePort, stdio: 'ignore' });
+  dataDir = await mkdtemp(join(tmpdir(), 'privattice-contract-tests-'));
+  instance = await startLocal({ root, webPort, enginePort, stdio: 'ignore', dataDir });
 });
 
 after(async () => {
   await instance?.stop();
+  if (dataDir) await rm(dataDir, { recursive: true, force: true });
 });
 
 async function postThroughWeb(body, contentType = 'application/json') {
