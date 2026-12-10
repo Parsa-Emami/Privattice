@@ -1,14 +1,18 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/Parsa-Emami/Privattice/internal/contracts"
 )
 
 func fixtureCommitRequest(t *testing.T) CommitRequest {
@@ -17,20 +21,11 @@ func fixtureCommitRequest(t *testing.T) CommitRequest {
 	if err != nil {
 		t.Fatal(err)
 	}
-	request, err := DecodeCommitRequest(bytesReader(raw))
+	request, err := DecodeCommitRequest(bytes.NewReader(raw))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return request
-}
-
-type byteReader struct { value []byte }
-func bytesReader(value []byte) *byteReader { return &byteReader{value: value} }
-func (r *byteReader) Read(target []byte) (int, error) {
-	if len(r.value) == 0 { return 0, io.EOF }
-	n := copy(target, r.value)
-	r.value = r.value[n:]
-	return n, nil
 }
 
 func TestFileStoreCommitReplayConflictsAndTenantIsolation(t *testing.T) {
@@ -151,7 +146,11 @@ func TestWriterQueueIsBounded(t *testing.T) {
 	select { case <-started: case <-time.After(3*time.Second): t.Fatal("writer did not start") }
 	second := request
 	second.RequestID = "c05-op-queued"
-	if _, err := store.Commit(context.Background(), second); err != nil { t.Fatalf("second operation should fit the bounded queue: %v", err) }
+	secondDone := make(chan error, 1)
+	go func() { _, err := store.Commit(context.Background(), second); secondDone <- err }()
+	deadline := time.Now().Add(2 * time.Second)
+	for len(store.queue) != 1 && time.Now().Before(deadline) { time.Sleep(5 * time.Millisecond) }
+	if len(store.queue) != 1 { t.Fatal("second operation did not occupy the bounded queue") }
 	third := request
 	third.RequestID = "c05-op-overflow"
 	if _, err := store.Commit(context.Background(), third); !errors.Is(err, ErrQueueFull) {
@@ -159,6 +158,7 @@ func TestWriterQueueIsBounded(t *testing.T) {
 	}
 	close(release)
 	if err := <-firstDone; err != nil { t.Fatal(err) }
+	if err := <-secondDone; err != nil { t.Fatal(err) }
 	if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
 }
 
