@@ -4,7 +4,7 @@
 
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised loopback Go engine with strict v1 snapshot validation and C05 local durable snapshot commits. Graph analysis, path queries, simulation and remediation remain pending.**
+Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised loopback Go engine with strict v1 snapshot validation and C05 Linux-only local durable snapshot commits. Graph analysis, path queries, simulation and remediation remain pending.**
 
 ## Clone and run the local workspace
 
