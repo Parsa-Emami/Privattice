@@ -400,8 +400,12 @@
         "contracts/storage-result.schema.json"
       ],
       "verification": [
-        "npm run validate:plan — All task/dependency/resource/reference/evidence metadata validates; no runtime capability inferred.",
-        "go test ./... — C03 creates this engine test command in the same commit; C06 adds CI/integration collection. Pass the actual C05 acceptance and negative cases on the selected engine; shell-only tests cannot certify this task."
+        "npm run validate:plan — Validates task/dependency/resource/reference/evidence metadata.",
+        "npm run test:engine — Runs go mod verify and go test ./... for the actual Go engine and storage.",
+        "npm test — Runs Node regressions and actual Go-engine contract integration tests.",
+        "npm run test:browser — Verifies explicit browser validation and durable local snapshot commit.",
+        "npm run test:clone — Proves clean clone, setup, start, health, validation, durable commit, replay and graceful shutdown.",
+        "npm run doctor — Verifies pinned tools, engine build and storage-backed readiness."
       ],
       "acceptance": [
         "ADR-0003 storage port, single writer, bounded queue, immutable staged/hash-checked snapshot objects, atomic versioned manifest publication, directory flush and acknowledgement only after commit.",
@@ -474,10 +478,34 @@
           "expected": "All task/dependency/resource/reference/evidence metadata validates; no runtime capability inferred."
         },
         {
-          "command": "go test ./...",
-          "available_now": false,
+          "command": "npm run test:engine",
+          "available_now": true,
           "introduced_by": "C03",
-          "expected": "C03 creates this engine test command in the same commit; C06 adds CI/integration collection. Pass the actual C05 acceptance and negative cases on the selected engine; shell-only tests cannot certify this task."
+          "expected": "go mod verify and go test ./... pass for the actual Go engine, file store, interruption, replay and recovery tests."
+        },
+        {
+          "command": "npm test",
+          "available_now": true,
+          "introduced_by": "C04",
+          "expected": "Node regressions and actual Go-engine contract integration tests pass."
+        },
+        {
+          "command": "npm run test:browser",
+          "available_now": true,
+          "introduced_by": "web-foundation",
+          "expected": "Browser explicitly validates and commits a snapshot through the same-origin API."
+        },
+        {
+          "command": "npm run test:clone",
+          "available_now": true,
+          "introduced_by": "C03",
+          "expected": "A real clean clone sets up, starts, validates, commits, replays and shuts down cleanly."
+        },
+        {
+          "command": "npm run doctor",
+          "available_now": true,
+          "introduced_by": "C03",
+          "expected": "Pinned tools, engine binary and storage-backed readiness are verified."
         }
       ],
       "stop_conditions": [
