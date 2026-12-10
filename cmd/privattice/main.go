@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
+	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
 
 var version = "0.0.1-dev"
@@ -30,6 +31,7 @@ type engineMeta struct {
 	Version       string   `json:"version"`
 	Capabilities  []string `json:"capabilities"`
 	DomainReady   bool     `json:"domainReady"`
+	StorageReady  bool     `json:"storageReady"`
 }
 
 func loopbackAddress(host string) bool {
@@ -47,15 +49,20 @@ func requestHostIsLoopback(hostHeader string) bool {
 	return loopbackAddress(host)
 }
 
-func metadata() engineMeta {
+func metadata(storageReady bool) engineMeta {
+	capabilities := []string{"health", "contract-validation"}
+	if storageReady {
+		capabilities = append(capabilities, "snapshot-storage")
+	}
 	return engineMeta{
 		SchemaVersion: 1,
 		APIVersion:    "v1",
 		Service:       "privattice-engine",
 		Status:        "ready",
 		Version:       version,
-		Capabilities:  []string{"health", "contract-validation"},
+		Capabilities:  capabilities,
 		DomainReady:   false,
+		StorageReady:  storageReady,
 	}
 }
 
@@ -85,7 +92,95 @@ func contractValidationHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, status, response, false)
 }
 
+
+type snapshotCommitResponse struct {
+	SchemaVersion int                       `json:"schema_version"`
+	APIVersion    string                    `json:"api_version"`
+	RequestID     *string                   `json:"request_id"`
+	Status        string                    `json:"status"`
+	Result        *storage.CommitResult     `json:"result"`
+	Errors        []contracts.ValidationError `json:"errors"`
+}
+
+func commitFailure(code, message string, retryable bool) snapshotCommitResponse {
+	return snapshotCommitResponse{
+		SchemaVersion: 1, APIVersion: "v1", Status: "rejected",
+		Result: nil,
+		Errors: []contracts.ValidationError{{Code: code, Path: "", Message: message, Retryable: retryable}},
+	}
+}
+
+func snapshotCommitHandler(store storage.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			w.Header().Set("Allow", "POST")
+			writeJSON(w, http.StatusMethodNotAllowed, commitFailure("METHOD_NOT_ALLOWED", "Only POST is supported for snapshot commits.", false), r.Method == http.MethodHead)
+			return
+		}
+		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+		if err != nil || mediaType != "application/json" {
+			writeJSON(w, http.StatusUnsupportedMediaType, commitFailure("CONTENT_TYPE_UNSUPPORTED", "Content-Type must be application/json.", false), false)
+			return
+		}
+		if store == nil || store.Health() != nil {
+			writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_NOT_READY", "Authoritative local storage is not ready.", true), false)
+			return
+		}
+		request, err := storage.DecodeCommitRequest(r.Body)
+		if err != nil {
+			var decode *storage.DecodeError
+			if errors.As(err, &decode) {
+				status := http.StatusBadRequest
+				if decode.Code == "REQUEST_TOO_LARGE" { status = http.StatusRequestEntityTooLarge }
+				writeJSON(w, status, commitFailure(decode.Code, decode.Message, false), false)
+				return
+			}
+			writeJSON(w, http.StatusBadRequest, commitFailure("INVALID_JSON", "Request body is invalid.", false), false)
+			return
+		}
+		result, err := store.Commit(r.Context(), request)
+		if err != nil {
+			var validation *storage.ValidationFailureError
+			if errors.As(err, &validation) {
+				writeJSON(w, http.StatusUnprocessableEntity, snapshotCommitResponse{
+					SchemaVersion: 1, APIVersion: "v1", Status: "rejected",
+					Result: nil, Errors: validation.Issues,
+				}, false)
+				return
+			}
+			switch {
+			case errors.Is(err, storage.ErrQueueFull):
+				writeJSON(w, http.StatusTooManyRequests, commitFailure("STORAGE_QUEUE_FULL", "The bounded storage writer is busy; retry with the same request_id.", true), false)
+			case errors.Is(err, storage.ErrOperationConflict):
+				writeJSON(w, http.StatusConflict, commitFailure("OPERATION_ID_CONFLICT", "request_id was already used for different snapshot bytes.", false), false)
+			case errors.Is(err, storage.ErrSnapshotConflict):
+				writeJSON(w, http.StatusConflict, commitFailure("SNAPSHOT_ID_CONFLICT", "snapshot_id is immutable and already contains different bytes.", false), false)
+			case errors.Is(err, storage.ErrCommitUncertain):
+				writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_COMMIT_UNCERTAIN", "Commit durability is uncertain; retry the identical request with the same request_id.", true), false)
+			case errors.Is(err, storage.ErrCapacity):
+				writeJSON(w, http.StatusInsufficientStorage, commitFailure("STORAGE_CAPACITY_REACHED", "The bounded local storage capacity has been reached.", false), false)
+			case errors.Is(err, storage.ErrClosed), errors.Is(err, storage.ErrCorrupt):
+				writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_UNAVAILABLE", "Authoritative storage is unavailable or failed integrity verification.", true), false)
+			default:
+				writeJSON(w, http.StatusInternalServerError, commitFailure("STORAGE_WRITE_FAILED", "The snapshot could not be committed.", true), false)
+			}
+			return
+		}
+		requestID := request.RequestID
+		status := "committed"
+		if result.Replayed { status = "replayed" }
+		writeJSON(w, http.StatusOK, snapshotCommitResponse{
+			SchemaVersion: 1, APIVersion: "v1", RequestID: &requestID,
+			Status: status, Result: &result, Errors: []contracts.ValidationError{},
+		}, false)
+	}
+}
+
 func engineHandler() http.Handler {
+	return engineHandlerWithStore(nil)
+}
+
+func engineHandlerWithStore(store storage.Store) http.Handler {
 	mux := http.NewServeMux()
 	metaHandler := func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -93,12 +188,13 @@ func engineHandler() http.Handler {
 			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method_not_allowed"}, r.Method == http.MethodHead)
 			return
 		}
-		writeJSON(w, http.StatusOK, metadata(), r.Method == http.MethodHead)
+		writeJSON(w, http.StatusOK, metadata(store != nil && store.Health() == nil), r.Method == http.MethodHead)
 	}
 	mux.HandleFunc("/healthz", metaHandler)
 	mux.HandleFunc("/readyz", metaHandler)
 	mux.HandleFunc("/api/v1/meta", metaHandler)
 	mux.HandleFunc("/api/v1/contracts/validate", contractValidationHandler)
+	mux.HandleFunc("/api/v1/snapshots", snapshotCommitHandler(store))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {
@@ -110,6 +206,10 @@ func engineHandler() http.Handler {
 }
 
 func run(host string, port int) error {
+	return runWithStore(host, port, nil)
+}
+
+func runWithStore(host string, port int, store storage.Store) error {
 	if !loopbackAddress(host) {
 		return errors.New("bind address must be a numeric loopback address")
 	}
@@ -123,7 +223,7 @@ func run(host string, port int) error {
 	}
 
 	server := &http.Server{
-		Handler:           engineHandler(),
+		Handler:           engineHandlerWithStore(store),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -155,12 +255,34 @@ func main() {
 	host := flag.String("host", "127.0.0.1", "numeric loopback bind address")
 	port := flag.Int("port", 4304, "loopback TCP port")
 	showVersion := flag.Bool("version", false, "print engine version")
+	dataDir := flag.String("data-dir", "", "absolute local authoritative storage directory")
 	flag.Parse()
 	if *showVersion {
 		fmt.Println("Privattice Engine " + version)
 		return
 	}
-	if err := run(*host, *port); err != nil {
+	root := *dataDir
+	if root == "" {
+		var err error
+		root, err = storage.DefaultDataDir()
+		if err != nil {
+			log.Printf("storage configuration failed: %v", err)
+			os.Exit(1)
+		}
+	}
+	store, err := storage.OpenFileStore(root)
+	if err != nil {
+		log.Printf("authoritative storage failed to open: %v", err)
+		os.Exit(1)
+	}
+	defer func() {
+		closeContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := store.Close(closeContext); err != nil {
+			log.Printf("storage shutdown failed: %v", err)
+		}
+	}()
+	if err := runWithStore(*host, *port, store); err != nil {
 		log.Printf("engine startup failed: %v", err)
 		os.Exit(1)
 	}
