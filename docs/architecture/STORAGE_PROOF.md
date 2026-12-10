@@ -52,6 +52,9 @@ A manifest publication followed by a directory-flush error has an uncertain dura
 | Snapshot records | 10,000 |
 | Idempotency records | 10,000 |
 | Pending writer queue | 4 operations |
+| Concurrent API write handlers | 5 (one active writer plus four queued) |
+| JSON nesting depth | 64 |
+| Startup integrity recovery | 30 seconds maximum |
 | Writers per process | 1 |
 | Writers per data root | 1 process |
 
@@ -59,7 +62,7 @@ A full queue returns a retryable response. Capacity exhaustion fails closed; the
 
 ## Recovery and integrity
 
-Startup holds the process lock before inspecting the store. It validates the canonical manifest encoding and checksum, revision sequence, tenant/snapshot and operation uniqueness, byte counts, every referenced object digest, canonical JSON and the C04 domain contract. It removes leftover staging files, incomplete manifest temporaries and unreferenced object files. Missing or corrupt referenced bytes, symlinks, invalid manifest records or another active writer prevent readiness.
+Startup holds the process lock before inspecting the store and enforces a 30-second total integrity-recovery deadline. It validates the canonical manifest encoding and checksum, revision sequence, tenant/snapshot and operation uniqueness, byte counts, every referenced object digest, canonical JSON and the C04 domain contract. It removes leftover staging files, incomplete manifest temporaries and unreferenced object files. Missing or corrupt referenced bytes, symlinks, invalid manifest records or another active writer prevent readiness.
 
 This checksum detects accidental corruption and binds manifest records to object bytes; it is not a signature or protection against a malicious process with the same operating-system account. The local store is not encrypted at rest. Operators must protect the account and filesystem and retain independent backups for valuable data.
 
