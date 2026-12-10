@@ -6,7 +6,7 @@ C05 adds a durable local snapshot commit boundary to the supervised Go engine. T
 
 The authoritative state is a versioned manifest plus immutable content-addressed snapshot objects. The graph is not stored or created by this phase. A graph projection remains rebuildable and cannot create authority.
 
-The initial supported file adapter is Linux-only because the process-wide writer exclusion uses Linux `flock` and the durability sequence depends on Linux file and directory `fsync` semantics. Other operating systems fail closed until separately implemented and tested.
+The initial supported file adapter is Linux-only and intended for a local filesystem because the process-wide writer exclusion uses Linux `flock` and the durability sequence depends on Linux file and directory `fsync` semantics. Network filesystems, cloud-sync folders and other operating systems are not accepted until separately implemented and tested.
 
 ## Layout
 
@@ -40,7 +40,7 @@ The manifest is the sole authority. An object file without a manifest reference 
 
 The idempotency key is the pair `(tenant_id, request_id)`. A retry with the same key and the same canonical snapshot digest returns the original revision with `replayed=true`. Reusing the key with different bytes returns `OPERATION_ID_CONFLICT`. A tenant/snapshot identity cannot be replaced with different bytes; that returns `SNAPSHOT_ID_CONFLICT`.
 
-A manifest publication followed by a directory-flush error has an uncertain durability outcome. The API returns a retryable error and requires the exact same operation ID and payload on retry. Recovery either finds the published manifest and replays the original result, or finds the previous manifest and safely retries the write.
+A manifest publication followed by a directory-flush error has an uncertain durability outcome. The store re-reads and compares the on-disk manifest with the last verified in-memory state before every new write, and verifies the referenced object before acknowledging an idempotent replay. The API returns a retryable error and requires the exact same operation ID and payload on retry. Recovery either finds the published manifest and replays the original result, or finds the previous manifest and safely retries the write.
 
 ## Bounded resources
 
@@ -64,7 +64,7 @@ A full queue returns a retryable response. Capacity exhaustion fails closed; the
 
 Startup holds the process lock before inspecting the store and enforces a 30-second total integrity-recovery deadline. It validates the canonical manifest encoding and checksum, revision sequence, tenant/snapshot and operation uniqueness, byte counts, every referenced object digest, canonical JSON and the C04 domain contract. It removes leftover staging files, incomplete manifest temporaries and unreferenced object files. Missing or corrupt referenced bytes, symlinks, invalid manifest records or another active writer prevent readiness.
 
-This checksum detects accidental corruption and binds manifest records to object bytes; it is not a signature or protection against a malicious process with the same operating-system account. The local store is not encrypted at rest. Operators must protect the account and filesystem and retain independent backups for valuable data.
+This checksum detects accidental corruption and binds manifest records to object bytes; it is not a signature or protection against a malicious process with the same operating-system account. Snapshot objects and manifests are private to the current OS user but are not encrypted at rest. The local store is not encrypted at rest. Operators must protect the account and filesystem and retain independent backups for valuable data.
 
 ## Failure semantics and verification boundary
 
