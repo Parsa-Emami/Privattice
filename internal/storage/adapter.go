@@ -32,6 +32,7 @@ const (
 	MaxManifestBytes    = int64(8 << 20)
 	MaxRecoveryDuration = 30 * time.Second
 	DefaultQueueCapacity = 4
+	MaxJSONDepth         = 64
 )
 
 var (
@@ -809,8 +810,11 @@ func encodeManifest(state manifestPayload) ([]byte, error) {
 
 func validateUniqueJSONKeys(raw []byte) error {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
-	var parseValue func() error
-	parseValue = func() error {
+	var parseValue func(int) error
+	parseValue = func(depth int) error {
+		if depth > MaxJSONDepth {
+			return errors.New("JSON nesting exceeds the maximum depth")
+		}
 		token, err := decoder.Token()
 		if err != nil {
 			return err
@@ -835,7 +839,7 @@ func validateUniqueJSONKeys(raw []byte) error {
 					return fmt.Errorf("duplicate JSON object key %q", key)
 				}
 				seen[key] = struct{}{}
-				if err := parseValue(); err != nil {
+				if err := parseValue(depth + 1); err != nil {
 					return err
 				}
 			}
@@ -858,7 +862,7 @@ func validateUniqueJSONKeys(raw []byte) error {
 		}
 		return nil
 	}
-	if err := parseValue(); err != nil {
+	if err := parseValue(0); err != nil {
 		return err
 	}
 	if _, err := decoder.Token(); err != io.EOF {
