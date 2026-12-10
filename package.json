@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "build": "npm run prepare:web && npm run typecheck && vite build --config apps/web/vite.config.ts",
     "start": "node scripts/start-local.mjs",
-    "test": "node --test tests/web/*.test.mjs",
+    "test": "node --test tests/web/*.test.mjs tests/contracts/*.test.mjs",
     "test:browser": "playwright test",
     "package:web": "node scripts/package-web.mjs",
     "validate:plan": "node scripts/roadmap.mjs validate",
@@ -28,7 +28,8 @@
     "test:clone": "node scripts/clone-smoke.mjs",
     "verify:resources": "node scripts/verify-resources.mjs",
     "verify:c03-fixtures": "node scripts/verify-c03-fixtures.mjs",
-    "test:engine": "go mod verify && go test ./..."
+    "test:engine": "go mod verify && go test ./...",
+    "test:contracts": "node --test tests/contracts/*.test.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
