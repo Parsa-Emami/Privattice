@@ -35,6 +35,7 @@ async function freePort(excluded = new Set()) {
 }
 
 before(async () => {
+  if (process.platform !== 'linux') return;
   const ports = new Set();
   const webPort = await freePort(ports);
   const enginePort = await freePort(ports);
