@@ -37,7 +37,7 @@ Health endpoints:
 - POST /api/engine/v1/snapshots: allowlisted JSON-only proxy to the durable local snapshot commit adapter.
 - Other unimplemented domain endpoints return 404; there is no placeholder success route.
 
-The engine is loopback-only. The browser cannot choose its upstream, bind address, data directory or arbitrary engine route. Both write routes are POST-only, JSON-only and capped at 16 MiB. The file store is Linux-only, uses a process lock, a four-operation queue, 256 MiB total snapshot limit, atomic manifest publication and checksum-verified recovery. No database schema, migration, .env, Dockerfile or external provider is introduced.
+The engine is loopback-only. The browser cannot choose its upstream, bind address, data directory or arbitrary engine route. Both write routes are POST-only, JSON-only and capped at 16 MiB. The file store is Linux-only, uses a process lock, a four-operation queue, five concurrent POST slots, a 64-level JSON depth limit, 256 MiB total snapshot limit, atomic manifest publication and checksum-verified recovery. No database schema, migration, .env, Dockerfile or external provider is introduced.
 
 ## Verification
 
