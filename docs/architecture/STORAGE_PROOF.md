@@ -38,7 +38,7 @@ The manifest is the sole authority. An object file without a manifest reference 
 
 ## Idempotency and immutability
 
-The idempotency key is the pair `(tenant_id, request_id)`. A retry with the same key and the same canonical snapshot digest returns the original revision with `replayed=true`. Reusing the key with different bytes returns `OPERATION_ID_CONFLICT`. A tenant/snapshot identity cannot be replaced with different bytes; that returns `SNAPSHOT_ID_CONFLICT`.
+The idempotency key is the pair `(tenant_id, request_id)`. Tenant scoping prevents accidental cross-tenant lookup or overwrite inside the local store; it is not user authentication or an authorization principal. The loopback product currently has no multi-user authentication boundary. A retry with the same key and the same canonical snapshot digest returns the original revision with `replayed=true`. Reusing the key with different bytes returns `OPERATION_ID_CONFLICT`. A tenant/snapshot identity cannot be replaced with different bytes; that returns `SNAPSHOT_ID_CONFLICT`.
 
 A manifest publication followed by a directory-flush error has an uncertain durability outcome. The store re-reads and compares the on-disk manifest with the last verified in-memory state before every new write, and verifies the referenced object before acknowledging an idempotent replay. The API returns a retryable error and requires the exact same operation ID and payload on retry. Recovery either finds the published manifest and replays the original result, or finds the previous manifest and safely retries the write.
 
