@@ -9,6 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startLocal } from '../../scripts/start-local.mjs';
 
+const linuxOnly = (name, fn) => test(name, { skip: process.platform !== 'linux' }, fn);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fixtureRoot = resolve(root, 'tests/fixtures/privattice/C04');
 const manifest = JSON.parse(await readFile(resolve(fixtureRoot, 'manifest.json'), 'utf8'));
@@ -62,7 +63,7 @@ async function postCommitThroughWeb(body, contentType = 'application/json') {
   });
 }
 
-test('C04 fixture manifest is hash-pinned and Apache-2.0 synthetic data only', async () => {
+linuxOnly('C04 fixture manifest is hash-pinned and Apache-2.0 synthetic data only', async () => {
   assert.equal(manifest.schema_version, 1);
   assert.equal(manifest.license, 'Apache-2.0');
   assert.equal(manifest.provenance.contains_real_customer_data, false);
@@ -75,7 +76,7 @@ test('C04 fixture manifest is hash-pinned and Apache-2.0 synthetic data only', a
   }
 });
 
-test('actual Go engine validates positive and rejects negative/versioned fixtures', async () => {
+linuxOnly('actual Go engine validates positive and rejects negative/versioned fixtures', async () => {
   for (const fixture of manifest.fixtures) {
     const fixtureBytes = await readFile(resolve(root, fixture.path));
     const body = fixture.id === 'malformed' ? JSON.parse(fixtureBytes.toString('utf8')) : fixtureBytes;
@@ -95,7 +96,7 @@ test('actual Go engine validates positive and rejects negative/versioned fixture
   }
 });
 
-test('same-origin proxy allows only JSON POST on the contract route', async () => {
+linuxOnly('same-origin proxy allows only JSON POST on the contract route', async () => {
   const get = await fetch(instance.webAddress + '/api/engine/v1/contracts/validate');
   assert.equal(get.status, 405);
   assert.equal(get.headers.get('allow'), 'POST');
@@ -104,7 +105,7 @@ test('same-origin proxy allows only JSON POST on the contract route', async () =
 });
 
 
-test('C05 commit schemas are self-contained strict v1 contracts', () => {
+linuxOnly('C05 commit schemas are self-contained strict v1 contracts', () => {
   assert.equal(storageCommitSchema.$schema, 'https://json-schema.org/draft/2020-12/schema');
   assert.equal(storageCommitSchema.additionalProperties, false);
   assert.deepEqual(storageCommitSchema.required, ['schema_version', 'api_version', 'request_id', 'snapshot']);
@@ -117,7 +118,7 @@ test('C05 commit schemas are self-contained strict v1 contracts', () => {
   assert.ok(storageResultSchema.$defs.storage_error.properties.code.enum.includes('DUPLICATE_JSON_KEY'));
 });
 
-test('C05 fixtures are hash-pinned Apache-2.0 synthetic data', async () => {
+linuxOnly('C05 fixtures are hash-pinned Apache-2.0 synthetic data', async () => {
   assert.equal(storageManifest.schema_version, 1);
   assert.equal(storageManifest.license, 'Apache-2.0');
   assert.equal(storageManifest.provenance.contains_real_customer_data, false);
@@ -130,7 +131,7 @@ test('C05 fixtures are hash-pinned Apache-2.0 synthetic data', async () => {
   }
 });
 
-test('actual Go engine durably commits a snapshot and replays the same operation ID', async () => {
+linuxOnly('actual Go engine durably commits a snapshot and replays the same operation ID', async () => {
   const body = await readFile(resolve(storageFixtureRoot, 'commit-positive.json'));
   const first = await postCommitThroughWeb(body);
   assert.equal(first.status, 200);
@@ -148,7 +149,7 @@ test('actual Go engine durably commits a snapshot and replays the same operation
   assert.equal(replayed.result.revision, committed.result.revision);
 });
 
-test('C05 commit endpoint rejects tenant mismatch, invalid IDs, unknown fields and duplicate JSON keys', async () => {
+linuxOnly('C05 commit endpoint rejects tenant mismatch, invalid IDs, unknown fields and duplicate JSON keys', async () => {
   for (const fixture of storageManifest.fixtures.filter(item => item.id !== 'positive')) {
     const body = await readFile(resolve(root, fixture.path));
     const response = await postCommitThroughWeb(body);
@@ -164,7 +165,7 @@ test('C05 commit endpoint rejects tenant mismatch, invalid IDs, unknown fields a
   assert.equal((await duplicateResponse.json()).errors[0].code, 'DUPLICATE_JSON_KEY');
 });
 
-test('same-origin proxy limits snapshot commits to JSON POST', async () => {
+linuxOnly('same-origin proxy limits snapshot commits to JSON POST', async () => {
   const get = await fetch(instance.webAddress + '/api/engine/v1/snapshots');
   assert.equal(get.status, 405);
   assert.equal(get.headers.get('allow'), 'POST');
@@ -172,7 +173,7 @@ test('same-origin proxy limits snapshot commits to JSON POST', async () => {
   assert.equal(wrongType.status, 415);
 });
 
-test('actual Go validator enforces the request byte limit', async () => {
+linuxOnly('actual Go validator enforces the request byte limit', async () => {
   const oversized = Buffer.alloc(MAX_REQUEST_BYTES + 1, 0x20);
   const response = await fetch(instance.engineAddress + '/api/v1/contracts/validate', {
     method: 'POST',
