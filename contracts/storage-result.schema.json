@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:privattice:inventory-snapshot-commit-result:v1",
+  "title": "Privattice durable inventory snapshot commit response",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "api_version", "request_id", "status", "result", "errors"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "api_version": { "const": "v1" },
+        "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "enum": ["committed", "replayed"] },
+        "result": { "$ref": "#/$defs/commit_result" },
+        "errors": { "type": "array", "maxItems": 0 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "api_version", "request_id", "status", "result", "errors"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "api_version": { "const": "v1" },
+        "request_id": { "type": ["string", "null"], "maxLength": 64 },
+        "status": { "enum": ["rejected", "pending"] },
+        "result": { "type": "null" },
+        "errors": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "./result.schema.json#/$defs/validation_error" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "commit_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id", "tenant_id", "snapshot_id", "revision", "snapshot_sha256",
+        "bytes", "committed_at", "persisted", "graph_projection_created", "replayed", "created"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "tenant_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "snapshot_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "revision": { "type": "integer", "minimum": 1 },
+        "snapshot_sha256": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 15728640 },
+        "committed_at": { "type": "string", "format": "date-time" },
+        "persisted": { "const": true },
+        "graph_projection_created": { "const": false },
+        "replayed": { "type": "boolean" },
+        "created": { "type": "boolean" }
+      }
+    }
+  }
+}

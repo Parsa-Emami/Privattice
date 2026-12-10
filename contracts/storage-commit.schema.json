@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:privattice:inventory-snapshot-commit:v1",
+  "title": "Privattice durable inventory snapshot commit request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "api_version", "request_id", "snapshot"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "api_version": { "const": "v1" },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+      "description": "Stable tenant-scoped idempotency key. Reuse unchanged for every retry of one logical commit."
+    },
+    "snapshot": { "$ref": "./input.schema.json#/$defs/snapshot" }
+  }
+}
