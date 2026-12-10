@@ -1,15 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { after } from 'node:test';
 import { startLocal, validateLaunchConfig } from '../../scripts/start-local.mjs';
 import { verifyC03Fixtures } from '../../scripts/verify-c03-fixtures.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const readJson = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
+const testDataRoot = await mkdtemp(join(tmpdir(), 'privattice-local-launch-'));
+let dataSequence = 0;
+after(async () => rm(testDataRoot, { recursive: true, force: true }));
 async function freePort() {
   const server = createServer();
   await new Promise((accept, reject) => server.once('error', reject).listen(0, '127.0.0.1', accept));
@@ -33,6 +40,7 @@ async function startOptions(extra = {}) {
     enginePort,
     stdio: 'ignore',
     startupTimeoutMs: 8000,
+    dataDir: join(testDataRoot, 'store-' + (++dataSequence)),
     ...extra,
   };
 }
@@ -87,7 +95,8 @@ test('real Go engine exposes health and contract validation, shutdown is clean a
     assert.equal(firstMeta.service, 'privattice-engine');
     assert.equal(firstMeta.status, 'ready');
     assert.equal(firstMeta.domainReady, false);
-    assert.deepEqual(firstMeta.capabilities, ['health', 'contract-validation']);
+    assert.deepEqual(firstMeta.capabilities, ['health', 'contract-validation', 'snapshot-storage']);
+    assert.equal(firstMeta.storageReady, true);
     assert.equal((await fetch(first.webAddress + '/api/v1/inventory')).status, 404);
   } finally {
     await first.stop();
