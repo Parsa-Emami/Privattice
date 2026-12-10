@@ -1,0 +1,233 @@
+package storage
+
+import (
+	"context"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func fixtureCommitRequest(t *testing.T) CommitRequest {
+	t.Helper()
+	raw, err := os.ReadFile("../../tests/fixtures/privattice/C05/commit-positive.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := DecodeCommitRequest(bytesReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return request
+}
+
+type byteReader struct { value []byte }
+func bytesReader(value []byte) *byteReader { return &byteReader{value: value} }
+func (r *byteReader) Read(target []byte) (int, error) {
+	if len(r.value) == 0 { return 0, io.EOF }
+	n := copy(target, r.value)
+	r.value = r.value[n:]
+	return n, nil
+}
+
+func TestFileStoreCommitReplayConflictsAndTenantIsolation(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "data")
+	store, err := OpenFileStore(root)
+	if err != nil { t.Fatal(err) }
+	defer store.Close(context.Background())
+	request := fixtureCommitRequest(t)
+	first, err := store.Commit(context.Background(), request)
+	if err != nil { t.Fatal(err) }
+	if !first.Persisted || first.GraphProjectionCreated || first.Replayed || !first.Created || first.Revision != 1 {
+		t.Fatalf("unexpected first commit: %#v", first)
+	}
+	replayed, err := store.Commit(context.Background(), request)
+	if err != nil { t.Fatal(err) }
+	if !replayed.Replayed || replayed.Revision != first.Revision || replayed.SnapshotSHA256 != first.SnapshotSHA256 {
+		t.Fatalf("idempotent retry changed the commit: first=%#v retry=%#v", first, replayed)
+	}
+	changedOperation := request
+	changedOperation.Snapshot.Entities = append([]contracts.Entity(nil), request.Snapshot.Entities...)
+	changedOperation.Snapshot.Entities[0].DisplayName = "Changed Alice"
+	if _, err := store.Commit(context.Background(), changedOperation); !errors.Is(err, ErrOperationConflict) {
+		t.Fatalf("same operation ID with changed bytes: %v", err)
+	}
+	changedSnapshot := request
+	changedSnapshot.RequestID = "c05-op-different"
+	changedSnapshot.Snapshot = request.Snapshot
+	changedSnapshot.Snapshot.Entities = append([]contracts.Entity(nil), request.Snapshot.Entities...)
+	changedSnapshot.Snapshot.Entities[0].DisplayName = "Changed Alice"
+	if _, err := store.Commit(context.Background(), changedSnapshot); !errors.Is(err, ErrSnapshotConflict) {
+		t.Fatalf("immutable snapshot ID conflict: %v", err)
+	}
+	if _, err := store.Load(context.Background(), "tenant:other", request.Snapshot.SnapshotID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("cross-tenant lookup must not reveal a snapshot: %v", err)
+	}
+	loaded, err := store.Load(context.Background(), request.Snapshot.TenantID, request.Snapshot.SnapshotID)
+	if err != nil { t.Fatal(err) }
+	if loaded.Snapshot.SnapshotID != request.Snapshot.SnapshotID || !loaded.Commit.Persisted || loaded.Commit.GraphProjectionCreated {
+		t.Fatalf("unexpected loaded snapshot: %#v", loaded)
+	}
+}
+
+func TestValidationAndUnknownFieldsFailBeforeDurableSideEffects(t *testing.T) {
+	store, err := OpenFileStore(filepath.Join(t.TempDir(), "data"))
+	if err != nil { t.Fatal(err) }
+	defer store.Close(context.Background())
+	request := fixtureCommitRequest(t)
+	request.Snapshot.Entities[0].TenantID = "tenant:other"
+	_, err = store.Commit(context.Background(), request)
+	var validation *ValidationFailureError
+	if !errors.As(err, &validation) || len(validation.Issues) == 0 || validation.Issues[0].Code != "TENANT_SCOPE_MISMATCH" {
+		t.Fatalf("expected tenant validation failure, got %#v", err)
+	}
+	if _, err := store.Load(context.Background(), "tenant:demo", request.Snapshot.SnapshotID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("invalid snapshot became visible: %v", err)
+	}
+	if _, err := DecodeCommitRequest(bytesReader([]byte(`{"schema_version":1,"api_version":"v1","request_id":"ok","snapshot":{},"data_dir":"/tmp"}`))); err == nil {
+		t.Fatal("unknown storage path field was accepted")
+	}
+}
+
+func TestDiskFullDoesNotPublishVisibleStateAndRetrySucceeds(t *testing.T) {
+	for _, point := range []string{"snapshot.write", "manifest.write"} {
+		t.Run(point, func(t *testing.T) {
+			root := filepath.Join(t.TempDir(), "data")
+			store, err := openFileStore(root, 2, func(current string) error {
+				if current == point { return syscall.ENOSPC }
+				return nil
+			})
+			if err != nil { t.Fatal(err) }
+			request := fixtureCommitRequest(t)
+			if _, err := store.Commit(context.Background(), request); !errors.Is(err, syscall.ENOSPC) {
+				t.Fatalf("expected ENOSPC at %s, got %v", point, err)
+			}
+			if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+			recovered, err := OpenFileStore(root)
+			if err != nil { t.Fatal(err) }
+			if _, err := recovered.Load(context.Background(), request.Snapshot.TenantID, request.Snapshot.SnapshotID); !errors.Is(err, ErrNotFound) {
+				t.Fatalf("failed write became visible: %v", err)
+			}
+			result, err := recovered.Commit(context.Background(), request)
+			if err != nil { t.Fatal(err) }
+			if !result.Persisted || result.Replayed { t.Fatalf("retry did not commit exactly once: %#v", result) }
+			if err := recovered.Close(context.Background()); err != nil { t.Fatal(err) }
+		})
+	}
+}
+
+func TestProcessLockPreventsConcurrentWritersAndReleasesOnClose(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "data")
+	first, err := OpenFileStore(root)
+	if err != nil { t.Fatal(err) }
+	if _, err := OpenFileStore(root); !errors.Is(err, ErrStoreLocked) {
+		t.Fatalf("second process writer was not rejected: %v", err)
+	}
+	if err := first.Close(context.Background()); err != nil { t.Fatal(err) }
+	second, err := OpenFileStore(root)
+	if err != nil { t.Fatalf("lock was not released after close: %v", err) }
+	if err := second.Close(context.Background()); err != nil { t.Fatal(err) }
+}
+
+func TestWriterQueueIsBounded(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "data")
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+	store, err := openFileStore(root, 1, func(point string) error {
+		if point == "commit.begin" {
+			once.Do(func() { close(started) })
+			<-release
+		}
+		return nil
+	})
+	if err != nil { t.Fatal(err) }
+	request := fixtureCommitRequest(t)
+	firstDone := make(chan error, 1)
+	go func() { _, err := store.Commit(context.Background(), request); firstDone <- err }()
+	select { case <-started: case <-time.After(3*time.Second): t.Fatal("writer did not start") }
+	second := request
+	second.RequestID = "c05-op-queued"
+	if _, err := store.Commit(context.Background(), second); err != nil { t.Fatalf("second operation should fit the bounded queue: %v", err) }
+	third := request
+	third.RequestID = "c05-op-overflow"
+	if _, err := store.Commit(context.Background(), third); !errors.Is(err, ErrQueueFull) {
+		t.Fatalf("queue overflow must fail closed: %v", err)
+	}
+	close(release)
+	if err := <-firstDone; err != nil { t.Fatal(err) }
+	if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+}
+
+func TestCrashHelper(t *testing.T) {
+	if os.Getenv("PRIVATTICE_STORAGE_CRASH_HELPER") != "1" { return }
+	root := os.Getenv("PRIVATTICE_STORAGE_CRASH_ROOT")
+	point := os.Getenv("PRIVATTICE_STORAGE_CRASH_POINT")
+	store, err := openFileStore(root, 2, func(current string) error {
+		if current == point { os.Exit(77) }
+		return nil
+	})
+	if err != nil { os.Exit(78) }
+	_, _ = store.Commit(context.Background(), fixtureCommitRequest(t))
+	os.Exit(79)
+}
+
+func TestRecoveryAfterAbruptProcessInterruption(t *testing.T) {
+	for _, point := range []string{"after_object_publish", "after_manifest_publish"} {
+		t.Run(point, func(t *testing.T) {
+			root := filepath.Join(t.TempDir(), "data")
+			command := exec.Command(os.Args[0], "-test.run=^TestCrashHelper$")
+			command.Env = append(os.Environ(),
+				"PRIVATTICE_STORAGE_CRASH_HELPER=1",
+				"PRIVATTICE_STORAGE_CRASH_ROOT="+root,
+				"PRIVATTICE_STORAGE_CRASH_POINT="+point,
+			)
+			err := command.Run()
+			exit, ok := err.(*exec.ExitError)
+			if !ok || exit.ExitCode() != 77 { t.Fatalf("crash helper exit = %v, want 77", err) }
+			store, err := OpenFileStore(root)
+			if err != nil { t.Fatal(err) }
+			request := fixtureCommitRequest(t)
+			loaded, loadErr := store.Load(context.Background(), request.Snapshot.TenantID, request.Snapshot.SnapshotID)
+			if point == "after_object_publish" {
+				if !errors.Is(loadErr, ErrNotFound) { t.Fatalf("unpublished object became visible: %v", loadErr) }
+				if _, err := store.Commit(context.Background(), request); err != nil { t.Fatalf("retry after orphan cleanup: %v", err) }
+			} else {
+				if loadErr != nil || loaded.Snapshot.SnapshotID != request.Snapshot.SnapshotID {
+					t.Fatalf("published manifest did not recover atomically: %#v %v", loaded, loadErr)
+				}
+				replayed, err := store.Commit(context.Background(), request)
+				if err != nil || !replayed.Replayed { t.Fatalf("replay after published manifest: %#v %v", replayed, err) }
+			}
+			if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+		})
+	}
+}
+
+func TestCorruptManifestAndObjectsFailClosed(t *testing.T) {
+	t.Run("manifest", func(t *testing.T) {
+		root := filepath.Join(t.TempDir(), "data")
+		store, err := OpenFileStore(root)
+		if err != nil { t.Fatal(err) }
+		request := fixtureCommitRequest(t)
+		if _, err := store.Commit(context.Background(), request); err != nil { t.Fatal(err) }
+		if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+		path := filepath.Join(root, "manifest.json")
+		if err := os.WriteFile(path, []byte("{}\n"), 0600); err != nil { t.Fatal(err) }
+		if _, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) { t.Fatalf("corrupt manifest was accepted: %v", err) }
+	})
+	t.Run("object", func(t *testing.T) {
+		root := filepath.Join(t.TempDir(), "data")
+		store, err := OpenFileStore(root)
+		if err != nil { t.Fatal(err) }
+		request := fixtureCommitRequest(t)
+		if _, err := store.Commit(context.Background(), request); err != nil { t.Fatal(err) }
+		digest := store.state.Snapshots[0].SHA256
+		if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+		if err := os.WriteFile(filepath.Join(root, "objects", digest+".json"), []byte("{}"), 0600); err != nil { t.Fatal(err) }
+		if _, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) { t.Fatalf("corrupt object was accepted: %v", err) }
+	})
+}
