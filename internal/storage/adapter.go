@@ -353,14 +353,21 @@ func ensurePrivateDirectoryTree(path string) error {
 	}
 	for index := len(missing) - 1; index >= 0; index-- {
 		directory := missing[index]
-		if err := os.Mkdir(directory, 0700); err != nil && !errors.Is(err, os.ErrExist) {
-			return fmt.Errorf("create private storage directory: %w", err)
+		created := false
+		if err := os.Mkdir(directory, 0700); err != nil {
+			if !errors.Is(err, os.ErrExist) {
+				return fmt.Errorf("create private storage directory: %w", err)
+			}
+		} else {
+			created = true
 		}
-		if err := os.Chmod(directory, 0700); err != nil {
-			return fmt.Errorf("secure newly created storage directory: %w", err)
-		}
-		if err := syncDirectory(filepath.Dir(directory)); err != nil {
-			return fmt.Errorf("sync parent of newly created storage directory: %w", err)
+		if created {
+			if err := os.Chmod(directory, 0700); err != nil {
+				return fmt.Errorf("secure newly created storage directory: %w", err)
+			}
+			if err := syncDirectory(filepath.Dir(directory)); err != nil {
+				return fmt.Errorf("sync parent of newly created storage directory: %w", err)
+			}
 		}
 	}
 	return ensurePrivateDirectory(absolute)
