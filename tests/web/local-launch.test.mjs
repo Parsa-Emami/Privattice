@@ -129,7 +129,7 @@ test('occupied web port terminates the already-started engine instead of leaving
   const enginePort = await freePort();
   try {
     await assert.rejects(
-      startLocal({ root, webPort, enginePort, stdio: 'ignore', startupTimeoutMs: 8000 }),
+      startLocal({ root, webPort, enginePort, stdio: 'ignore', startupTimeoutMs: 8000, dataDir: join(testDataRoot, 'store-' + (++dataSequence)) }),
       error => error.code === 'WEB_PORT_IN_USE',
     );
     assert.equal(await isClosed(enginePort), true);
