@@ -232,6 +232,52 @@ func TestRecoveryAfterAbruptProcessInterruption(t *testing.T) {
 	}
 }
 
+
+func TestStoragePathsRejectSymlinksAndKeepPrivatePermissions(t *testing.T) {
+	t.Run("lock symlink", func(t *testing.T) {
+		root := filepath.Join(t.TempDir(), "data")
+		if err := os.MkdirAll(root, 0700); err != nil { t.Fatal(err) }
+		target := filepath.Join(t.TempDir(), "outside-lock")
+		if err := os.WriteFile(target, []byte("outside"), 0600); err != nil { t.Fatal(err) }
+		if err := os.Symlink(target, filepath.Join(root, "LOCK")); err != nil { t.Fatal(err) }
+		if _, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) { t.Fatalf("symlinked lock was accepted: %v", err) }
+	})
+	t.Run("object symlink", func(t *testing.T) {
+		root := filepath.Join(t.TempDir(), "data")
+		store, err := OpenFileStore(root)
+		if err != nil { t.Fatal(err) }
+		request := fixtureCommitRequest(t)
+		if _, err := store.Commit(context.Background(), request); err != nil { t.Fatal(err) }
+		digest := store.state.Snapshots[0].SHA256
+		if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+		object := filepath.Join(root, "objects", digest+".json")
+		if err := os.Remove(object); err != nil { t.Fatal(err) }
+		target := filepath.Join(t.TempDir(), "outside-object")
+		if err := os.WriteFile(target, []byte("not the snapshot"), 0600); err != nil { t.Fatal(err) }
+		if err := os.Symlink(target, object); err != nil { t.Fatal(err) }
+		if _, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) { t.Fatalf("symlinked object was accepted: %v", err) }
+	})
+	t.Run("private permissions", func(t *testing.T) {
+		root := filepath.Join(t.TempDir(), "data")
+		store, err := OpenFileStore(root)
+		if err != nil { t.Fatal(err) }
+		request := fixtureCommitRequest(t)
+		if _, err := store.Commit(context.Background(), request); err != nil { t.Fatal(err) }
+		digest := store.state.Snapshots[0].SHA256
+		if err := store.Close(context.Background()); err != nil { t.Fatal(err) }
+		for _, path := range []string{root, filepath.Join(root, "objects"), filepath.Join(root, "staging")} {
+			info, err := os.Stat(path)
+			if err != nil { t.Fatal(err) }
+			if info.Mode().Perm() != 0700 { t.Fatalf("%s permissions=%o, want 0700", path, info.Mode().Perm()) }
+		}
+		for _, path := range []string{filepath.Join(root, "LOCK"), filepath.Join(root, "manifest.json"), filepath.Join(root, "objects", digest+".json")} {
+			info, err := os.Stat(path)
+			if err != nil { t.Fatal(err) }
+			if info.Mode().Perm() != 0600 { t.Fatalf("%s permissions=%o, want 0600", path, info.Mode().Perm()) }
+		}
+	})
+}
+
 func TestCorruptManifestAndObjectsFailClosed(t *testing.T) {
 	t.Run("manifest", func(t *testing.T) {
 		root := filepath.Join(t.TempDir(), "data")
