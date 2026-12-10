@@ -176,7 +176,8 @@
             "STORAGE_CAPACITY_REACHED",
             "STORAGE_UNAVAILABLE",
             "STORAGE_WRITE_FAILED",
-            "STORAGE_COMMIT_PENDING"
+            "STORAGE_COMMIT_PENDING",
+            "DUPLICATE_JSON_KEY"
           ]
         },
         "path": {
