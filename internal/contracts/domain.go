@@ -238,9 +238,18 @@ func contextFailure(requestID *string, err error) (Response, int) {
 
 func validateRequest(ctx context.Context, input Request) []ValidationError {
 	issues := make([]ValidationError, 0)
+	truncated := false
 	add := func(code, path, message string) {
 		if len(issues) < MaxValidationErrors {
 			issues = append(issues, ValidationError{Code: code, Path: path, Message: message, Retryable: false})
+			return
+		}
+		if !truncated {
+			issues[MaxValidationErrors-1] = ValidationError{
+				Code: "VALIDATION_ERROR_LIMIT_REACHED", Path: "",
+				Message: "Validation stopped after the maximum number of reported errors.", Retryable: false,
+			}
+			truncated = true
 		}
 	}
 	if err := ctx.Err(); err != nil {
@@ -350,7 +359,7 @@ func validateRequest(ctx context.Context, input Request) []ValidationError {
 			if relationship.Effect != "membership" {
 				add("RELATIONSHIP_EFFECT_INVALID", path+"/effect", "member_of relationships require effect membership.")
 			}
-			if relationship.Permission != nil && strings.TrimSpace(*relationship.Permission) != "" {
+			if relationship.Permission != nil {
 				add("RELATIONSHIP_PERMISSION_INVALID", path+"/permission", "member_of relationships must not carry a permission.")
 			}
 			if fromExists && from.Kind != "principal" && from.Kind != "group" {
