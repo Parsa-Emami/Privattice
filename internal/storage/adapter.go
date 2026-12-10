@@ -488,9 +488,22 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 			_ = stage.Close()
 			return CommitResult{}, fmt.Errorf("secure staged snapshot: %w", err)
 		}
-		if err := writeAll(stage, entry.bytes); err != nil {
+		snapshotSplit := len(entry.bytes) / 2
+		if err := writeAll(stage, entry.bytes[:snapshotSplit]); err != nil {
 			_ = stage.Close()
 			return CommitResult{}, fmt.Errorf("write staged snapshot: %w", err)
+		}
+		if err := s.fault("snapshot.write.partial"); err != nil {
+			_ = stage.Close()
+			return CommitResult{}, err
+		}
+		if err := writeAll(stage, entry.bytes[snapshotSplit:]); err != nil {
+			_ = stage.Close()
+			return CommitResult{}, fmt.Errorf("write staged snapshot: %w", err)
+		}
+		if err := s.fault("snapshot.sync"); err != nil {
+			_ = stage.Close()
+			return CommitResult{}, err
 		}
 		if err := stage.Sync(); err != nil {
 			_ = stage.Close()
@@ -553,9 +566,22 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 		_ = temporary.Close()
 		return CommitResult{}, fmt.Errorf("secure staged manifest: %w", err)
 	}
-	if err := writeAll(temporary, encoded); err != nil {
+	manifestSplit := len(encoded) / 2
+	if err := writeAll(temporary, encoded[:manifestSplit]); err != nil {
 		_ = temporary.Close()
 		return CommitResult{}, fmt.Errorf("write staged manifest: %w", err)
+	}
+	if err := s.fault("manifest.write.partial"); err != nil {
+		_ = temporary.Close()
+		return CommitResult{}, err
+	}
+	if err := writeAll(temporary, encoded[manifestSplit:]); err != nil {
+		_ = temporary.Close()
+		return CommitResult{}, fmt.Errorf("write staged manifest: %w", err)
+	}
+	if err := s.fault("manifest.sync"); err != nil {
+		_ = temporary.Close()
+		return CommitResult{}, err
 	}
 	if err := temporary.Sync(); err != nil {
 		_ = temporary.Close()
