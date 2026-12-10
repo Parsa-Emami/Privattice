@@ -269,9 +269,9 @@ func validateRequest(ctx context.Context, input Request) []ValidationError {
 	if !identifierPattern.MatchString(snapshot.TenantID) {
 		add("TENANT_ID_INVALID", "/snapshot/tenant_id", "tenant_id must be a valid stable identifier.")
 	}
-	if !identifierPattern.MatchString(snapshot.Source.SourceID)
-		|| !sourceTypePattern.MatchString(snapshot.Source.SourceType)
-		|| !identifierPattern.MatchString(snapshot.Source.RecordSetID) {
+	if !identifierPattern.MatchString(snapshot.Source.SourceID) ||
+		!sourceTypePattern.MatchString(snapshot.Source.SourceType) ||
+		!identifierPattern.MatchString(snapshot.Source.RecordSetID) {
 		add("SOURCE_INVALID", "/snapshot/source", "source requires valid source_id, source_type and record_set_id values.")
 	}
 	snapshotTime, snapshotTimeOK := parseUTCTimestamp(snapshot.ObservedAt)
