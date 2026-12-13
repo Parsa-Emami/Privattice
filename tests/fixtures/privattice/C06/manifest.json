@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false
+  },
+  "fixtures": [
+    {
+      "id": "positive",
+      "path": "tests/fixtures/privattice/C06/commit-positive.json",
+      "sha256": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "description": "Valid synthetic tenant-scoped snapshot for durable commit.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data",
+      "derived_from": "tests/fixtures/privattice/C05/commit-positive.json"
+    },
+    {
+      "id": "tenant-mismatch",
+      "path": "tests/fixtures/privattice/C06/commit-tenant-mismatch.json",
+      "sha256": "sha256:959ee1a077ee4fc8e7394a0500d482083f9d56f9c181f69446dbba3a92585c2d",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "TENANT_SCOPE_MISMATCH"
+      ],
+      "description": "Cross-tenant entity is rejected before a storage write.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data",
+      "derived_from": "tests/fixtures/privattice/C05/commit-tenant-mismatch.json"
+    }
+  ],
+  "scenarios": [
+    "valid_commit_and_reopen",
+    "invalid_tenant_no_side_effect",
+    "replay_old_operation_preserves_latest_manifest",
+    "modified_object_fails_closed",
+    "orphan_object_never_authoritative",
+    "missing_or_tampered_or_wrong_signer_evidence_rejected",
+    "expired_or_stale_evidence_rejected"
+  ]
+}

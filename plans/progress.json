@@ -51,10 +51,10 @@
     },
     {
       "id": "C06",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Runtime workflow, strict uncached race-test collection, hash-pinned C06 fixtures, real Linux storage integration and signed synthetic evidence negative tests implemented; exact-source CI and C06 evidence pending."
     },
     {
       "id": "C07",

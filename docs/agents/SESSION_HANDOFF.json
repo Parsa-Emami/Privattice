@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "bbcf79df7390551f747ef7431010aee886449751",
-  "scope": "C05 verified on tested head; C01-C04 merged, C05 PR #19 still open.",
+  "base_commit": "df592a5912233b982755d804be7cdf9294e81a01",
+  "scope": "C06 runtime integration and CI implementation atop verified C05 evidence; acceptance pending.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -30,17 +30,23 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C06",
-  "next_command": "npm run plan -- show C06",
-  "continuation": "C05 all four CI workflows pass on bbcf79df; 48 Node, 2 browser, real clean clone durable commit and replay. Record source-bound evidence; C06 may proceed. C05 PR #19 remains open until evidence commit CI and merge. No core readiness.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C06 implemented pinned runtime workflow and fail-closed test collection, real storage recovery/authority tests and signed synthetic evidence verifier regressions. Preserve C05 source-bound proof. C06 only verified after exact-head CI and evidence.",
   "blockers": [
-    "C05 evidence commit CI and merge pending.",
-    "C06 implementation and acceptance pending."
+    "C06 exact-head workflow and all required CI acceptance pending.",
+    "C05 PR #19 evidence commit merge pending."
   ],
   "changed_paths": [
+    ".github/workflows/runtime.yml",
+    "docs/engineering/ENGINE_TESTS.md",
+    "scripts/verify-engine-tests.mjs",
+    "tests/web/runtime-evidence.test.mjs",
+    "tests/runtime_integration_test.go",
+    "tests/fixtures/privattice/C06/manifest.json",
+    "tests/fixtures/privattice/C06/commit-positive.json",
+    "tests/fixtures/privattice/C06/commit-tenant-mismatch.json",
+    "package.json",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C05.json"
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }
