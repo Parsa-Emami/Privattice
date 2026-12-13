@@ -148,10 +148,10 @@
     },
     {
       "id": "C17",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Read-only bounded edge-removal candidate with deterministic before/after reachability, projected hash, explicit partial delta, typed API/browser, actual durable fixtures and restart tests. C16 acceptance and C17 CI pending."
     },
     {
       "id": "C18",

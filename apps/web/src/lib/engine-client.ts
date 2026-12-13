@@ -224,3 +224,26 @@ export async function resolveConflict(apiBasePath:string,tenant:string,from:stri
   if(v.status==='unresolved'?(v.preferred_effect!==undefined||v.preferred_source!==undefined):((v.preferred_effect!=='allow'&&v.preferred_effect!=='deny')||!precedence.includes(String(v.preferred_source))))throw new Error('Invalid preferred assertion.');
   return v as ConflictResolution;
 }
+
+export type Reachability = {status:'complete'|'partial';truncation_reason?:string;reachable_targets:string[];expanded_vertices:number;examined_edges:number};
+export type SimulationResult = {schema_version:1;simulation_version:'privattice-edge-removal-v1';status:'complete'|'partial';truncation_reason?:string;claim:'hypothetical_potential_reachability';source_snapshot_digest:string;original_edge_set_hash:string;projected_edge_set_hash:string;source_entity_id:string;removed_relationship_ids:string[];before:Reachability;after:Reachability;changed_targets_known:boolean;lost_reachable_targets:string[];gained_reachable_targets:string[];source_snapshot_unchanged:true;authoritative_access_decision:false};
+export async function simulateRemoval(apiBasePath:string,projection:ProjectionSummary,source:string,removed:string[],depth:number,expanded:number,deadline:number,signal?:AbortSignal):Promise<SimulationResult>{
+  if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
+  const response=await fetch(apiBasePath+'/engine/v1/graph/simulate',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,source_entity_id:source,removed_relationship_ids:removed,max_depth:depth,max_expanded_vertices:expanded,deadline_ms:deadline})});
+  const payload:unknown=await response.json();
+  if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Simulation failed.');
+  if(!isRecord(payload)||payload.schema_version!==1||!isRecord(payload.result))throw new Error('Invalid simulation response.');
+  const v=payload.result;
+  const ids=(x:unknown):x is string[]=>Array.isArray(x)&&x.length<=10000&&x.every(s=>typeof s==='string')&&new Set(x).size===x.length;
+  const reasons=['DEPTH_LIMIT','EXPANSION_LIMIT','EDGE_LIMIT','CANCELLED','DEADLINE_EXCEEDED','PROVENANCE_UNAVAILABLE'];
+  const counter=(x:unknown,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=max;
+  const pass=(x:unknown):x is Reachability=>isRecord(x)&&(x.status==='complete'||x.status==='partial')&&(x.status==='complete'?x.truncation_reason===undefined:reasons.includes(String(x.truncation_reason)))&&ids(x.reachable_targets)&&counter(x.expanded_vertices,expanded)&&counter(x.examined_edges,50000);
+  if(v.schema_version!==1||v.simulation_version!=='privattice-edge-removal-v1'||v.claim!=='hypothetical_potential_reachability'||v.tenant_id!==projection.tenant_id||v.snapshot_id!==projection.snapshot_id||v.snapshot_revision!==projection.snapshot_revision||v.source_snapshot_digest!==projection.snapshot_sha256||v.original_edge_set_hash!==projection.edge_set_hash||typeof v.projected_edge_set_hash!=='string'||!/^sha256:[a-f0-9]{64}$/.test(v.projected_edge_set_hash)||v.source_entity_id!==source||JSON.stringify(v.removed_relationship_ids)!==JSON.stringify([...removed].sort())||v.source_snapshot_unchanged!==true||v.authoritative_access_decision!==false||!pass(v.before)||!pass(v.after)||!ids(v.lost_reachable_targets)||!ids(v.gained_reachable_targets)||v.gained_reachable_targets.length!==0)throw new Error('Invalid simulation binding.');
+  const complete=v.before.status==='complete'&&v.after.status==='complete';
+  if(v.status!==(complete?'complete':'partial')||v.status!==payload.status||v.changed_targets_known!==complete)throw new Error('Invalid simulation coverage.');
+  if(complete){
+    const after=new Set(v.after.reachable_targets);
+    if(JSON.stringify(v.lost_reachable_targets)!==JSON.stringify(v.before.reachable_targets.filter(id=>!after.has(id))))throw new Error('Invalid simulation delta.');
+  }else if(v.lost_reachable_targets.length!==0||!reasons.includes(String(v.truncation_reason)))throw new Error('Incomplete simulation claims a delta.');
+  return v as SimulationResult;
+}

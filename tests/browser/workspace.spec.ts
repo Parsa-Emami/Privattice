@@ -50,6 +50,14 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await panel.getByLabel('Maximum expansions').fill('1');
   await panel.getByRole('button',{name:'Find potential paths'}).click();
   await expect(panel).toContainText('Partial result — EXPANSION_LIMIT');
+  const simulation=page.getByRole('region',{name:'Non-destructive simulation'});
+  await simulation.getByLabel('Simulation source ID').fill('principal:alice');
+  await simulation.getByLabel('Relationships to remove (comma-separated)').fill('grant:finance-payroll-read');
+  await simulation.getByRole('button',{name:'Simulate removal'}).click();
+  await expect(simulation).toContainText('Complete simulation');
+  await expect(simulation).toContainText('Lost reachable targets: 1');
+  await expect(simulation).toContainText('resource:payroll');
+  await expect(simulation).toContainText('Original inventory unchanged');
   await page.getByRole('button', { name: 'Clear preview' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
   await page.getByLabel('Choose JSON file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{') });
@@ -60,7 +68,8 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(page.locator('.tasks')).toContainText('C40');
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(nonGetRequests).toHaveLength(6);
+  expect(nonGetRequests).toHaveLength(7);
+  expect(new URL(nonGetRequests[6]).pathname).toBe('/api/engine/v1/graph/simulate');
   expect(new URL(nonGetRequests[4]).pathname).toBe('/api/engine/v1/graph/paths');
   expect(new URL(nonGetRequests[3]).pathname).toBe('/api/engine/v1/graph/rebuild');
   expect(new URL(nonGetRequests[2]).pathname).toBe('/api/engine/v1/graph/projection');

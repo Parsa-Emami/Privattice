@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "d491b42e5e91e8d30dde58130a6f62a2bb5e643a",
-  "scope": "C16 conflict resolution implementation",
+  "base_commit": "a78fe8739ae84e121c053b1dced60d58d4eca5a8",
+  "scope": "C17 hypothetical edge-removal candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -41,28 +41,30 @@
   "current_core_ready": false,
   "next_task": "C16",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C15 source verified and evidence committed; C16 explicit source order and read-only resolution on exact durable snapshot references. C15 metadata CI/merge and C16 acceptance pending.",
+  "continuation": "C16 Go compile fix committed; C17 independent read-only simulation candidate on C11-C15 contracts; no verification/merge until C16 accepted and C17 exact-head CI passes.",
   "blockers": [
-    "C15 metadata CI and merge pending",
     "C16 exact-head CI and evidence pending",
+    "C17 exact-head CI and evidence pending",
     "C19/C27 private identity and C28 hardware pending"
   ],
   "changed_paths": [
-    "internal/inventory/resolve.go",
-    "cmd/privattice/resolve.go",
+    "internal/remediation/simulate.go",
+    "cmd/privattice/simulate.go",
     "cmd/privattice/main.go",
     "scripts/serve-web.mjs",
     "apps/web/src/lib/engine-client.ts",
     "apps/web/src/main.tsx",
     "scripts/verify-engine-tests.mjs",
-    "tests/conflict_test.go",
+    "tests/simulate_test.go",
     "tests/contracts/domain-contracts.test.mjs",
     "tests/browser/workspace.spec.ts",
-    "tests/fixtures/privattice/C16/manifest.json",
-    "docs/engineering/SOURCE_PRECEDENCE.md",
+    "tests/fixtures/privattice/C17/manifest.json",
+    "docs/engineering/EDGE_REMOVAL_SIMULATION.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C16/commit-conflicting.json",
-    "tests/fixtures/privattice/C16/commit-missing-provenance.json",
+    "tests/fixtures/privattice/C17/snapshot-positive.json",
+    "tests/fixtures/privattice/C17/snapshot-cycle.json",
+    "tests/fixtures/privattice/C17/snapshot-branching.json",
+    "tests/fixtures/privattice/C17/expected-simulation.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]
 }
