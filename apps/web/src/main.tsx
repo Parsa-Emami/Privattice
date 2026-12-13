@@ -68,7 +68,10 @@ function PathPanel({projection,apiBasePath}:{projection:ProjectionSummary;apiBas
     {busy&&<button onClick={()=>{active.current?.abort();setBusy(false);setError('Query cancelled.');}}>Cancel path query</button>}
     {error&&<p role="alert">{error}</p>}
     {result&&<div aria-live="polite"><p>{result.status==='partial'?'Partial result — '+result.truncation_reason:'Complete bounded search'} · {result.paths.length} potential paths</p><p>{result.expanded_vertices} expansions · {result.examined_edges} examined edges</p>{result.cycle_report_truncated&&<p>Cycle evidence sample capped at 256 records.</p>}
-    {result.paths.map((path,i)=><article key={i}><p>{path.entity_ids.join(' → ')}</p><p>Permission: {path.permission} · Confidence: {path.confidence}</p><p>Assertions: {path.relationship_ids.join(' · ')}</p><p>Source records: {path.provenance_record_refs.join(' · ')}</p></article>)}</div>}
+    <p>Ranking model: {result.ranking.weight_version} · heuristic priority, not probability of compromise.</p>
+    {result.ranking.status==='unavailable'&&<p>Risk ranking unavailable — {result.ranking.reason}. Showing unranked paths.</p>}
+    {result.ranking.coverage==='partial_returned_paths'&&<p>Ranking covers returned paths only, not the global highest-risk paths.</p>}
+    {(result.ranking.status==='complete'?result.ranking.entries.map(entry=>({index:entry.path_index,entry})):result.paths.map((_,index)=>({index,entry:null}))).map(({index,entry})=>{const path=result.paths[index];return <article key={index}><p>{path.entity_ids.join(' → ')}</p><p>Permission: {path.permission} · Confidence: {path.confidence}</p><p>Assertions: {path.relationship_ids.join(' · ')}</p><p>Source records: {path.provenance_record_refs.join(' · ')}</p>{entry&&<div><strong>Rank {entry.rank} · Risk priority {entry.score.points}/100</strong><p>Adjusted confidence: {(entry.score.confidence_bps/100).toFixed(2)}%</p><details><summary>Score explanation</summary>{entry.score.factors.map(f=><p key={f.code}>{f.code}: {f.points}/{f.max_points} — {f.explanation}</p>)}{entry.score.missing_facts.map(f=><p key={f.code}>{f.code}: −{f.confidence_penalty_bps/100} percentage points of evidence coverage — {f.explanation}</p>)}</details></div>}</article>})}</div>}
   </section>;
 }
 type ValidationResponse = {

@@ -162,7 +162,11 @@ export async function buildProjection(apiBasePath: string, commit: SnapshotCommi
 }
 
 export type PotentialPath = {entity_ids:string[];relationship_ids:string[];permission:string;confidence:number;provenance_record_refs:string[]};
-export type PathQueryResult = {status:'complete'|'partial';claim:'potential_access_path';authoritative_access_decision:false;truncated:boolean;truncation_reason?:string;paths:PotentialPath[];expanded_vertices:number;examined_edges:number;cycle_report_truncated:boolean};
+export type RiskFactor = {code:string;points:number;max_points:number;observed:boolean;explanation:string};
+export type MissingRiskFact = {code:string;confidence_penalty_bps:number;explanation:string};
+export type RiskScore = {weight_version:'privattice-risk-v1';points:number;max_points:100;evidence_confidence_bps:number;confidence_bps:number;factors:RiskFactor[];missing_facts:MissingRiskFact[]};
+export type RiskRanking = {weight_version:'privattice-risk-v1';status:'complete'|'unavailable';coverage:'returned_paths'|'partial_returned_paths'|'none';reason?:string;authorization_decision:false;entries:{path_index:number;rank:number;score:RiskScore}[]};
+export type PathQueryResult = {status:'complete'|'partial';claim:'potential_access_path';authoritative_access_decision:false;truncated:boolean;truncation_reason?:string;paths:PotentialPath[];expanded_vertices:number;examined_edges:number;cycle_report_truncated:boolean;ranking:RiskRanking};
 export async function queryPaths(apiBasePath:string,projection:ProjectionSummary,source:string,target:string,maxDepth:number,maxPaths:number,signal?:AbortSignal,maxExpanded=10000,deadlineMS=2000):Promise<PathQueryResult>{
   if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
   const response=await fetch(apiBasePath+'/engine/v1/graph/paths',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,query:{source_entity_id:source,target_entity_id:target,max_depth:maxDepth,max_paths:maxPaths,max_expanded_vertices:maxExpanded,deadline_ms:deadlineMS}})});
@@ -177,5 +181,23 @@ export async function queryPaths(apiBasePath:string,projection:ProjectionSummary
     typeof v.expanded_vertices!=='number'||!Number.isSafeInteger(v.expanded_vertices)||v.expanded_vertices<0||v.expanded_vertices>maxExpanded||typeof v.cycle_report_truncated!=='boolean'||
     typeof v.examined_edges!=='number'||!Number.isSafeInteger(v.examined_edges)||v.examined_edges<0||v.examined_edges>50000||
     !v.paths.every(x=>isRecord(x)&&Array.isArray(x.relationship_ids)&&x.relationship_ids.length>=1&&x.relationship_ids.length<=maxDepth&&strings(x.relationship_ids,x.relationship_ids.length)&&strings(x.entity_ids,x.relationship_ids.length+1)&&strings(x.provenance_record_refs,x.relationship_ids.length)&&typeof x.permission==='string'&&typeof x.confidence==='number'&&Number.isFinite(x.confidence)&&x.confidence>=0&&x.confidence<=1))throw new Error('Invalid path result.');
+  const ranking=v.ranking;
+  const integer=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isInteger(x)&&x>=min&&x<=max;
+  if(!isRecord(ranking)||ranking.weight_version!=='privattice-risk-v1'||ranking.authorization_decision!==false||!Array.isArray(ranking.entries))throw new Error('Invalid ranking contract.');
+  if(ranking.status==='unavailable'){
+    if(ranking.coverage!=='none'||ranking.entries.length!==0||!['CANCELLED','DEADLINE_EXCEEDED'].includes(String(ranking.reason)))throw new Error('Invalid unavailable ranking.');
+  }else{
+    if(ranking.status!=='complete'||ranking.coverage!==(v.truncated?'partial_returned_paths':'returned_paths')||ranking.entries.length!==v.paths.length)throw new Error('Invalid ranking coverage.');
+    const indices=new Set<number>();
+    for(const [i,entry] of ranking.entries.entries()){
+      if(!isRecord(entry)||!integer(entry.path_index,0,v.paths.length-1)||entry.rank!==i+1||indices.has(Number(entry.path_index))||!isRecord(entry.score))throw new Error('Invalid ranking entry.');
+      indices.add(Number(entry.path_index));const s=entry.score;
+      if(s.weight_version!==ranking.weight_version||s.max_points!==100||!integer(s.points,0,100)||!integer(s.evidence_confidence_bps,0,10000)||!integer(s.confidence_bps,0,Number(s.evidence_confidence_bps))||!Array.isArray(s.factors)||s.factors.length!==2||!Array.isArray(s.missing_facts)||s.missing_facts.length<2||s.missing_facts.length>3)throw new Error('Invalid score.');
+      let sum=0,penalty=0;
+      for(const f of s.factors){if(!isRecord(f)||typeof f.code!=='string'||!integer(f.max_points,1,100)||!integer(f.points,0,Number(f.max_points))||typeof f.observed!=='boolean'||typeof f.explanation!=='string')throw new Error('Invalid risk factor.');sum+=Number(f.points);}
+      for(const fact of s.missing_facts){if(!isRecord(fact)||typeof fact.code!=='string'||!integer(fact.confidence_penalty_bps,1,10000)||typeof fact.explanation!=='string')throw new Error('Invalid missing fact.');penalty+=Number(fact.confidence_penalty_bps);}
+      if(sum!==s.points||penalty>10000||Math.floor(Number(s.evidence_confidence_bps)*(10000-penalty)/10000)!==s.confidence_bps)throw new Error('Invalid score arithmetic.');
+    }
+  }
   return v as PathQueryResult;
 }

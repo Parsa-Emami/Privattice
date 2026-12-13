@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "GRAPH_BUDGETS_VERIFIED_LOCAL_DEMO",
+  "readiness": "PATH_RISK_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -132,10 +132,12 @@
     },
     {
       "id": "C15",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C15.json"
+      ],
+      "source_identity": "sha256:93be3d19cdc91345a9370529ca100fd1fdf499cd676479a32ce0cea70b1c77b3",
+      "notes": "VERIFIED F09: five exact-source workflows, 59 Node, 4 browser, uncached race and clean clone pass; versioned weights, explicit missing facts, real durable source ranking."
     },
     {
       "id": "C16",

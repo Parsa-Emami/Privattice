@@ -42,6 +42,11 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(panel).toContainText('Complete bounded search · 1 potential paths');
   await expect(panel).toContainText('principal:alice → group:finance → resource:payroll');
   await expect(panel).toContainText('Confidence: 0.98');
+  await expect(panel).toContainText('Risk priority 45/100');
+  await expect(panel).toContainText('Adjusted confidence: 68.60%');
+  await panel.getByText('Score explanation',{exact:true}).click();
+  await expect(panel).toContainText('RESOURCE_CRITICALITY_UNAVAILABLE');
+  await expect(panel).toContainText('POLICY_CONTEXT_UNAVAILABLE');
   await panel.getByLabel('Maximum expansions').fill('1');
   await panel.getByRole('button',{name:'Find potential paths'}).click();
   await expect(panel).toContainText('Partial result — EXPANSION_LIMIT');
