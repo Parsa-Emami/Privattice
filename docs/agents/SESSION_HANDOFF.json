@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "bec231d2ad3cddbed593c22b33fb5b2cdfd63d96",
-  "scope": "C09 source provenance and conflict inspection implementation; exact-head acceptance pending",
+  "base_commit": "2298f12cb29fe702100160aa68970e017f6025c0",
+  "scope": "C09 source-bound verification",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -11,7 +11,8 @@
     "C05",
     "C06",
     "C07",
-    "C08"
+    "C08",
+    "C09"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -26,35 +27,24 @@
     "npm run build",
     "npm test",
     "npm run test:browser",
-    "npm run test:clone",
-    "npm run package:web"
+    "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C08.json",
-  "final_source_identity": "sha256:baef91f48a60a8a851c30ef02d2288aa0074f517a3ba1835cd20b900da5e6dc3",
+  "validation_results": "docs/evidence/C09.json",
+  "final_source_identity": "sha256:a98dd2d099e5740bc3a9ca1c51800577ace4503034b003a682eb3d16803c4021",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C09",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C07 merged, C08 verified evidence recorded; C09 independently inspectable conflicting source assertions, typed UI and real recovery regressions implemented. No graph authority.",
+  "next_task": "C10",
+  "next_command": "npm run plan -- show C10",
+  "continuation": "C09 all five workflows pass on 2298f12c; evidence committed; C10 dependency verified. C09 final evidence CI and merge pending.",
   "blockers": [
-    "C09 exact-head CI and source-bound evidence pending",
-    "C08 evidence commit CI/merge pending"
+    "C09 evidence commit CI pending",
+    "C10 implementation/acceptance pending"
   ],
   "changed_paths": [
-    "internal/inventory/provenance.go",
-    "internal/contracts/domain.go",
-    "internal/importer/parser.go",
-    "contracts/result.schema.json",
-    "apps/web/src/main.tsx",
-    "scripts/verify-engine-tests.mjs",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/browser/workspace.spec.ts",
-    "tests/provenance_test.go",
-    "tests/fixtures/privattice/C09/manifest.json",
-    "tests/fixtures/privattice/C09/commit-conflicting.json",
-    "tests/fixtures/privattice/C09/commit-missing-provenance.json",
-    "docs/engineering/INVENTORY_PROVENANCE.md",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C09.json"
   ]
 }
