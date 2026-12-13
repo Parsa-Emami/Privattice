@@ -247,3 +247,30 @@ export async function simulateRemoval(apiBasePath:string,projection:ProjectionSu
   }else if(v.lost_reachable_targets.length!==0||!reasons.includes(String(v.truncation_reason)))throw new Error('Incomplete simulation claims a delta.');
   return v as SimulationResult;
 }
+
+export type SemanticEdge = {kind:'member_of'|'grants';from:string;to:string;effect:'membership'|'allow'|'deny';permission:string};
+export type DiffEvidence = {count:number;sha256:string};
+export type EdgeDelta = {edge:SemanticEdge;before:DiffEvidence|null;after:DiffEvidence|null};
+export type SnapshotDiff = {diff_version:'privattice-semantic-diff-v1';added:EdgeDelta[];removed:EdgeDelta[];evidence_changed:EdgeDelta[];unchanged:number;semantic_changed:boolean;inventory_mutated:false;authorization_decision:false};
+export async function compareSnapshots(apiBasePath:string,tenant:string,before:ResolutionReference,after:ResolutionReference,signal?:AbortSignal):Promise<SnapshotDiff>{
+ if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
+ const response=await fetch(apiBasePath+'/engine/v1/inventory/diff',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:tenant,before,after})});
+ const payload:unknown=await response.json();
+ if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Comparison failed.');
+ if(!isRecord(payload)||payload.schema_version!==1||payload.status!=='complete'||!isRecord(payload.result))throw new Error('Invalid comparison.');
+ const v=payload.result;
+ const hash=(x:unknown)=>typeof x==='string'&&/^sha256:[a-f0-9]{64}$/.test(x);
+ const count=(x:unknown,min=0)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=50000;
+ const bound=(x:unknown,ref:ResolutionReference)=>isRecord(x)&&x.snapshot_id===ref.snapshot_id&&x.snapshot_sha256===ref.snapshot_sha256&&typeof x.revision==='number'&&Number.isSafeInteger(x.revision)&&x.revision>0&&hash(x.edge_set_hash);
+ const evidence=(x:unknown)=>isRecord(x)&&count(x.count,1)&&hash(x.sha256);
+ if(v.schema_version!==1||v.diff_version!=='privattice-semantic-diff-v1'||v.tenant_id!==tenant||typeof v.source_id!=='string'||!bound(v.before,before)||!bound(v.after,after)||v.inventory_mutated!==false||v.authorization_decision!==false||!count(v.unchanged)||!Array.isArray(v.added)||!Array.isArray(v.removed)||!Array.isArray(v.evidence_changed)||v.added.length+v.removed.length+v.evidence_changed.length>256||v.semantic_changed!==(v.added.length+v.removed.length>0))throw new Error('Invalid comparison binding.');
+ const keys=new Set<string>();
+ for(const [kind,entries] of [['added',v.added],['removed',v.removed],['evidence_changed',v.evidence_changed]] as const){
+  for(const e of entries){
+   if(!isRecord(e)||!isRecord(e.edge)||typeof e.edge.from!=='string'||typeof e.edge.to!=='string'||typeof e.edge.permission!=='string'||!(e.edge.kind==='member_of'&&e.edge.effect==='membership'&&e.edge.permission===''||e.edge.kind==='grants'&&(e.edge.effect==='allow'||e.edge.effect==='deny')&&e.edge.permission!==''))throw new Error('Invalid semantic edge.');
+   const key=JSON.stringify([e.edge.kind,e.edge.from,e.edge.to,e.edge.effect,e.edge.permission]);if(keys.has(key))throw new Error('Duplicate semantic edge.');keys.add(key);
+   if(kind==='added'?e.before!==null||!evidence(e.after):kind==='removed'?e.after!==null||!evidence(e.before):!evidence(e.before)||!evidence(e.after))throw new Error('Invalid evidence digest.');
+  }
+ }
+ return v as SnapshotDiff;
+}

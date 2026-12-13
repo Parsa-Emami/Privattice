@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "NON_DESTRUCTIVE_SIMULATION_VERIFIED_LOCAL_DEMO",
+  "readiness": "SEMANTIC_DIFF_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -159,10 +159,12 @@
     },
     {
       "id": "C18",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C18.json"
+      ],
+      "source_identity": "sha256:a5f4942c9f5caa69312121bee9db8c22245f88eb0138e5c5657287343962939f",
+      "notes": "VERIFIED F12 on 2d37f19a: five workflows, 62 Node, 4 browser, uncached race and restart; added/removed permissions distinct from reordered records and evidence changes."
     },
     {
       "id": "C19",
