@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "eb5bc7e8a12a848608b5f0509884227904e9b112",
-  "scope": "C07 CI verification and C05/C06 merge review",
+  "base_commit": "95dc58a9ca3754351a7202806390af46e4823ea4",
+  "scope": "C08 normalization and C07 review hardening; exact-head acceptance pending",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -33,17 +33,31 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C08",
-  "next_command": "npm run plan -- show C08",
-  "continuation": "C05 and C06 merged to main; C07 passes all five CI on eb5bc7e8; metadata proof committed. C08 review follow-up direct raw snapshot size/context consistency and normalization. C07 final metadata CI/merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C05/C06 merged; C07 verified evidence committed. C08 normalized view retains original authority and exact reference hash; parser review hardening and tests added. No core readiness.",
   "blockers": [
-    "C07 evidence commit CI pending",
-    "C08 acceptance pending"
+    "C08 exact-head CI and source-bound evidence pending",
+    "C07 final evidence merge pending"
   ],
   "changed_paths": [
+    "internal/inventory/normalize.go",
+    "internal/contracts/domain.go",
+    "internal/importer/parser.go",
+    "internal/storage/adapter.go",
+    "cmd/privattice/main.go",
+    "contracts/result.schema.json",
+    "contracts/storage-result.schema.json",
+    "apps/web/src/main.tsx",
+    "scripts/verify-engine-tests.mjs",
+    "tests/browser/workspace.spec.ts",
+    "tests/contracts/domain-contracts.test.mjs",
+    "tests/identity_test.go",
+    "tests/fixtures/privattice/C08/manifest.json",
+    "tests/fixtures/privattice/C08/commit-positive.json",
+    "tests/fixtures/privattice/C08/commit-tenant-mismatch.json",
+    "tests/fixtures/privattice/C08/expected-rebuild.json",
+    "docs/engineering/INVENTORY_NORMALIZATION.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C07.json"
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

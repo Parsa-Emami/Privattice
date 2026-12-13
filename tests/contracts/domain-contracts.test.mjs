@@ -202,3 +202,18 @@ linuxOnly('actual Go validator enforces the request byte limit', async () => {
   const payload = await response.json();
   assert.equal(payload.errors[0].code, 'REQUEST_TOO_LARGE');
 });
+
+linuxOnly('C08 normalization through real engine is order-independent and does not alter stored authority', async () => {
+  const input = JSON.parse(await readFile(resolve(fixtureRoot,'request-positive.json'),'utf8'));
+  const first = await postThroughWeb(JSON.stringify(input));
+  assert.equal(first.status,200);
+  const a = await first.json();
+  input.snapshot.entities.reverse();input.snapshot.relationships.reverse();
+  const second = await postThroughWeb(JSON.stringify(input));
+  assert.equal(second.status,200);
+  const b = await second.json();
+  assert.equal(a.result.normalized_edge_hash,'sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d');
+  assert.equal(b.result.normalized_edge_hash,a.result.normalized_edge_hash);
+  assert.equal(b.result.persisted,false);
+  assert.equal(b.result.graph_projection_created,false);
+});

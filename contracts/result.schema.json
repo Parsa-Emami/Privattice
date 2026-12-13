@@ -147,6 +147,11 @@
         },
         "graph_projection_created": {
           "const": false
+        },
+        "normalized_edge_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "C08 deterministic edge hash; not a storage digest or authority."
         }
       }
     },
@@ -200,7 +205,13 @@
             "REQUEST_DEADLINE_EXCEEDED",
             "REQUEST_CANCELLED",
             "CONTENT_TYPE_UNSUPPORTED",
-            "METHOD_NOT_ALLOWED"
+            "METHOD_NOT_ALLOWED",
+            "DUPLICATE_JSON_KEY",
+            "JSON_DEPTH_EXCEEDED",
+            "IMPORT_REQUIRED_COLUMN",
+            "IMPORT_SOURCE_TYPE_UNSUPPORTED",
+            "IMPORT_REFERENCE_UNSAFE",
+            "NORMALIZATION_FAILED"
           ]
         },
         "path": {

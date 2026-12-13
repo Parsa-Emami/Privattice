@@ -97,6 +97,7 @@ type ValidationSummary struct {
 	AcceptedForValidation  bool   `json:"accepted_for_validation"`
 	Persisted               bool   `json:"persisted"`
 	GraphProjectionCreated bool   `json:"graph_projection_created"`
+	NormalizedEdgeHash string `json:"normalized_edge_hash,omitempty"`
 }
 
 type ValidationError struct {

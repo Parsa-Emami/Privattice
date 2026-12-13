@@ -69,10 +69,10 @@
     },
     {
       "id": "C08",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Stable source IDs and sorted normalized inventory, C01-compatible reference edge hash, typed validation/browser integration, prior storage preservation, C07 raw size/context/schema review hardening, fixtures and regression tests implemented; CI pending."
     },
     {
       "id": "C09",
