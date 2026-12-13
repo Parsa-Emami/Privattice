@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "a78fe8739ae84e121c053b1dced60d58d4eca5a8",
-  "scope": "C17 hypothetical edge-removal candidate",
+  "base_commit": "f82ca391aca5937b85d7684a06d27e2d90fceaa4",
+  "scope": "C17 implementation with verified C16 dependency",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -18,7 +18,8 @@
     "C12",
     "C13",
     "C14",
-    "C15"
+    "C15",
+    "C16"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -35,17 +36,17 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C15.json",
-  "final_source_identity": "sha256:93be3d19cdc91345a9370529ca100fd1fdf499cd676479a32ce0cea70b1c77b3",
+  "validation_results": "docs/evidence/C16.json",
+  "final_source_identity": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C16",
+  "next_task": "C17",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C16 Go compile fix committed; C17 independent read-only simulation candidate on C11-C15 contracts; no verification/merge until C16 accepted and C17 exact-head CI passes.",
+  "continuation": "C16 exact-source verified and evidence integrated. C17 candidate committed; metadata CI and sequential merge pending.",
   "blockers": [
-    "C16 exact-head CI and evidence pending",
-    "C17 exact-head CI and evidence pending",
-    "C19/C27 private identity and C28 hardware pending"
+    "C16 metadata CI/merge pending",
+    "C17 exact-head CI/evidence pending",
+    "C19/C27/C28 pending"
   ],
   "changed_paths": [
     "internal/remediation/simulate.go",
