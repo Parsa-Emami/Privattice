@@ -229,6 +229,7 @@ func engineHandlerWithStore(store storage.Store) http.Handler {
 	tickets:=graph.NewTickets()
 	mux.HandleFunc("/api/v1/graph/projection", projectionHandler(store,graphSlots,tickets))
 	mux.HandleFunc("/api/v1/graph/rebuild", rebuildHandler(store,graphSlots,tickets))
+	mux.HandleFunc("/api/v1/graph/paths", pathsHandler(store,graphSlots))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {

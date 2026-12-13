@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "8d829575f57ae3864efb98a89f9bbb0441c0c722",
-  "scope": "C12 source-bound local-demo verification",
+  "base_commit": "6ac73751d8bf4a950ef6671e5fd3f62f8416c600",
+  "scope": "C13 source-bound acceptance recovery",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -15,7 +15,8 @@
     "C09",
     "C10",
     "C11",
-    "C12"
+    "C12",
+    "C13"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -32,23 +33,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C12.json",
-  "final_source_identity": "sha256:f4f8df6a497b636763dbcf4b30ec4ada299c4343e93ef8df52b316905c82f159",
+  "validation_results": "docs/evidence/C13.json",
+  "final_source_identity": "sha256:652e42cb2e6224554ae7aa716c47808d27830b7d19468ae0229bb8d08f9fb309",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C13",
-  "next_command": "npm run plan -- show C13",
-  "continuation": "C12 source CI five pass on 8d829575; F06 accepted for local-demo only, not human-owner authentication. C13 candidate committed separately. C12 metadata CI and merge pending.",
+  "next_task": "C14",
+  "next_command": "npm run plan -- show C14",
+  "continuation": "C12 merged, C13 source CI verified; register exact proof and rerun metadata CI.",
   "blockers": [
-    "C12 evidence commit CI pending",
-    "C13 implementation CI/acceptance pending",
-    "C19/C27 private identity/authorization acceptance pending"
+    "C13 metadata CI pending",
+    "C14 acceptance pending",
+    "C19/C27 pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C12.json"
+    "docs/evidence/C13.json"
   ]
 }
