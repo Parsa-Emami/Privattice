@@ -5,6 +5,7 @@ import { validateRuntimeConfig } from './lib/runtime-config.mjs';
 import { inspectJson } from './lib/preview.mjs';
 import { ownerFetch, authenticateOwner, clearOwnerToken, compareSnapshots, type SnapshotDiff, simulateRemoval, type SimulationResult, resolveConflict, type ConflictResolution, type ResolutionReference, queryPaths, type PathQueryResult, buildProjection, commitSnapshot, fetchEngineMeta, serializeInventoryRequest, type ProjectionSummary, type EngineMeta, type SnapshotCommitResponse } from './lib/engine-client';
 import './styles.css';
+import {Inventory,type ImportAttempt} from './pages/Inventory';
 
 type Runtime = { projectId: string; apiBasePath: string; engineEnabled: false; maxPreviewBytes: number };
 type EngineState = { state: 'checking' | 'ready' | 'unavailable'; meta?: EngineMeta };
@@ -190,6 +191,8 @@ function App({ config }: { config: Runtime }) {
   const operationId = useRef<string | null>(null);
   const [engine, setEngine] = useState<EngineState>({ state: 'checking' });
   const [unlocked,setUnlocked]=useState(false);
+  const [attempts,setAttempts]=useState<ImportAttempt[]>([]);
+  function noteAttempt(stage:ImportAttempt['stage'],status:ImportAttempt['status'],reason:string){setAttempts(previous=>[{id:crypto.randomUUID(),time:new Date().toISOString(),stage,status,reason},...previous].slice(0,20));}
   const [authBusy,setAuthBusy]=useState(false);
   const [authError,setAuthError]=useState('');
   const credential=useRef<HTMLInputElement>(null);
@@ -199,7 +202,7 @@ function App({ config }: { config: Runtime }) {
     const token=credential.current?.value??'';if(credential.current)credential.current.value='';setAuthBusy(true);setAuthError('');
     try{await authenticateOwner(token.trim());setUnlocked(true);}catch(reason){setAuthError(reason instanceof Error?reason.message:'Authentication failed.');}finally{setAuthBusy(false);}
   }
-  function lock(){clearOwnerToken();setUnlocked(false);generation.current++;operationId.current=null;setPreview(null);setValidation(null);setCommitResult(null);setProjection(null);setError('');setAuthError('');}
+  function lock(){setAttempts([]);clearOwnerToken();setUnlocked(false);generation.current++;operationId.current=null;setPreview(null);setValidation(null);setCommitResult(null);setProjection(null);setError('');setAuthError('');}
   useEffect(() => {
     const controller = new AbortController();
     setEngine({ state: 'checking' });
@@ -217,7 +220,7 @@ function App({ config }: { config: Runtime }) {
     if (!file || busy.current || validationBusy || commitBusy || projectionBusy) return;
     const current = ++generation.current;
     setError(''); setPreview(null); setValidation(null); setCommitResult(null); setProjection(null); operationId.current = null;
-    if (file.size > config.maxPreviewBytes) { setError('File exceeds the preview limit.'); return; }
+    if (file.size > config.maxPreviewBytes) { setError('File exceeds the preview limit.'); noteAttempt('preview','rejected','File exceeds the preview limit.'); return; }
     busy.current = true;
     try {
       const source = await file.text();
@@ -227,7 +230,7 @@ function App({ config }: { config: Runtime }) {
         setPreview({ name: file.name, fields: result.fields, bytes: result.bytes, text: source });
       }
     } catch (reason) {
-      if (current === generation.current) setError(reason instanceof Error ? reason.message : 'Unable to read this file.');
+      if (current === generation.current){setError(reason instanceof Error ? reason.message : 'Unable to read this file.');noteAttempt('preview','rejected','Invalid JSON or unreadable file.');}
     } finally { busy.current = false; }
   }
   async function validateSnapshot() {
@@ -262,8 +265,9 @@ function App({ config }: { config: Runtime }) {
         throw new Error('The local engine returned an unsupported validation response (HTTP ' + response.status + ').');
       }
       setValidation(payload as ValidationResponse);
+      if(payload.status==='rejected')noteAttempt('validation','rejected',payload.errors.map((issue:unknown)=>typeof issue==='object'&&issue!==null&&'code' in issue?String(issue.code):'VALIDATION_REJECTED').join(' · ').slice(0,1000));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Local validation failed.');
+      setError(reason instanceof Error ? reason.message : 'Local validation failed.');noteAttempt('validation','unconfirmed','Validation did not return an accepted result.');
     } finally {
       setValidationBusy(false);
     }
@@ -285,7 +289,7 @@ function App({ config }: { config: Runtime }) {
       }, undefined, preview.text);
       setCommitResult(result);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Local snapshot commit failed. Retry using the same operation ID.');
+      setError(reason instanceof Error ? reason.message : 'Local snapshot commit failed. Retry using the same operation ID.');noteAttempt('commit','unconfirmed','Save not acknowledged. Retry the same operation ID; inspect durable history.');
     } finally {
       setCommitBusy(false);
     }
@@ -314,6 +318,7 @@ function App({ config }: { config: Runtime }) {
           {error && <p role="alert" className="error">{error}</p>}
           {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><button onClick={() => void validateSnapshot()} disabled={!engineAllowed || validationBusy || commitBusy || projectionBusy}>{validationBusy ? 'Validating…' : 'Validate snapshot with local engine'}</button><p className="muted">Validation alone does not persist. Use the separate save action to commit this snapshot locally; no graph is created.</p>{validation && <div className="validation-result" aria-live="polite"><strong>{validation.status === 'accepted' ? 'Snapshot valid' : 'Snapshot rejected'}</strong>{validation.result && <p>{validation.result.entity_count} entities · {validation.result.relationship_count} relationships · not persisted yet</p>}{validation.result?.normalized_edge_hash && <p>Normalized edge hash: <code>{validation.result.normalized_edge_hash}</code></p>}{validation.result?.provenance_inspection && <ProvenancePanel key={validation.result.normalized_edge_hash} inspection={validation.result.provenance_inspection}/>}{validation.errors.map((issue, index) => <p className="validation-issue" key={issue.code + issue.path + index}><code>{issue.code}</code> {issue.path && <span>at {issue.path}: </span>}{issue.message}</p>)}</div>}{validation?.status === 'accepted' && <button onClick={() => void saveSnapshot()} disabled={commitBusy || validationBusy || Boolean(commitResult) || !engineAllowed}>{commitBusy ? 'Saving locally…' : 'Save validated snapshot locally'}</button>}{commitResult && <div className="validation-result" aria-live="polite"><strong>Snapshot saved locally</strong><p>Revision {commitResult.result.revision} · {commitResult.result.bytes} bytes · {commitResult.status === 'replayed' ? 'idempotent replay' : commitResult.result.created ? 'new snapshot' : 'existing snapshot, new operation'}</p><p><code>{commitResult.result.snapshot_sha256}</code></p><p className="muted">Persisted locally. Save does not create a graph projection.</p><ConflictPanel key={commitResult.result.snapshot_sha256} commit={commitResult.result} apiBasePath={config.apiBasePath}/><DiffPanel key={commitResult.result.snapshot_id} commit={commitResult.result} apiBasePath={config.apiBasePath}/><button onClick={() => void projectSavedSnapshot()} disabled={projectionBusy}>{projectionBusy ? 'Building…' : 'Build graph projection'}</button>{projection && <section aria-label="Graph projection" style={{overflowWrap:'anywhere'}}><h3>Graph projection built</h3><p>Snapshot revision {projection.snapshot_revision} · {projection.vertex_count} vertices · {projection.edge_count} edges</p><p>Projection budget: {projection.projection_bytes} / {projection.memory_budget_bytes} bytes · Max out-degree {projection.max_out_degree}</p><p>Edge hash: <code>{projection.edge_set_hash}</code></p><p>Derived, non-authoritative; not an authorization decision.</p><button disabled={projectionBusy} onClick={() => void projectSavedSnapshot(projection)}>Discard and rebuild projection</button><p className="muted">Rebuild reloads saved inventory and compares its semantic hash. The local rebuild ticket expires after 60 seconds; build a fresh projection if needed.</p><PathPanel key={projection.snapshot_sha256} projection={projection} apiBasePath={config.apiBasePath}/><SimulationPanel key={projection.edge_set_hash} projection={projection} apiBasePath={config.apiBasePath}/></section>}</div>}<button className="secondary-button" disabled={validationBusy || commitBusy || projectionBusy} onClick={() => { generation.current++; operationId.current = null; setPreview(null); setValidation(null); setCommitResult(null); setProjection(null); }}>Clear preview</button></div>}
         </section><section className="panel"><div className="eyebrow">Product contract</div><h2>{project.documentType.replaceAll('-', ' ')}</h2><p>The engine will enforce these domain guarantees.</p><ul className="invariants">{project.invariants.map(invariant => <li key={invariant}>{invariant}</li>)}</ul><a className="text-link" href="#roadmap">Explore the implementation plan <span aria-hidden="true">→</span></a></section></div>
+        {engineAllowed&&<Inventory apiBasePath={config.apiBasePath} attempts={attempts} latestTenant={commitResult?.result.tenant_id} enabled={engineAllowed}/>}
         <section className="panel"><div className="eyebrow">Web foundation</div><h2>Release preparation</h2><div className="milestones">{project.webTasks.map(task => <article key={task.id}><span className="task-id">{task.id}</span><h3>{task.title}</h3><span className={'state ' + task.status}>{task.status.replaceAll('_', ' ')}</span></article>)}</div></section>
       </> : <section className="panel"><div className="filters"><label>Search tasks<input value={query} onChange={event => setQuery(event.target.value)} placeholder="ID or task title" type="search"/></label><label>Stage<select value={stage} onChange={event => setStage(event.target.value)}><option value="all">All stages</option>{[...new Set(project.tasks.map(task => task.stage))].map(value => <option key={value} value={value}>{value}</option>)}</select></label></div><p aria-live="polite" className="muted">{tasks.length} of {project.tasks.length} product tasks</p><ol className="tasks">{tasks.map(task => <li key={task.id}><div className="task-line"><span className="task-id">{task.id}</span><h2>{task.title}</h2><span className="state">{task.status.replaceAll('_', ' ')}</span></div><p>{task.acceptance.join(' ')}</p><p className="muted">Stage: {task.stage} · Prerequisites: {task.dependsOn.join(', ') || 'None'}</p></li>)}</ol>{tasks.length === 0 && <p>No matching tasks.</p>}</section>}
     </main><footer><span>{project.name}</span><span>No telemetry · No automatic file uploads</span></footer>

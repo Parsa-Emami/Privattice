@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.inventory.history.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "limits": {
+    "max_request_bytes": 16777216,
+    "max_snapshot_bytes": 15728640,
+    "max_store_bytes": 268435456,
+    "max_snapshots": 10000,
+    "max_operations": 10000,
+    "writer_queue_capacity": 4
+  },
+  "fixtures": [
+    {
+      "id": "positive",
+      "path": "tests/fixtures/privattice/C20/commit-positive.json",
+      "sha256": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "description": "Valid synthetic tenant-scoped snapshot for durable commit.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data",
+      "derived_from": "tests/fixtures/privattice/C07/commit-positive.json"
+    },
+    {
+      "id": "unknown-field",
+      "path": "tests/fixtures/privattice/C20/commit-unknown-field.json",
+      "sha256": "sha256:efaefbe2f2163a1f031df4f98a3fe9bc94dcf47f18cd50df731b3920ee19c735",
+      "expected_status": 400,
+      "expected_error_codes": [
+        "UNKNOWN_FIELD"
+      ],
+      "description": "Client-supplied storage paths are rejected as unknown contract fields.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data",
+      "derived_from": "tests/fixtures/privattice/C07/commit-unknown-field.json"
+    }
+  ],
+  "negative_scenarios": [
+    "malformed JSON",
+    "unsupported snapshot schema version",
+    "unsupported source type",
+    "case-sensitive unknown column",
+    "duplicate column",
+    "missing required column",
+    "oversized snapshot",
+    "invalid UTF-8",
+    "traversal reference",
+    "client-supplied symlink path",
+    "cancelled import and idempotent repeat"
+  ],
+  "expected": {
+    "durable_history": "source, observation age input, missing context, snapshot and operation revisions",
+    "failed_attempts": "session-only, not durable",
+    "page_limit": 5
+  }
+}

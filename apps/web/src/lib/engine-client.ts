@@ -292,3 +292,22 @@ export async function authenticateOwner(token:string):Promise<void>{
  if(!response.ok||!isRecord(result)||result.schema_version!==1||result.authenticated!==true)throw new Error('Local owner authentication failed or expired.');
  ownerToken=token;
 }
+
+export type HistoryEntry={operation_id:string;revision:number;committed_at:string;snapshot_id:string;snapshot_sha256:string;snapshot_revision:number;source_id:string;source_type:string;record_set_id:string;observed_at:string;entity_count:number;relationship_count:number;resource_count:number;grant_count:number;missing_context:string[]};
+export type HistoryPage={entries:HistoryEntry[];next_before_revision:number;tenant_id:string};
+export async function fetchHistory(apiBasePath:string,tenant:string,before:number,signal?:AbortSignal):Promise<HistoryPage>{
+ const response=await ownerFetch(apiBasePath+'/engine/v1/inventory/history',{method:'POST',signal,headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({schema_version:1,tenant_id:tenant,before_revision:before,limit:5})});
+ const body:unknown=await response.json();
+ if(!response.ok)throw new Error(isRecord(body)&&typeof body.error==='string'?body.error:'Inventory history unavailable.');
+ if(!isRecord(body)||body.schema_version!==1||body.status!=='complete'||!isRecord(body.result))throw new Error('Invalid history response.');
+ const v=body.result;
+ const integer=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=max;
+ if(v.schema_version!==1||v.history_version!=='privattice-inventory-history-v1'||v.tenant_id!==tenant||v.failed_attempts_persisted!==false||v.authorization_decision!==false||!integer(v.next_before_revision,0,10000)||!Array.isArray(v.entries)||v.entries.length>5)throw new Error('Invalid history binding.');
+ let prior=before||10001;const operations=new Set<string>();
+ for(const e of v.entries){
+  if(!isRecord(e)||typeof e.operation_id!=='string'||operations.has(e.operation_id)||!integer(e.revision,1,prior-1)||!integer(e.snapshot_revision,1,Number(e.revision))||typeof e.snapshot_id!=='string'||typeof e.snapshot_sha256!=='string'||!/^sha256:[a-f0-9]{64}$/.test(e.snapshot_sha256)||typeof e.source_id!=='string'||typeof e.source_type!=='string'||typeof e.record_set_id!=='string'||typeof e.observed_at!=='string'||!Number.isFinite(Date.parse(e.observed_at))||typeof e.committed_at!=='string'||!Number.isFinite(Date.parse(e.committed_at))||!integer(e.entity_count,0,10000)||!integer(e.relationship_count,0,50000)||!integer(e.resource_count,0,Number(e.entity_count))||!integer(e.grant_count,0,Number(e.relationship_count))||!Array.isArray(e.missing_context)||e.missing_context.length>5||!e.missing_context.every(x=>typeof x==='string'))throw new Error('Invalid history entry.');
+  operations.add(e.operation_id);prior=Number(e.revision);
+ }
+ if(v.next_before_revision!==0&&(v.entries.length!==5||v.next_before_revision!==prior))throw new Error('Invalid history cursor.');
+ return v as HistoryPage;
+}

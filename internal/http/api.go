@@ -131,3 +131,9 @@ func(s *Scoped)Load(ctx context.Context,tenant,snapshot string)(inventory.Stored
  if value,ok:=ctx.Value(identityKey{}).(string);!ok||value!=s.Tenant||tenant!=s.Tenant{return inventory.StoredSnapshot{},ErrScope}
  return s.Repository.Load(ctx,tenant,snapshot)
 }
+
+func(s *Scoped)History(ctx context.Context,q inventory.HistoryRequest)(inventory.HistoryPage,error){
+ if value,ok:=ctx.Value(identityKey{}).(string);!ok||value!=s.Tenant||q.TenantID!=s.Tenant{return inventory.HistoryPage{},ErrScope}
+ reader,ok:=s.Repository.(inventory.HistoryReader);if !ok{return inventory.HistoryPage{},ErrPolicy}
+ return reader.History(ctx,q)
+}

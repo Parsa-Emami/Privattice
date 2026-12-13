@@ -1,0 +1,7 @@
+# C20 — Inventory and import history
+
+Read-only tenant-scoped history comes from directory-flushed operation receipts and verified immutable snapshot objects. Each operation lists its own revision and commit time plus snapshot revision/digest, source identity/type/record set, observation time and recorded counts. A replay of the same operation ID adds no new receipt. Page size is at most five, ordered descending by operation revision with an exclusive cursor. Missing/corrupt/symlink objects fail closed; no partial page is acknowledged. No schema changes or graph-only authority. Private mode requires C19 owner authentication and tenant scope; demo is synthetic only.
+
+Age is computed from the original observation timestamp, with future dates explicitly labeled. Inventory does not establish coverage, resource criticality or live policy context; these are flagged as unavailable/unverified, not as inferred facts. No resources/grants recorded is distinct from absence in the source system.
+
+The browser keeps up to 20 unsuccessful or unconfirmed attempts in tab memory, with safe reason codes and no uploaded payload. Lock/reload clears this list. Successful history survives restart; failed attempts are not persisted and this is not a comprehensive audit ledger. A save without acknowledgement is unconfirmed, not failed or committed; retry identical operation ID to reconcile. Existing import validation and durable recovery invariants remain. C20 CI/evidence pending.
