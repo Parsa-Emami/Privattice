@@ -214,6 +214,13 @@ func DefaultDataDir() (string, error) {
 }
 
 func DecodeCommitRequest(reader io.Reader) (CommitRequest, error) {
+	return DecodeCommitRequestContext(context.Background(), reader)
+}
+
+func DecodeCommitRequestContext(ctx context.Context, reader io.Reader) (CommitRequest, error) {
+	if ctx==nil {ctx=context.Background()}
+	ctx,cancel:=context.WithTimeout(ctx,contracts.MaxValidationDuration);defer cancel()
+	if err:=ctx.Err();err!=nil{return CommitRequest{},err}
 	if reader == nil {
 		return CommitRequest{}, &DecodeError{Code: "INVALID_JSON", Message: "Request body is empty."}
 	}
@@ -247,9 +254,14 @@ func DecodeCommitRequest(reader io.Reader) (CommitRequest, error) {
 	if err := decoder.Decode(&trailing); err != io.EOF {
 		return CommitRequest{}, &DecodeError{Code: "INVALID_JSON", Message: "Request must contain exactly one JSON object."}
 	}
-	if e := importer.CheckJSON(context.Background(), raw, request); e != nil {
+	if err:=ctx.Err();err!=nil{return CommitRequest{},err}
+	if e := importer.CheckJSON(ctx, raw, request); e != nil {
 		return CommitRequest{}, &DecodeError{Code: e.Code, Message: e.Message}
 	}
+	var envelope struct { Snapshot json.RawMessage `json:"snapshot"` }
+	if err:=json.Unmarshal(raw,&envelope);err!=nil{return CommitRequest{}, &DecodeError{Code:"INVALID_JSON",Message:"Invalid snapshot envelope."}}
+	if int64(len(envelope.Snapshot))>MaxSnapshotBytes{return CommitRequest{}, &DecodeError{Code:"REQUEST_TOO_LARGE",Message:"Raw inventory exceeds the supported size."}}
+	if err:=ctx.Err();err!=nil{return CommitRequest{},err}
 	return request, nil
 }
 

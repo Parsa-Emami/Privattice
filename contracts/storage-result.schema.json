@@ -79,7 +79,7 @@
           "type": "array",
           "maxItems": 100,
           "items": {
-            "oneOf": [
+            "anyOf": [
               {
                 "$ref": "#/$defs/validation_error"
               },
@@ -177,11 +177,11 @@
             "STORAGE_UNAVAILABLE",
             "STORAGE_WRITE_FAILED",
             "STORAGE_COMMIT_PENDING",
-            "DUPLICATE_JSON_KEY",
             "SNAPSHOT_TOO_LARGE",
-            "JSON_DEPTH_EXCEEDED",
             "STORAGE_NO_SPACE",
-            "STORAGE_CORRUPT"
+            "STORAGE_CORRUPT",
+            "DUPLICATE_JSON_KEY",
+            "JSON_DEPTH_EXCEEDED"
           ]
         },
         "path": {
@@ -248,7 +248,13 @@
             "REQUEST_DEADLINE_EXCEEDED",
             "REQUEST_CANCELLED",
             "CONTENT_TYPE_UNSUPPORTED",
-            "METHOD_NOT_ALLOWED"
+            "METHOD_NOT_ALLOWED",
+            "DUPLICATE_JSON_KEY",
+            "JSON_DEPTH_EXCEEDED",
+            "IMPORT_REQUIRED_COLUMN",
+            "IMPORT_SOURCE_TYPE_UNSUPPORTED",
+            "IMPORT_REFERENCE_UNSAFE",
+            "NORMALIZATION_FAILED"
           ]
         },
         "path": {

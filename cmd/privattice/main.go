@@ -134,13 +134,19 @@ func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.Handle
 			writeJSON(w, http.StatusTooManyRequests, commitFailure("STORAGE_QUEUE_FULL", "The bounded storage request limit is full; retry with the same request_id.", true), false)
 			return
 		}
-		request, err := storage.DecodeCommitRequest(r.Body)
+		request, err := storage.DecodeCommitRequestContext(r.Context(), r.Body)
 		if err != nil {
+			if errors.Is(err,context.Canceled) || errors.Is(err,context.DeadlineExceeded) {
+				code:="REQUEST_CANCELLED";if errors.Is(err,context.DeadlineExceeded){code="REQUEST_DEADLINE_EXCEEDED"}
+				writeJSON(w,http.StatusRequestTimeout,commitFailure(code,"Inventory parsing interrupted.",true),false);return
+			}
 			var decode *storage.DecodeError
 			if errors.As(err, &decode) {
 				status := http.StatusBadRequest
 				if decode.Code == "REQUEST_TOO_LARGE" { status = http.StatusRequestEntityTooLarge }
-				writeJSON(w, status, commitFailure(decode.Code, decode.Message, false), false)
+				retry := decode.Code=="REQUEST_CANCELLED" || decode.Code=="REQUEST_DEADLINE_EXCEEDED"
+				if retry { status=http.StatusRequestTimeout }
+				writeJSON(w, status, commitFailure(decode.Code, decode.Message, retry), false)
 				return
 			}
 			writeJSON(w, http.StatusBadRequest, commitFailure("INVALID_JSON", "Request body is invalid.", false), false)

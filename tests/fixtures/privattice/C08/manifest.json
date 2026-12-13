@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.inventory-snapshot.normalization.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "limits": {
+    "max_request_bytes": 16777216,
+    "max_snapshot_bytes": 15728640,
+    "max_store_bytes": 268435456,
+    "max_snapshots": 10000,
+    "max_operations": 10000,
+    "writer_queue_capacity": 4
+  },
+  "fixtures": [
+    {
+      "id": "positive",
+      "path": "tests/fixtures/privattice/C08/commit-positive.json",
+      "sha256": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "description": "Valid synthetic tenant-scoped snapshot for durable commit.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data",
+      "derived_from": "tests/fixtures/privattice/C07/commit-positive.json"
+    },
+    {
+      "id": "tenant-mismatch",
+      "path": "tests/fixtures/privattice/C08/commit-tenant-mismatch.json",
+      "sha256": "sha256:959ee1a077ee4fc8e7394a0500d482083f9d56f9c181f69446dbba3a92585c2d",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "TENANT_SCOPE_MISMATCH"
+      ],
+      "description": "Cross-tenant entity is rejected before a storage write.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data",
+      "derived_from": "tests/fixtures/privattice/C07/commit-tenant-mismatch.json"
+    },
+    {
+      "id": "expected-rebuild",
+      "path": "tests/fixtures/privattice/C08/expected-rebuild.json",
+      "sha256": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C01/expected-rebuild.json"
+    }
+  ],
+  "negative_scenarios": [
+    "reorder preserves IDs and edge hash",
+    "semantic mutation changes hash",
+    "duplicate IDs rejected",
+    "cross tenant rejected",
+    "raw size rejection",
+    "cancelled normalization",
+    "restart replay preserves manifest"
+  ]
+}

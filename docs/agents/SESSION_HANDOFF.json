@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "eb5bc7e8a12a848608b5f0509884227904e9b112",
-  "scope": "C07 CI verification and C05/C06 merge review",
+  "base_commit": "e756f5f38ca5107c2b9f876ee1e9f0287ed2f373",
+  "scope": "C08 source-bound verification; C07 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -10,7 +10,8 @@
     "C04",
     "C05",
     "C06",
-    "C07"
+    "C07",
+    "C08"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -28,22 +29,22 @@
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C07.json",
-  "final_source_identity": "sha256:9d888440d1b00a4d17d11d71c34e91cf5175cdfc6b494ca0095f0de4d3c964bd",
+  "validation_results": "docs/evidence/C08.json",
+  "final_source_identity": "sha256:baef91f48a60a8a851c30ef02d2288aa0074f517a3ba1835cd20b900da5e6dc3",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C08",
-  "next_command": "npm run plan -- show C08",
-  "continuation": "C05 and C06 merged to main; C07 passes all five CI on eb5bc7e8; metadata proof committed. C08 review follow-up direct raw snapshot size/context consistency and normalization. C07 final metadata CI/merge pending.",
+  "next_task": "C09",
+  "next_command": "npm run plan -- show C09",
+  "continuation": "C07 merged to main; C08 passes all five CI, proof committed. C09 dependency verified. C08 evidence commit CI and merge pending.",
   "blockers": [
-    "C07 evidence commit CI pending",
-    "C08 acceptance pending"
+    "C08 evidence commit CI pending",
+    "C09 implementation/acceptance pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C07.json"
+    "docs/evidence/C08.json"
   ]
 }

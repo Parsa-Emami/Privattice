@@ -21,6 +21,7 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await page.getByRole('button', { name: 'Validate snapshot with local engine' }).click();
   await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
   await expect(page.locator('.validation-result')).toContainText('3 entities');
+  await expect(page.locator('.validation-result')).toContainText('sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d');
   await expect(page.locator('.validation-result')).toContainText('not persisted yet');
   await page.getByRole('button', { name: 'Save validated snapshot locally' }).click();
   await expect(page.locator('.validation-result').last()).toContainText('Snapshot saved locally');

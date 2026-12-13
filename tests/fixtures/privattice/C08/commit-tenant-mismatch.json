@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "api_version": "v1",
+  "request_id": "c05-op-tenant-mismatch",
+  "snapshot": {
+    "schema_version": 1,
+    "snapshot_id": "snapshot-c01-demo-001",
+    "tenant_id": "tenant:demo",
+    "source": {
+      "source_id": "synthetic-iam",
+      "source_type": "repository_fixture",
+      "record_set_id": "c01-reference-v1"
+    },
+    "observed_at": "2026-12-01T12:00:00Z",
+    "entities": [
+      {
+        "id": "principal:alice",
+        "kind": "principal",
+        "tenant_id": "tenant:other",
+        "display_name": "Alice Example",
+        "source_ref": "users/u-001"
+      },
+      {
+        "id": "group:finance",
+        "kind": "group",
+        "tenant_id": "tenant:demo",
+        "display_name": "Finance Readers",
+        "source_ref": "groups/g-001"
+      },
+      {
+        "id": "resource:payroll",
+        "kind": "resource",
+        "tenant_id": "tenant:demo",
+        "display_name": "Payroll Reports",
+        "source_ref": "resources/r-001"
+      }
+    ],
+    "relationships": [
+      {
+        "id": "membership:alice-finance",
+        "kind": "member_of",
+        "from": "principal:alice",
+        "to": "group:finance",
+        "tenant_id": "tenant:demo",
+        "effect": "membership",
+        "permission": null,
+        "provenance": {
+          "source_id": "synthetic-iam",
+          "record_ref": "groups/g-001/members/0",
+          "observed_at": "2026-12-01T12:00:00Z"
+        },
+        "confidence": {
+          "score": 1,
+          "label": "observed",
+          "basis": "explicit_inventory_record"
+        }
+      },
+      {
+        "id": "grant:finance-payroll-read",
+        "kind": "grants",
+        "from": "group:finance",
+        "to": "resource:payroll",
+        "tenant_id": "tenant:demo",
+        "effect": "allow",
+        "permission": "read",
+        "provenance": {
+          "source_id": "synthetic-iam",
+          "record_ref": "acl/acl-001",
+          "observed_at": "2026-12-01T12:00:00Z"
+        },
+        "confidence": {
+          "score": 0.98,
+          "label": "observed",
+          "basis": "explicit_inventory_record"
+        }
+      }
+    ]
+  }
+}

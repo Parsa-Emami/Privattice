@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
+	"github.com/Parsa-Emami/Privattice/internal/inventory"
 )
 
 const MaxSnapshotBytes int64 = 15 << 20
@@ -135,6 +136,7 @@ func Parse(ctx context.Context, input io.Reader)(contracts.InventorySnapshot,[]c
 // parser before an accepted validation result reaches the browser.
 func Process(ctx context.Context, body io.Reader)(contracts.Response,int){
 	if ctx==nil{ctx=context.Background()}
+	ctx,cancel:=context.WithTimeout(ctx,contracts.MaxValidationDuration);defer cancel()
 	if body==nil{body=strings.NewReader("")}
 	raw,err:=io.ReadAll(io.LimitReader(checkedReader{ctx,body},contracts.MaxRequestBytes+1))
 	if ctx.Err()!=nil{e:=contextIssue(ctx);return contracts.FailureResponse(nil,e.Code,e.Path,e.Message,true),408}
@@ -148,12 +150,19 @@ func Process(ctx context.Context, body io.Reader)(contracts.Response,int){
 	}
 	var envelope struct{Snapshot json.RawMessage `json:"snapshot"`}
 	if err:=json.Unmarshal(raw,&envelope);err!=nil{return contracts.FailureResponse(response.RequestID,"INVALID_JSON","","Invalid inventory.",false),400}
-	_,issues:=Parse(ctx,bytes.NewReader(envelope.Snapshot))
+	snapshot,issues:=Parse(ctx,bytes.NewReader(envelope.Snapshot))
 	if len(issues)>0{
 		response.Status="rejected";response.Result=nil;response.Errors=issues
 		if issues[0].Retryable{return response,408}
 		if issues[0].Code=="REQUEST_TOO_LARGE"{return response,413}
 		return response,422
 	}
+	normalized,issues:=inventory.Normalize(ctx,snapshot)
+	if len(issues)>0{
+		response.Status="rejected";response.Result=nil;response.Errors=issues
+		if issues[0].Retryable{return response,408}
+		return response,422
+	}
+	response.Result.NormalizedEdgeHash=normalized.EdgeSetHash
 	return response,status
 }

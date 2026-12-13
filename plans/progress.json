@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "VERSIONED_IMPORT_VERIFIED",
+  "readiness": "NORMALIZED_INVENTORY_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -69,10 +69,12 @@
     },
     {
       "id": "C08",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C08.json"
+      ],
+      "source_identity": "sha256:baef91f48a60a8a851c30ef02d2288aa0074f517a3ba1835cd20b900da5e6dc3",
+      "notes": "VERIFIED on e756f5f3: all five CI pass, Go race, 52 Node, 3 browser, clean clone; C01 normalized edge hash and stable IDs under reorder; storage authority unchanged."
     },
     {
       "id": "C09",
