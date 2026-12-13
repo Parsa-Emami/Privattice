@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.inventory-revision.transaction.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "conflicting-assertions",
+      "path": "tests/fixtures/privattice/C10/commit-conflicting.json",
+      "sha256": "sha256:5c3393bfe8f237cc5747f30e14afc24323ca852c9ebbca9999723a062cae610e",
+      "license": "Apache-2.0",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "expected_conflict_groups": 1,
+      "expected_assertions": 3,
+      "derived_from": "tests/fixtures/privattice/C09/commit-conflicting.json"
+    },
+    {
+      "id": "missing-provenance",
+      "path": "tests/fixtures/privattice/C10/commit-missing-provenance.json",
+      "sha256": "sha256:bc459d702b8e21f0eacb46fcdf5e0279a594672c88ebc398aea7d13e8db3be62",
+      "license": "Apache-2.0",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "RELATIONSHIP_PROVENANCE_REQUIRED"
+      ],
+      "derived_from": "tests/fixtures/privattice/C09/commit-missing-provenance.json"
+    }
+  ],
+  "scenarios": [
+    "SIGKILL at partial staged bytes, object publication, partial manifest, before rename, after rename",
+    "prior complete snapshot preserved",
+    "new snapshot not visible before directory flush",
+    "lost ACK same-operation replay",
+    "injected ENOSPC",
+    "actual bounded store quota",
+    "invalid provenance rejects whole revision"
+  ]
+}

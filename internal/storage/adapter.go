@@ -20,6 +20,7 @@ import (
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+	"github.com/Parsa-Emami/Privattice/internal/inventory"
 )
 
 const (
@@ -58,38 +59,11 @@ var (
 	sha256Pattern      = regexp.MustCompile(`^[a-f0-9]{64}$`)
 )
 
-type CommitRequest struct {
-	SchemaVersion int                        `json:"schema_version"`
-	APIVersion    string                     `json:"api_version"`
-	RequestID     string                     `json:"request_id"`
-	Snapshot      contracts.InventorySnapshot `json:"snapshot"`
-}
-
-type CommitResult struct {
-	OperationID           string `json:"operation_id"`
-	TenantID              string `json:"tenant_id"`
-	SnapshotID            string `json:"snapshot_id"`
-	Revision              uint64 `json:"revision"`
-	SnapshotSHA256        string `json:"snapshot_sha256"`
-	Bytes                 int64  `json:"bytes"`
-	CommittedAt           string `json:"committed_at"`
-	Persisted              bool   `json:"persisted"`
-	GraphProjectionCreated bool   `json:"graph_projection_created"`
-	Replayed               bool   `json:"replayed"`
-	Created                bool   `json:"created"`
-}
-
-type StoredSnapshot struct {
-	Snapshot contracts.InventorySnapshot `json:"snapshot"`
-	Commit   CommitResult                `json:"commit"`
-}
-
-type Store interface {
-	Commit(context.Context, CommitRequest) (CommitResult, error)
-	Load(context.Context, string, string) (StoredSnapshot, error)
-	Health() error
-	Close(context.Context) error
-}
+// Compatibility aliases preserve the existing storage API and disk format.
+type CommitRequest = inventory.CommitRequest
+type CommitResult = inventory.CommitResult
+type StoredSnapshot = inventory.StoredSnapshot
+type Store = inventory.Repository
 
 type DecodeError struct {
 	Code    string
@@ -180,7 +154,9 @@ type FileStore struct {
 	gate       sync.RWMutex
 	closed     bool
 	mu         sync.RWMutex
-	state      manifestPayload
+	state      manifestPayload // latest atomically renamed manifest
+	durableRevision uint64 // latest directory-flushed revision, guarded by mu
+	maxStoreBytes int64
 	hook       faultHook
 	release    sync.Once
 	releaseErr error
@@ -304,6 +280,12 @@ func ValidateCommitRequest(ctx context.Context, request CommitRequest) []contrac
 }
 
 func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, error) {
+	return openFileStoreWithLimit(root, queueCapacity, hook, MaxStoreBytes)
+}
+
+// The private lower limit allows real capacity tests without filling a host disk.
+func openFileStoreWithLimit(root string, queueCapacity int, hook faultHook, maxStoreBytes int64) (*FileStore, error) {
+	if maxStoreBytes <= 0 || maxStoreBytes > MaxStoreBytes { return nil, ErrCapacity }
 	if runtime.GOOS != "linux" {
 		return nil, ErrUnsupportedPlatform
 	}
@@ -337,7 +319,7 @@ func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, 
 	}
 	store := &FileStore{
 		root: absolute, objectsDir: objectsDir, stageDir: stageDir,
-		lock: lock, queue: make(chan command, queueCapacity), done: make(chan struct{}), hook: hook,
+		lock: lock, queue: make(chan command, queueCapacity), done: make(chan struct{}), hook: hook, maxStoreBytes: maxStoreBytes,
 	}
 	state, err := store.recover()
 	if err != nil {
@@ -345,6 +327,7 @@ func openFileStore(root string, queueCapacity int, hook faultHook) (*FileStore, 
 		return nil, err
 	}
 	store.state = state
+	store.durableRevision = state.Revision
 	go store.run()
 	return store, nil
 }
@@ -495,6 +478,7 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 	request := entry.request
 	s.mu.RLock()
 	current := cloneManifest(s.state)
+	durableRevision := s.durableRevision
 	s.mu.RUnlock()
 	diskState, err := readManifest(filepath.Join(s.root, "manifest.json"))
 	if err != nil {
@@ -507,6 +491,17 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 	actualManifest, err := encodeManifest(diskState)
 	if err != nil || !bytes.Equal(expectedManifest, actualManifest) {
 		return CommitResult{}, fmt.Errorf("%w: on-disk manifest differs from the last verified state", ErrCorrupt)
+	}
+
+	// Resolve a preceding rename whose directory flush was not acknowledged
+	// before allowing another transaction or exposing the new revision.
+	if current.Revision > durableRevision {
+		if err := syncDirectory(s.root); err != nil {
+			return CommitResult{}, &CommitUncertainError{OperationID: request.RequestID, Cause: err}
+		}
+		s.mu.Lock()
+		s.durableRevision = current.Revision
+		s.mu.Unlock()
 	}
 
 	for _, operation := range current.Operations {
@@ -536,7 +531,7 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 	if len(current.Operations) >= MaxOperations || (existingSnapshot == nil && len(current.Snapshots) >= MaxSnapshots) {
 		return CommitResult{}, ErrCapacity
 	}
-	if existingSnapshot == nil && current.TotalBytes+int64(len(entry.bytes)) > MaxStoreBytes {
+	if existingSnapshot == nil && current.TotalBytes+int64(len(entry.bytes)) > s.maxStoreBytes {
 		return CommitResult{}, ErrCapacity
 	}
 
@@ -689,6 +684,9 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 	if err := syncDirectory(s.root); err != nil {
 		return CommitResult{}, &CommitUncertainError{OperationID: request.RequestID, Cause: err}
 	}
+	s.mu.Lock()
+	s.durableRevision = next.Revision
+	s.mu.Unlock()
 	operation := next.Operations[len(next.Operations)-1]
 	record := findSnapshot(next, request.Snapshot.TenantID, request.Snapshot.SnapshotID)
 	if record == nil {
@@ -708,20 +706,19 @@ func (s *FileStore) Load(ctx context.Context, tenantID, snapshotID string) (Stor
 		return StoredSnapshot{}, ErrNotFound
 	}
 	s.gate.RLock()
+	defer s.gate.RUnlock()
 	if s.closed {
-		s.gate.RUnlock()
 		return StoredSnapshot{}, ErrClosed
 	}
 	s.mu.RLock()
 	record := findSnapshot(s.state, tenantID, snapshotID)
-	if record == nil {
+	if record == nil || record.Revision > s.durableRevision {
 		s.mu.RUnlock()
-		s.gate.RUnlock()
 		return StoredSnapshot{}, ErrNotFound
 	}
 	copyRecord := *record
+	operation := operationForSnapshot(s.state, copyRecord)
 	s.mu.RUnlock()
-	s.gate.RUnlock()
 
 	path := filepath.Join(s.objectsDir, copyRecord.SHA256+".json")
 	snapshot, err := readAndValidateObject(ctx, path, copyRecord.SHA256, copyRecord.Bytes)
@@ -731,9 +728,6 @@ func (s *FileStore) Load(ctx context.Context, tenantID, snapshotID string) (Stor
 	if err := ctx.Err(); err != nil {
 		return StoredSnapshot{}, err
 	}
-	s.mu.RLock()
-	operation := operationForSnapshot(s.state, copyRecord)
-	s.mu.RUnlock()
 	return StoredSnapshot{
 		Snapshot: snapshot,
 		Commit: CommitResult{
@@ -825,6 +819,8 @@ func (s *FileStore) recover() (manifestPayload, error) {
 			return manifestPayload{}, fmt.Errorf("sync recovered object directory: %w", err)
 		}
 	}
+	// Recovery establishes durability before publishing any recovered state.
+	if err := syncDirectory(s.root); err != nil { return manifestPayload{}, fmt.Errorf("sync recovered manifest directory: %w", err) }
 	return state, nil
 }
 

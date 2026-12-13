@@ -245,3 +245,23 @@ linuxOnly('C09 real engine exposes conflicting assertions without resolving auth
   assert.equal(error.result,null);
   assert.ok(error.errors.some(e=>e.code==='RELATIONSHIP_PROVENANCE_REQUIRED'));
 });
+
+linuxOnly('C10 real commit route acknowledges complete revision once and rejects incomplete snapshot', async () => {
+  const source = JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C10/commit-conflicting.json'),'utf8'));
+  const first = await postCommitThroughWeb(JSON.stringify(source));
+  assert.equal(first.status,200);
+  const a = await first.json();
+  assert.equal(a.result.persisted,true);
+  assert.equal(a.result.graph_projection_created,false);
+  assert.equal(a.result.operation_id,source.request_id);
+  const replay = await postCommitThroughWeb(JSON.stringify(source));
+  assert.equal(replay.status,200);
+  const b = await replay.json();
+  assert.equal(b.status,'replayed');
+  assert.equal(b.result.revision,a.result.revision);
+  assert.equal(b.result.snapshot_sha256,a.result.snapshot_sha256);
+  const invalid = await readFile(resolve(root,'tests/fixtures/privattice/C10/commit-missing-provenance.json'));
+  const rejected = await postCommitThroughWeb(invalid);
+  assert.equal(rejected.status,422);
+  assert.equal((await rejected.json()).result,null);
+});

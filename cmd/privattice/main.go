@@ -19,6 +19,7 @@ import (
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+	"github.com/Parsa-Emami/Privattice/internal/inventory"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
 
@@ -152,7 +153,7 @@ func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.Handle
 			writeJSON(w, http.StatusBadRequest, commitFailure("INVALID_JSON", "Request body is invalid.", false), false)
 			return
 		}
-		result, err := store.Commit(r.Context(), request)
+		result, err := inventory.CommitRevision(r.Context(), store, request)
 		if err != nil {
 			var validation *storage.ValidationFailureError
 			if errors.As(err, &validation) {
@@ -164,13 +165,16 @@ func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.Handle
 			}
 			var pending *storage.CommitPendingError
 			switch {
+			case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+				code := "REQUEST_CANCELLED"; if errors.Is(err, context.DeadlineExceeded) { code = "REQUEST_DEADLINE_EXCEEDED" }
+				writeJSON(w, http.StatusRequestTimeout, commitFailure(code, "Commit cancelled before completion; retry the identical operation if needed.", true), false)
 			case errors.Is(err, storage.ErrQueueFull):
 				writeJSON(w, http.StatusTooManyRequests, commitFailure("STORAGE_QUEUE_FULL", "The bounded storage writer is busy; retry with the same request_id.", true), false)
 			case errors.Is(err, storage.ErrOperationConflict):
 				writeJSON(w, http.StatusConflict, commitFailure("OPERATION_ID_CONFLICT", "request_id was already used for different snapshot bytes.", false), false)
 			case errors.Is(err, storage.ErrSnapshotConflict):
 				writeJSON(w, http.StatusConflict, commitFailure("SNAPSHOT_ID_CONFLICT", "snapshot_id is immutable and already contains different bytes.", false), false)
-			case errors.Is(err, storage.ErrCommitUncertain):
+			case errors.Is(err, storage.ErrCommitUncertain), errors.Is(err, inventory.ErrInvalidCommitReceipt):
 				writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_COMMIT_UNCERTAIN", "Commit durability is uncertain; retry the identical request with the same request_id.", true), false)
 			case errors.As(err, &pending):
 				response := commitFailure("STORAGE_COMMIT_PENDING", "The writer accepted the operation; retry the identical request with the same request_id.", true)

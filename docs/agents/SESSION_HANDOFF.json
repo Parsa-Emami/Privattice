@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "2298f12cb29fe702100160aa68970e017f6025c0",
-  "scope": "C09 source-bound verification",
+  "base_commit": "6b6f95cafcf00cd0c0c2d932ee73d00489d40564",
+  "scope": "C10 authoritative atomic inventory revision implementation; acceptance pending",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -34,17 +34,25 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C10",
-  "next_command": "npm run plan -- show C10",
-  "continuation": "C09 all five workflows pass on 2298f12c; evidence committed; C10 dependency verified. C09 final evidence CI and merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C09 source-bound proof recorded; C10 typed repository, durable visibility watermark, real process interruption with prior state and fault/retry/quota tests implemented; no graph authority.",
   "blockers": [
-    "C09 evidence commit CI pending",
-    "C10 implementation/acceptance pending"
+    "C10 exact-head CI and source-bound evidence pending",
+    "C09 evidence commit CI/merge pending"
   ],
   "changed_paths": [
+    "internal/inventory/repository.go",
+    "internal/storage/adapter.go",
+    "cmd/privattice/main.go",
+    "internal/storage/transaction_test.go",
+    "tests/transaction_test.go",
+    "scripts/verify-engine-tests.mjs",
+    "tests/contracts/domain-contracts.test.mjs",
+    "tests/fixtures/privattice/C10/manifest.json",
+    "tests/fixtures/privattice/C10/commit-conflicting.json",
+    "tests/fixtures/privattice/C10/commit-missing-provenance.json",
+    "docs/engineering/INVENTORY_TRANSACTIONS.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C09.json"
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

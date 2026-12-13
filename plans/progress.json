@@ -87,10 +87,10 @@
     },
     {
       "id": "C10",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Authoritative inventory repository port and receipt validation, directory-flush visibility barrier, real SIGKILL with prior revision, lost-ACK replay, injected ENOSPC and reduced real quota tests, typed HTTP integration and fixtures implemented; exact-head CI pending."
     },
     {
       "id": "C11",
