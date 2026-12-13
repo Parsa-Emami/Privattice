@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "GRAPH_REBUILD_VERIFIED_LOCAL_DEMO",
+  "readiness": "GRAPH_BUDGETS_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -114,17 +114,21 @@
     },
     {
       "id": "C13",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Implemented deterministic bounded potential paths, typed HTTP/browser and reference fixtures. C12 verified for local-demo; C13 exact-head CI and source evidence pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C13.json"
+      ],
+      "source_identity": "sha256:652e42cb2e6224554ae7aa716c47808d27830b7d19468ae0229bb8d08f9fb309",
+      "notes": "Source CI passed on 6ac73751; exact evidence re-registered after previous Git ref failure. Local-demo."
     },
     {
       "id": "C14",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Candidate: central traversal accounting, bounded cycle evidence, proxy disconnect cancellation, UI budget controls and high-degree tests; C13 metadata branch update and exact-head CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C14.json"
+      ],
+      "source_identity": "sha256:0f683c267bd0f2f3ea941cbff7a8af77ed46781df6f56441e58d709fb8ae08a0",
+      "notes": "VERIFIED F08 on a6d94471: five workflows, 58 Node, 4 browser, Go race, high-degree/edge/expansion/exact boundaries and active engine cancellation. Transport disconnect proof remains a separately documented limitation."
     },
     {
       "id": "C15",

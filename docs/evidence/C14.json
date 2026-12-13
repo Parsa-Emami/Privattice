@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C14",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Local-demo traversal budget accounting and bounded high-degree queries; cooperative active cancellation and explicit limit/deadline outcomes.",
+  "tested_commit": "a6d944711e74cfeba51f7073617d8a02ed36fcbb",
+  "ci_checkout_commit": "0171ebf3f53222f22c2333fe3553280ba050951b",
+  "source_tree_sha": "74b1a364d4203e5b5a7f1d37c754cecef992494c",
+  "source_identity": "sha256:0f683c267bd0f2f3ea941cbff7a8af77ed46781df6f56441e58d709fb8ae08a0",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C14/manifest.json"
+  },
+  "fixture_hashes": {
+    "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:0f683c267bd0f2f3ea941cbff7a8af77ed46781df6f56441e58d709fb8ae08a0",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached Go race tests passed; required C14 high-degree/exact boundaries, active traversal cancellation/deadline, cycle evidence and fixture tests collected",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "58/58 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "4/4 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true; stagedTree=74b1a364d4203e5b5a7f1d37c754cecef992494c; durableSnapshotCommit=true; idempotentReplay=true; domainReady=false; coreReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 49083035358,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49083035358"
+    },
+    {
+      "name": "contracts",
+      "run_id": 49083035376,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49083035376"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49083035366,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49083035366"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49083035334,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49083035334"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49083035324,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49083035324"
+    }
+  ],
+  "results": {
+    "high_degree": "PASS 512-degree durable inventory; expansion limit 8 and 7 paths",
+    "exact_path_boundary": "PASS 100 paths complete; additional path triggers PATH_LIMIT",
+    "edge_cap": "PASS 50,000 examined edges with repeated prefixes and deny grants",
+    "reorder": "PASS deterministic dense input",
+    "active_cancellation": "PASS controlled checkpoint after real durable graph preparation",
+    "deadline": "PASS expired context returns explicit partial",
+    "cycle_sample": "PASS cap 256 separate flag",
+    "authority": "PASS manifest unchanged",
+    "node": "58/58",
+    "browser": "4/4",
+    "race": "PASS",
+    "clone": "PASS"
+  },
+  "limitations": [
+    "C14 verifies engine cancellation after traversal starts with deterministic context checkpoint; actual disconnected browser-to-Go transport propagation is implemented but not independently tested end-to-end.",
+    "C28 hardware measurement pending; no total RSS or real-time guarantee.",
+    "Local-demo only; C19/C27 private identity acceptance pending."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
