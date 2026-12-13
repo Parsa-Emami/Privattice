@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "84fbb5dce33cb5be052c5dca73855a04d544c7e6",
-  "readiness": "ACCESSIBLE_PATH_EXPLORER_VERIFIED_C21_SCOPE",
+  "reviewed_commit": "b02e3059a67486d81cf88e668296839c1246cd6f",
+  "readiness": "REMEDIATION_COMPARISON_VERIFIED_C22_SCOPE",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -27,14 +27,15 @@
     "C18 VERIFIED: deterministic semantic snapshot comparison, evidence-only deltas, real restart and unchanged authority.",
     "C19 VERIFIED: local-private single-owner API scope, expiry/revocation, tenant isolation, authenticated bounded queries and browser unlock/lock.",
     "C20 VERIFIED: durable import history with source/age and missing context, isolated browser attempt log, verified restart and negative inputs.",
-    "C21 VERIFIED: native path table and cards with keyboard focus, source record and search coverage links, explicit partial/cycle metadata."
+    "C21 VERIFIED: native path table and cards with keyboard focus, source record and search coverage links, explicit partial/cycle metadata.",
+    "C22 VERIFIED: saved facts and hypothetical effects separately labeled; real engine comparison, per-pass coverage and immutable source."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
-  "next_task": "C22",
-  "next_command": "npm run plan -- show C22",
+  "next_task": "C23",
+  "next_command": "npm run plan -- show C23",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C22+ remain; C30 core gate",
+    "C23+ remain; C30 core gate",
     "C27 broader security and C28 hardware pending"
   ]
 }
