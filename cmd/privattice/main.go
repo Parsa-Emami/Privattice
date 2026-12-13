@@ -19,6 +19,7 @@ import (
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+ privateapi "github.com/Parsa-Emami/Privattice/internal/http"
 	"github.com/Parsa-Emami/Privattice/internal/inventory"
 	"github.com/Parsa-Emami/Privattice/internal/graph"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
@@ -35,6 +36,7 @@ type engineMeta struct {
 	Capabilities  []string `json:"capabilities"`
 	DomainReady   bool     `json:"domainReady"`
 	StorageReady  bool     `json:"storageReady"`
+ PrivateProfile bool `json:"privateProfile,omitempty"`
 }
 
 func loopbackAddress(host string) bool {
@@ -92,6 +94,7 @@ func contractValidationHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response, status := importer.Process(r.Context(), r.Body)
+ if response.Result!=nil&&!privateapi.Allowed(r.Context(),response.Result.TenantID){writeJSON(w,403,contracts.FailureResponse(nil,"PRIVATE_TENANT_FORBIDDEN","","Tenant is outside the owner scope.",false),false);return}
 	writeJSON(w, status, response, false)
 }
 
@@ -154,6 +157,7 @@ func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.Handle
 			writeJSON(w, http.StatusBadRequest, commitFailure("INVALID_JSON", "Request body is invalid.", false), false)
 			return
 		}
+		if !privateapi.Allowed(r.Context(),request.Snapshot.TenantID){writeJSON(w,403,commitFailure("PRIVATE_TENANT_FORBIDDEN","Tenant is outside the owner scope.",false),false);return}
 		result, err := inventory.CommitRevision(r.Context(), store, request)
 		if err != nil {
 			var validation *storage.ValidationFailureError
@@ -209,7 +213,9 @@ func engineHandler() http.Handler {
 	return engineHandlerWithStore(nil)
 }
 
-func engineHandlerWithStore(store storage.Store) http.Handler {
+func engineHandlerWithStore(store storage.Store) http.Handler {return engineHandlerWithGate(store,nil)}
+func engineHandlerWithGate(store storage.Store,gate *privateapi.Gate) http.Handler {
+ store=gate.Scope(store)
 	mux := http.NewServeMux()
 	metaHandler := func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -217,7 +223,8 @@ func engineHandlerWithStore(store storage.Store) http.Handler {
 			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method_not_allowed"}, r.Method == http.MethodHead)
 			return
 		}
-		writeJSON(w, http.StatusOK, metadata(store != nil && store.Health() == nil), r.Method == http.MethodHead)
+		meta:=metadata(store != nil && store.Health() == nil);meta.PrivateProfile=gate!=nil
+		writeJSON(w, http.StatusOK, meta, r.Method == http.MethodHead)
 	}
 	mux.HandleFunc("/healthz", metaHandler)
 	mux.HandleFunc("/readyz", metaHandler)
@@ -234,12 +241,13 @@ func engineHandlerWithStore(store storage.Store) http.Handler {
 	mux.HandleFunc("/api/v1/graph/simulate", simulationHandler(store,graphSlots))
 	mux.HandleFunc("/api/v1/inventory/diff", diffHandler(store,graphSlots))
 
+	protected:=gate.Wrap(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {
 			writeJSON(w, http.StatusForbidden, map[string]string{"error": "invalid_host"}, r.Method == http.MethodHead)
 			return
 		}
-		mux.ServeHTTP(w, r)
+		protected.ServeHTTP(w, r)
 	})
 }
 
@@ -247,7 +255,8 @@ func run(host string, port int) error {
 	return runWithStore(host, port, nil)
 }
 
-func runWithStore(host string, port int, store storage.Store) error {
+func runWithStore(host string, port int, store storage.Store) error {return runWithGate(host,port,store,nil)}
+func runWithGate(host string, port int, store storage.Store,gate *privateapi.Gate) error {
 	if !loopbackAddress(host) {
 		return errors.New("bind address must be a numeric loopback address")
 	}
@@ -261,7 +270,7 @@ func runWithStore(host string, port int, store storage.Store) error {
 	}
 
 	server := &http.Server{
-		Handler:           engineHandlerWithStore(store),
+		Handler:           engineHandlerWithGate(store,gate),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -294,6 +303,7 @@ func main() {
 	port := flag.Int("port", 4304, "loopback TCP port")
 	showVersion := flag.Bool("version", false, "print engine version")
 	dataDir := flag.String("data-dir", "", "absolute local authoritative storage directory")
+	authPath:=flag.String("private-auth-file","","absolute owner credential policy file (local-private only)")
 	flag.Parse()
 	if *showVersion {
 		fmt.Println("Privattice Engine " + version)
@@ -308,7 +318,13 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	store, err := storage.OpenFileStore(root)
+	var gate *privateapi.Gate
+ if *authPath!=""{
+  if *dataDir==""{log.Print("private profile requires an explicit new data directory");os.Exit(1)}
+  var err error;gate,err=privateapi.Open(*authPath);if err!=nil{log.Print("private identity unavailable");os.Exit(1)}
+ }
+ if err:=privateapi.BindRoot(root,gate);err!=nil{log.Print("private profile storage binding failed");os.Exit(1)}
+ store, err := storage.OpenFileStore(root)
 	if err != nil {
 		log.Printf("authoritative storage failed to open: %v", err)
 		os.Exit(1)
@@ -320,7 +336,8 @@ func main() {
 			log.Printf("storage shutdown failed: %v", err)
 		}
 	}()
-	if err := runWithStore(*host, *port, store); err != nil {
+	if err:=privateapi.BindRoot(root,gate);err!=nil{_=store.Close(context.Background());log.Print("private profile storage binding failed");os.Exit(1)}
+	if err := runWithGate(*host, *port, store,gate); err != nil {
 		log.Printf("engine startup failed: %v", err)
 		os.Exit(1)
 	}

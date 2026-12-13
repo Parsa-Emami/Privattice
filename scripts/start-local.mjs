@@ -176,6 +176,10 @@ export async function startLocal(options = {}) {
     if (typeof options.dataDir !== 'string' || !options.dataDir.trim()) throw launchError('INVALID_DATA_DIR', 'Storage dataDir must be a non-empty path.');
     engineArgs.push('--data-dir', resolve(options.dataDir));
   }
+  if (options.privateAuthFile !== undefined) {
+    if (!options.dataDir || typeof options.privateAuthFile !== 'string' || !options.privateAuthFile.trim()) throw launchError('PRIVATE_CONFIG_INVALID','Private profile requires an explicit data directory and credential policy.');
+    engineArgs.push('--private-auth-file',resolve(options.privateAuthFile));
+  }
   const child = spawn(executable, engineArgs, {
     cwd: root,
     stdio: options.stdio ?? 'inherit',
@@ -190,6 +194,7 @@ export async function startLocal(options = {}) {
   let webServer;
   try {
     const meta = await waitForEngine({ url: engineUrl, childExit, child, signal: options.signal, timeoutMs: startupTimeoutMs });
+    if ((meta.privateProfile===true)!==(options.privateAuthFile!==undefined)) throw launchError('PRIVATE_PROFILE_MISMATCH','Engine did not start in the requested profile.');
     if (options.signal?.aborted) throw launchError('STARTUP_CANCELLED', 'Local engine startup was cancelled.');
     const brand = JSON.parse(await readFile(resolve(root, 'ops/web/brand.json'), 'utf8'));
     const rawWebConfig = JSON.parse(await readFile(resolve(root, 'ops/web/runtime-config.json'), 'utf8'));
@@ -272,7 +277,7 @@ function supervise({ child, childExit, webServer, launchConfig, engineUrl, meta,
 
 function parseArgs(args) {
   const result = {};
-  const names = new Set(['--host', '--port', '--web-port', '--engine-port', '--config', '--root', '--engine-binary', '--startup-timeout-ms', '--data-dir']);
+  const names = new Set(['--host', '--port', '--web-port', '--engine-port', '--config', '--root', '--engine-binary', '--startup-timeout-ms', '--data-dir', '--private-auth-file']);
   for (let index = 0; index < args.length; index += 1) {
     const name = args[index];
     if (name === '--help') return { help: true };
@@ -286,6 +291,7 @@ function parseArgs(args) {
     else if (name === '--engine-binary') result.engineBinary = value;
     else if (name === '--startup-timeout-ms') result.startupTimeoutMs = Number(value);
     else if (name === '--data-dir') result.dataDir = value;
+    else if (name === '--private-auth-file') result.privateAuthFile = value;
   }
   return result;
 }

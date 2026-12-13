@@ -7,6 +7,7 @@ export type EngineMeta = {
   capabilities: ['health', 'contract-validation', 'snapshot-storage'];
   storageReady: true;
   domainReady: false;
+  privateProfile?: true;
 };
 
 export type SnapshotCommitRequest = {
@@ -55,7 +56,8 @@ export function parseEngineMeta(value: unknown): EngineMeta {
     || value.capabilities[1] !== 'contract-validation'
     || value.capabilities[2] !== 'snapshot-storage'
     || value.storageReady !== true
-    || value.domainReady !== false) {
+    || value.domainReady !== false
+    || (value.privateProfile!==undefined && value.privateProfile!==true)) {
     throw new Error('The local engine returned an unsupported engine contract.');
   }
   return value as EngineMeta;
@@ -88,7 +90,7 @@ export function parseSnapshotCommitResponse(value: unknown): SnapshotCommitRespo
 
 export async function fetchEngineMeta(apiBasePath: string, signal?: AbortSignal): Promise<EngineMeta> {
   if (apiBasePath !== '/api') throw new Error('Only the same-origin engine API is supported.');
-  const response = await fetch(apiBasePath + '/engine/v1/meta', {
+  const response = await ownerFetch(apiBasePath + '/engine/v1/meta', {
     method: 'GET',
     cache: 'no-store',
     credentials: 'omit',
@@ -114,7 +116,7 @@ export async function commitSnapshot(
   rawSnapshot?: string,
 ): Promise<SnapshotCommitResponse> {
   if (apiBasePath !== '/api') throw new Error('Only the same-origin engine API is supported.');
-  const response = await fetch(apiBasePath + '/engine/v1/snapshots', {
+  const response = await ownerFetch(apiBasePath + '/engine/v1/snapshots', {
     method: 'POST',
     cache: 'no-store',
     credentials: 'omit',
@@ -142,7 +144,7 @@ export type ProjectionSummary = {
 };
 export async function buildProjection(apiBasePath: string, commit: SnapshotCommitResponse['result'], signal?: AbortSignal, previous?: ProjectionSummary): Promise<ProjectionSummary> {
   if (apiBasePath !== '/api') throw new Error('Only the same-origin engine API is supported.');
-  const response = await fetch(apiBasePath + (previous ? '/engine/v1/graph/rebuild' : '/engine/v1/graph/projection'), {
+  const response = await ownerFetch(apiBasePath + (previous ? '/engine/v1/graph/rebuild' : '/engine/v1/graph/projection'), {
     method:'POST', cache:'no-store', credentials:'omit', redirect:'error', signal,
     headers:{accept:'application/json','content-type':'application/json'},
     body:JSON.stringify({schema_version:1,tenant_id:commit.tenant_id,snapshot_id:commit.snapshot_id,snapshot_sha256:commit.snapshot_sha256,...(previous ? {edge_set_hash:previous.edge_set_hash,rebuild_ticket:previous.rebuild_ticket} : {})}),
@@ -169,7 +171,7 @@ export type RiskRanking = {weight_version:'privattice-risk-v1';status:'complete'
 export type PathQueryResult = {status:'complete'|'partial';claim:'potential_access_path';authoritative_access_decision:false;truncated:boolean;truncation_reason?:string;paths:PotentialPath[];expanded_vertices:number;examined_edges:number;cycle_report_truncated:boolean;ranking:RiskRanking};
 export async function queryPaths(apiBasePath:string,projection:ProjectionSummary,source:string,target:string,maxDepth:number,maxPaths:number,signal?:AbortSignal,maxExpanded=10000,deadlineMS=2000):Promise<PathQueryResult>{
   if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
-  const response=await fetch(apiBasePath+'/engine/v1/graph/paths',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,query:{source_entity_id:source,target_entity_id:target,max_depth:maxDepth,max_paths:maxPaths,max_expanded_vertices:maxExpanded,deadline_ms:deadlineMS}})});
+  const response=await ownerFetch(apiBasePath+'/engine/v1/graph/paths',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,query:{source_entity_id:source,target_entity_id:target,max_depth:maxDepth,max_paths:maxPaths,max_expanded_vertices:maxExpanded,deadline_ms:deadlineMS}})});
   const payload:unknown=await response.json();
   if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Path query failed.');
   if(!isRecord(payload)||payload.schema_version!==1||!isRecord(payload.result))throw new Error('Unsupported path result.');
@@ -208,7 +210,7 @@ export type ResolutionEvidence = {snapshot_id:string;snapshot_sha256:string;snap
 export type ConflictResolution = {status:'preferred'|'unresolved'|'consistent';policy_version:'privattice-source-precedence-v1';reason:string;preferred_effect?:'allow'|'deny';preferred_source?:string;resolution_sha256:string;evidence:ResolutionEvidence[];authorization_decision:false;inventory_mutated:false};
 export async function resolveConflict(apiBasePath:string,tenant:string,from:string,to:string,permission:string,precedence:string[],snapshots:ResolutionReference[],signal?:AbortSignal):Promise<ConflictResolution>{
   if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
-  const response=await fetch(apiBasePath+'/engine/v1/inventory/resolve',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:tenant,from,to,permission,policy_version:'privattice-source-precedence-v1',source_precedence:precedence,snapshots})});
+  const response=await ownerFetch(apiBasePath+'/engine/v1/inventory/resolve',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:tenant,from,to,permission,policy_version:'privattice-source-precedence-v1',source_precedence:precedence,snapshots})});
   const payload:unknown=await response.json();
   if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Resolution failed.');
   if(!isRecord(payload)||payload.schema_version!==1||payload.status!=='complete'||!isRecord(payload.result))throw new Error('Invalid resolution response.');
@@ -229,7 +231,7 @@ export type Reachability = {status:'complete'|'partial';truncation_reason?:strin
 export type SimulationResult = {schema_version:1;simulation_version:'privattice-edge-removal-v1';status:'complete'|'partial';truncation_reason?:string;claim:'hypothetical_potential_reachability';source_snapshot_digest:string;original_edge_set_hash:string;projected_edge_set_hash:string;source_entity_id:string;removed_relationship_ids:string[];before:Reachability;after:Reachability;changed_targets_known:boolean;lost_reachable_targets:string[];gained_reachable_targets:string[];source_snapshot_unchanged:true;authoritative_access_decision:false};
 export async function simulateRemoval(apiBasePath:string,projection:ProjectionSummary,source:string,removed:string[],depth:number,expanded:number,deadline:number,signal?:AbortSignal):Promise<SimulationResult>{
   if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
-  const response=await fetch(apiBasePath+'/engine/v1/graph/simulate',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,source_entity_id:source,removed_relationship_ids:removed,max_depth:depth,max_expanded_vertices:expanded,deadline_ms:deadline})});
+  const response=await ownerFetch(apiBasePath+'/engine/v1/graph/simulate',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,source_entity_id:source,removed_relationship_ids:removed,max_depth:depth,max_expanded_vertices:expanded,deadline_ms:deadline})});
   const payload:unknown=await response.json();
   if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Simulation failed.');
   if(!isRecord(payload)||payload.schema_version!==1||!isRecord(payload.result))throw new Error('Invalid simulation response.');
@@ -254,7 +256,7 @@ export type EdgeDelta = {edge:SemanticEdge;before:DiffEvidence|null;after:DiffEv
 export type SnapshotDiff = {diff_version:'privattice-semantic-diff-v1';added:EdgeDelta[];removed:EdgeDelta[];evidence_changed:EdgeDelta[];unchanged:number;semantic_changed:boolean;inventory_mutated:false;authorization_decision:false};
 export async function compareSnapshots(apiBasePath:string,tenant:string,before:ResolutionReference,after:ResolutionReference,signal?:AbortSignal):Promise<SnapshotDiff>{
  if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
- const response=await fetch(apiBasePath+'/engine/v1/inventory/diff',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:tenant,before,after})});
+ const response=await ownerFetch(apiBasePath+'/engine/v1/inventory/diff',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:tenant,before,after})});
  const payload:unknown=await response.json();
  if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Comparison failed.');
  if(!isRecord(payload)||payload.schema_version!==1||payload.status!=='complete'||!isRecord(payload.result))throw new Error('Invalid comparison.');
@@ -273,4 +275,20 @@ export async function compareSnapshots(apiBasePath:string,tenant:string,before:R
   }
  }
  return v as SnapshotDiff;
+}
+
+let ownerToken='';
+export function clearOwnerToken(){ownerToken='';}
+export async function ownerFetch(path:string,options:RequestInit={}):Promise<Response>{
+ if(!path.startsWith('/api/engine/v1/'))throw new Error('Only the same-origin engine API is supported.');
+ const headers=new Headers(options.headers);
+ if(ownerToken)headers.set('authorization','Bearer '+ownerToken);
+ return fetch(path,{...options,headers,credentials:'omit',cache:'no-store',redirect:'error'});
+}
+export async function authenticateOwner(token:string):Promise<void>{
+ if(!/^[a-f0-9]{64}$/.test(token))throw new Error('Enter the 64-character local owner credential.');
+ const response=await fetch('/api/engine/v1/auth/session',{method:'GET',cache:'no-store',credentials:'omit',redirect:'error',headers:{accept:'application/json',authorization:'Bearer '+token}});
+ const result:unknown=await response.json();
+ if(!response.ok||!isRecord(result)||result.schema_version!==1||result.authenticated!==true)throw new Error('Local owner authentication failed or expired.');
+ ownerToken=token;
 }

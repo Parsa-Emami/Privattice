@@ -10,6 +10,7 @@ import (
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+ privateapi "github.com/Parsa-Emami/Privattice/internal/http"
 	"github.com/Parsa-Emami/Privattice/internal/inventory"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
@@ -26,6 +27,7 @@ func diffHandler(store storage.Store,slots chan struct{})http.HandlerFunc{
 		var req inventory.DiffRequest
 		if issue:=importer.CheckJSON(ctx,raw,req);issue!=nil{if ctx.Err()!=nil{reject(408,"DIFF_DEADLINE_OR_CANCELLED");return};reject(400,issue.Code);return}
 		if err:=json.Unmarshal(raw,&req);err!=nil{reject(400,"DIFF_INVALID_REQUEST");return}
+		if !privateapi.Allowed(r.Context(),req.TenantID){reject(403,"PRIVATE_TENANT_FORBIDDEN");return}
 		result,err:=inventory.CompareSnapshots(ctx,store,req)
 		if err!=nil{
 			var resolution *inventory.DiffError

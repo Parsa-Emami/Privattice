@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "2d37f19ad81d4042a5e198ab6bac3a6adf3e0ae3",
-  "scope": "C18 exact-source evidence; C17 merged",
+  "base_commit": "1eaeeb128f2c4fd4e33ccf3dbfa56bf6dcfb3e54",
+  "scope": "C19 exact-source evidence; C18 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -21,7 +21,8 @@
     "C15",
     "C16",
     "C17",
-    "C18"
+    "C18",
+    "C19"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -38,22 +39,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C18.json",
-  "final_source_identity": "sha256:a5f4942c9f5caa69312121bee9db8c22245f88eb0138e5c5657287343962939f",
+  "validation_results": "docs/evidence/C19.json",
+  "final_source_identity": "sha256:7e1f75f0931d224968e3c0552d24a345bd7184d31f6e627e922d3e74d9893c63",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C19",
-  "next_command": "npm run plan -- show C19",
-  "continuation": "C18 source verified; evidence registered, final metadata CI/merge pending.",
+  "next_task": "C20",
+  "next_command": "npm run plan -- show C20",
+  "continuation": "C19 exact-source CI passed and evidence registered; metadata CI and merge pending.",
   "blockers": [
-    "C18 metadata CI/merge pending",
-    "C19/C27/C28 pending"
+    "C19 metadata CI/merge pending",
+    "C20 acceptance pending",
+    "C27/C28 pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C18.json"
+    "docs/evidence/C19.json"
   ]
 }

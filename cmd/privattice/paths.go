@@ -11,6 +11,7 @@ import (
 
 	"github.com/Parsa-Emami/Privattice/internal/graph"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+ privateapi "github.com/Parsa-Emami/Privattice/internal/http"
 	"github.com/Parsa-Emami/Privattice/internal/risk"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
@@ -36,6 +37,7 @@ func pathsHandler(store storage.Store,slots chan struct{})http.HandlerFunc{
 		if issue:=importer.CheckJSON(ctx,raw,req);issue!=nil{if ctx.Err()!=nil{reject(408,"GRAPH_DEADLINE_OR_CANCELLED");return};reject(400,issue.Code);return}
 		if err:=json.Unmarshal(raw,&req);err!=nil||req.SchemaVersion!=1||!projectionID.MatchString(req.TenantID)||!projectionID.MatchString(req.SnapshotID)||!projectionDigest.MatchString(req.SnapshotSHA256)||!projectionDigest.MatchString(req.EdgeSetHash)||!projectionID.MatchString(req.Query.SourceEntityID)||!projectionID.MatchString(req.Query.TargetEntityID){reject(400,"GRAPH_INVALID_REQUEST");return}
 		if err:=req.Query.Validate();err!=nil{reject(422,err.Error());return}
+		if !privateapi.Allowed(r.Context(),req.TenantID){reject(403,"PRIVATE_TENANT_FORBIDDEN");return}
 		queryCtx,queryCancel:=context.WithTimeout(ctx,time.Duration(req.Query.DeadlineMS)*time.Millisecond);defer queryCancel()
 		stored,err:=store.Load(queryCtx,req.TenantID,req.SnapshotID)
 		if err!=nil{switch{case errors.Is(err,storage.ErrNotFound):reject(404,"SNAPSHOT_NOT_FOUND");case errors.Is(err,context.DeadlineExceeded)||errors.Is(err,context.Canceled):reject(408,"GRAPH_DEADLINE_OR_CANCELLED");default:reject(503,"STORAGE_UNAVAILABLE")};return}
