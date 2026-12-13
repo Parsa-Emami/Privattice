@@ -394,14 +394,26 @@
       "deliverables": [
         "docs/architecture/STORAGE_PROOF.md",
         "internal/storage/adapter.go",
-        "tests/storage_test.go"
+        "internal/storage/adapter_test.go",
+        "tests/storage_test.go",
+        "contracts/storage-commit.schema.json",
+        "contracts/storage-result.schema.json"
       ],
       "verification": [
-        "npm run validate:plan — All task/dependency/resource/reference/evidence metadata validates; no runtime capability inferred.",
-        "go test ./... — C03 creates this engine test command in the same commit; C06 adds CI/integration collection. Pass the actual C05 acceptance and negative cases on the selected engine; shell-only tests cannot certify this task."
+        "npm run validate:plan — Validates task/dependency/resource/reference/evidence metadata.",
+        "npm run test:engine — Runs go mod verify and go test ./... for the actual Go engine and storage.",
+        "npm test — Runs Node regression and actual-engine contract integration tests.",
+        "npm run test:browser — Verifies explicit browser validation and durable local snapshot commit.",
+        "npm run test:clone — Proves clean clone, setup, start, health, validation, durable commit, replay and graceful shutdown.",
+        "npm run doctor — Verifies pinned tools, engine build and storage-backed readiness."
       ],
       "acceptance": [
-        "Use ADR-0003 storage ports, a bounded single writer, atomic visible state, stable operation IDs and tested interrupted/disk-full/replay recovery. No database schema, migration, .env or Dockerfile changes."
+        "ADR-0003 storage port, single writer, bounded queue, immutable staged/hash-checked snapshot objects, atomic versioned manifest publication, directory flush and acknowledgement only after commit.",
+        "Stable tenant-scoped operation IDs with replay-safe results and immutable snapshot IDs.",
+        "Verified restart recovery and interrupted-write behavior; injected ENOSPC never publishes partial authority.",
+        "Corrupt or missing authoritative bytes fail closed. Orphan files are never treated as accepted state.",
+        "Real browser and clean-clone flow can validate, explicitly save and retry a snapshot through the local loopback engine.",
+        "No database schema, migration, .env or Dockerfile changes."
       ],
       "evidence_path": "docs/evidence/C05.json",
       "rollback": "Revert the isolated source change when no incompatible data was accepted. Otherwise retain the latest valid bytes/export and compatible reader, and use tested forward repair; never overwrite newer accepted state with an old backup.",
@@ -415,7 +427,7 @@
         "plans/project-state.json"
       ],
       "before": "Entry requirement: verified C04 evidence. Preserve its demonstrated behavior; inspect actual source and any recorded blockers before editing.",
-      "after": "Use ADR-0003 storage ports, a bounded single writer, atomic visible state, stable operation IDs and tested interrupted/disk-full/replay recovery. No database schema, migration, .env or Dockerfile changes.",
+      "after": "C05 adds a recoverable local authoritative file adapter, a bounded single writer, atomic manifest publication, tenant-scoped idempotency and a real local snapshot commit workflow. It remains validation/import plus durable snapshot storage only; graph analysis and simulation remain pending.",
       "resources": {
         "hardware": {
           "vcpu": 2,
@@ -431,23 +443,33 @@
         ],
         "fixture": {
           "path": "tests/fixtures/privattice/C05/",
-          "status": "planned; implement positive, negative and expected-output fixtures in this task",
+          "status": "repository-authored synthetic fixtures are implemented in this task and hash-pinned in the C05 manifest",
           "provenance": "repository-authored synthetic data or explicitly licensed upstream data"
         },
         "licenses": "Apache-2.0 project source; pin and inventory every shipped upstream library/provider/grammar/rule/dataset license. Unknown/restricted required resources block release."
       },
       "negative_cases": [
-        "Missing/expired/replayed identity and an unrelated owner/object scope fail before sensitive side effects.",
-        "A forged header, widened path/provider permission or unavailable identity provider cannot authorize a sensitive action.",
-        "No authority only in graph"
+        "Same operation ID with identical bytes is replayed without incrementing the revision; the same ID with different bytes returns conflict.",
+        "Same tenant/snapshot ID with different bytes returns conflict; a different tenant cannot read or overwrite the snapshot.",
+        "ENOSPC during object staging or manifest staging leaves the previous manifest unchanged and the attempted snapshot invisible; a later retry can succeed.",
+        "Process termination before manifest publication leaves an orphan object that recovery removes; termination after manifest rename recovers the complete committed snapshot.",
+        "Corrupt manifest/object, missing reference, symlinked storage entry or active writer lock prevents readiness.",
+        "A full bounded writer queue returns a retryable error without unbounded goroutines or memory growth.",
+        "Unknown request fields, client-supplied storage paths and invalid operation IDs are rejected before durable side effects.",
+        "Only a valid manifest reference makes a snapshot authoritative; a graph or orphan object cannot create authority.",
+        "Duplicate JSON object keys and nesting deeper than 64 levels are rejected before typed request validation."
       ],
       "implementation_steps": [
-        "Inspect the actual implementation, source/locks and verified dependencies for C05; preserve accepted existing behavior.",
-        "Define the versioned positive and negative inventory-snapshot fixtures and expected error/result semantics under tests/fixtures/privattice/C05/.",
-        "Implement: Use ADR-0003 storage ports, a bounded single writer, atomic visible state, stable operation IDs and tested interrupted/disk-full/replay recovery. No database schema, migration, .env or Dockerfile changes.",
-        "Change the listed exact targets and wire the actual typed outcome into the supported browser/engine workflow. Keep domain facts, validation, storage/provider adapters and UI separate.",
-        "Add regression/integration coverage for every acceptance and negative case; real storage/provider/security boundaries cannot be verified only with mocks.",
-        "Run the labeled verification commands; record exact source, fixture license/hash, tool/provider versions, command exits and observed results in docs/evidence/C05.json. Update progress only when the whole task is genuinely verified."
+        "Inspect C01-C04 source, evidence, locks and tests; preserve the validated behavior and keep historical evidence source-bound.",
+        "Define positive, tenant-mismatch, invalid-operation-ID and unknown-field synthetic commit fixtures with Apache-2.0 provenance and exact SHA-256 hashes.",
+        "Implement a storage port and Linux file adapter using immutable content-addressed objects and one versioned manifest with tenant-scoped snapshots and idempotency records.",
+        "Enforce one process writer using an OS file lock and one bounded in-process writer queue (capacity four).",
+        "Stage and hash-check snapshot bytes, fsync the object, atomically publish it, fsync the object directory, then stage/fsync/atomically rename the manifest and fsync the root directory before acknowledging. Bound total startup recovery to 30 seconds.",
+        "Persist operation ID, tenant, snapshot digest, revision and timestamp in the same manifest publication; implement deterministic replay and immutable snapshot conflicts.",
+        "On startup verify canonical manifest checksum, every referenced object and domain invariant; remove orphan staging/object files and fail closed on corruption, symlinks or lock contention.",
+        "Add strict POST-only JSON same-origin snapshot commit route, server-owned storage path and explicit browser save/retry action using a stable operation ID.",
+        "Test actual storage, restart/restore, process interruption, injected ENOSPC, replay/conflict, tenant isolation, queue saturation, corruption and lock exclusion.",
+        "Run all plan, Go, Node, browser, clone and doctor checks; bind docs/evidence/C05.json to the tested source identity and distinguish injected ENOSPC from physical disk-full."
       ],
       "verification_commands": [
         {
@@ -457,10 +479,34 @@
           "expected": "All task/dependency/resource/reference/evidence metadata validates; no runtime capability inferred."
         },
         {
-          "command": "go test ./...",
-          "available_now": false,
+          "command": "npm run test:engine",
+          "available_now": true,
           "introduced_by": "C03",
-          "expected": "C03 creates this engine test command in the same commit; C06 adds CI/integration collection. Pass the actual C05 acceptance and negative cases on the selected engine; shell-only tests cannot certify this task."
+          "expected": "go mod verify and go test ./... pass for the actual Go engine, file store, interruption, replay and recovery tests."
+        },
+        {
+          "command": "npm test",
+          "available_now": true,
+          "introduced_by": "C04",
+          "expected": "Node regressions and actual Go-engine contract integration tests pass."
+        },
+        {
+          "command": "npm run test:browser",
+          "available_now": true,
+          "introduced_by": "web-foundation",
+          "expected": "Browser explicitly validates and commits a snapshot through the same-origin API."
+        },
+        {
+          "command": "npm run test:clone",
+          "available_now": true,
+          "introduced_by": "C03",
+          "expected": "A real clean clone sets up, starts, validates, commits, replays and shuts down cleanly."
+        },
+        {
+          "command": "npm run doctor",
+          "available_now": true,
+          "introduced_by": "C03",
+          "expected": "Pinned tools, engine binary and storage-backed readiness are verified."
         }
       ],
       "stop_conditions": [

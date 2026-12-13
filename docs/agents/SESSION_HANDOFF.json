@@ -1,18 +1,19 @@
 {
   "project": "Privattice",
-  "date": "2026-12-10",
-  "base_commit": "7fc2d2f93b5df300bfefa917b35b587a07ba5706",
-  "scope": "C01, C02, C03 and C04 are verified within their documented scopes. C04 adds typed versioned inventory-snapshot validation only; it does not import, persist, query or project a graph. C05 is the next task.",
+  "date": "2026-12-13",
+  "base_commit": "bbcf79df7390551f747ef7431010aee886449751",
+  "scope": "C05 verified on tested head; C01-C04 merged, C05 PR #19 still open.",
   "core_tasks_verified": [
     "C01",
     "C02",
     "C03",
-    "C04"
+    "C04",
+    "C05"
   ],
   "commands": [
     "npm ci --ignore-scripts",
     "npm run validate:plan",
-    "node scripts/verify-reference.mjs",
+    "npm run verify:reference",
     "npm run verify:c03-fixtures",
     "python3 scripts/source_identity.py",
     "npm run setup -- --skip-install",
@@ -24,14 +25,22 @@
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C04.json",
-  "final_source_identity": "sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5 (computed by web-foundation CI on 7fc2d2f93b5df300bfefa917b35b587a07ba5706).",
+  "validation_results": "docs/evidence/C05.json",
+  "final_source_identity": "sha256:b0c3d91c627fd8963562888fe7fcedcc6232ee1e7a1a600f1eb5f7d9997f17ca",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C05",
-  "next_command": "npm run plan -- show C05",
-  "continuation": "C01–C04 are verified within scope; C02 PR #14 merged. C03 PR #15 remains open on main; C04 PR #18 is stacked on work/c03-local-engine-runtime and remains open. C04 tested commit 7fc2d2f93b5df300bfefa917b35b587a07ba5706 has source identity sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5. CI: plan-consistency #48483005151, contracts #48483003946, resource-lock #48483003926, web-foundation #48483003916 — all PASS. Go tests pass; 40/40 Node tests and 2/2 browser tests pass; clean clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful shutdown passes. The engine remains validation-only; no persistence, graph projection or core readiness. Next implement C05 recoverable local authoritative storage.",
+  "next_task": "C06",
+  "next_command": "npm run plan -- show C06",
+  "continuation": "C05 all four CI workflows pass on bbcf79df; 48 Node, 2 browser, real clean clone durable commit and replay. Record source-bound evidence; C06 may proceed. C05 PR #19 remains open until evidence commit CI and merge. No core readiness.",
   "blockers": [
-    "C05 recoverable local authoritative storage, atomic writes and replay/interruption recovery are not yet implemented."
+    "C05 evidence commit CI and merge pending.",
+    "C06 implementation and acceptance pending."
+  ],
+  "changed_paths": [
+    "plans/progress.json",
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C05.json"
   ]
 }

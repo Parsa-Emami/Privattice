@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.inventory-snapshot.commit.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "limits": {
+    "max_request_bytes": 16777216,
+    "max_snapshot_bytes": 15728640,
+    "max_store_bytes": 268435456,
+    "max_snapshots": 10000,
+    "max_operations": 10000,
+    "writer_queue_capacity": 4
+  },
+  "fixtures": [
+    {
+      "id": "positive",
+      "path": "tests/fixtures/privattice/C05/commit-positive.json",
+      "sha256": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "description": "Valid synthetic tenant-scoped snapshot for durable commit.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "tenant-mismatch",
+      "path": "tests/fixtures/privattice/C05/commit-tenant-mismatch.json",
+      "sha256": "sha256:959ee1a077ee4fc8e7394a0500d482083f9d56f9c181f69446dbba3a92585c2d",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "TENANT_SCOPE_MISMATCH"
+      ],
+      "description": "Cross-tenant entity is rejected before a storage write.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "invalid-request-id",
+      "path": "tests/fixtures/privattice/C05/commit-invalid-request-id.json",
+      "sha256": "sha256:1f46a772aedfb929209f825978e1c60fb924094c567f5fe5af416393f0534499",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "REQUEST_ID_INVALID"
+      ],
+      "description": "Overlong operation identifiers are rejected and are not echoed.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    },
+    {
+      "id": "unknown-field",
+      "path": "tests/fixtures/privattice/C05/commit-unknown-field.json",
+      "sha256": "sha256:efaefbe2f2163a1f031df4f98a3fe9bc94dcf47f18cd50df731b3920ee19c735",
+      "expected_status": 400,
+      "expected_error_codes": [
+        "UNKNOWN_FIELD"
+      ],
+      "description": "Client-supplied storage paths are rejected as unknown contract fields.",
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic data"
+    }
+  ]
+}

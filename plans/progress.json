@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "ENGINE_HEALTH_VERIFIED",
+  "readiness": "LOCAL_STORAGE_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -42,10 +42,12 @@
     },
     {
       "id": "C05",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C05.json"
+      ],
+      "source_identity": "sha256:b0c3d91c627fd8963562888fe7fcedcc6232ee1e7a1a600f1eb5f7d9997f17ca",
+      "notes": "VERIFIED on bbcf79df: all four CI workflows PASS, Go tests pass, 48/48 Node, 2/2 browser, real clone durable commit/replay pass. Linux local filesystem; ENOSPC simulated; no graph, multi-user authorization or core readiness. Web-only packaging reports source dirty=true; not release proof."
     },
     {
       "id": "C06",

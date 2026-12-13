@@ -50,3 +50,10 @@ The engine enforces the body limit before decoding and checks request cancellati
 ## Security and product boundary
 
 The engine binds only to numeric loopback. The browser reaches it through a same-origin allowlisted route. No CORS wildcard, remote upstream, provider daemon, database, migration, .env or Dockerfile is introduced. The validator does not treat a graph as authority and does not create or persist a graph. Inventory import, durable storage, path analysis and remediation remain later phases.
+
+
+## Durable snapshot commit (C05)
+
+The optional local persistence contract is defined by `storage-commit.schema.json` and `storage-result.schema.json`. It accepts a strict v1 envelope containing a stable tenant-scoped `request_id` and the same inventory snapshot contract. It is served only by the loopback engine at `POST /api/v1/snapshots` and through the allowlisted same-origin route `POST /api/engine/v1/snapshots`.
+
+The commit route revalidates all snapshot invariants before writing. A successful response means the immutable snapshot object and versioned authoritative manifest were durably published; `persisted=true` and `graph_projection_created=false`. Reuse the exact same request ID and payload after timeout or uncertain commit. The manifest is authoritative; orphan objects are not. See [STORAGE_PROOF.md](../docs/architecture/STORAGE_PROOF.md).
