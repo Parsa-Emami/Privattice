@@ -45,6 +45,16 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   expect(commitUrl.pathname).toBe('/api/engine/v1/snapshots');
   expect(errors).toEqual([]);
 });
+test('C07 preserves uploaded duplicate keys and rejects them before save', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByLabel('Engine status')).toContainText('Engine ready');
+  const source = await readFile(new URL('../fixtures/privattice/C03/snapshot-positive.json', import.meta.url), 'utf8');
+  const duplicate = source.replace('"schema_version": 1', '"schema_version": 1, "schema_version": 1');
+  await page.getByLabel('Choose JSON file').setInputFiles({ name: 'duplicate.json', mimeType: 'application/json', buffer: Buffer.from(duplicate) });
+  await page.getByRole('button', { name: 'Validate snapshot with local engine' }).click();
+  await expect(page.locator('.validation-result')).toContainText('DUPLICATE_JSON_KEY');
+  await expect(page.getByRole('button', { name: 'Save validated snapshot locally' })).toHaveCount(0);
+});
 test('configuration failure blocks workspace startup', async ({ page }) => {
   await page.route('**/runtime-config.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"engineEnabled":true}' }));
   await page.goto('/');

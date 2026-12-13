@@ -78,6 +78,16 @@ test('roadmap rejects absent resources, escaping paths and unproved completion',
   unsafeFixture[0].commits[6].resources.fixture.path = '../escape';
   assert.ok(validate(...unsafeFixture).some(error => error.includes('unsafe')));
   const fake = structuredClone(values);
+  // Explicitly remove proof: the fixture must remain invalid even after C07 is verified.
   fake[1].commits[6].status = 'verified';
-  assert.ok(validate(...fake).some(error => error.includes('unproved')));
+  fake[1].commits[6].source_identity = null;
+  fake[1].commits[6].evidence = [];
+  assert.ok(validate(...fake).some(error => error.includes('C07: unproved')));
+  // A verified task must also fail if a required dependency is not verified.
+  const brokenDependency = structuredClone(values);
+  brokenDependency[1].commits[6].status = 'verified';
+  brokenDependency[1].commits[6].source_identity = 'sha256:' + 'a'.repeat(64);
+  brokenDependency[1].commits[6].evidence = ['docs/evidence/C07.json'];
+  brokenDependency[1].commits[5].status = 'planned';
+  assert.ok(validate(...brokenDependency).some(error => error.includes('C07: unproved')));
 });

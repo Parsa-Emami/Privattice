@@ -10,7 +10,7 @@ export const required = Object.freeze({
   'cmd/privattice': ['TestEngineMetadataAdvertisesContractValidation','TestSnapshotStorageMetadataAndCommitRoute','TestGracefulShutdownClosesTheListener'],
   'internal/contracts': ['TestPositiveSnapshotFixtureIsAcceptedForValidationOnly','TestCompatibilityAndSemanticFixtures','TestCancellationAndDeadlineAreTypedAndRetryable'],
   'internal/storage': ['TestFileStoreCommitReplayConflictsAndTenantIsolation','TestDiskFullDoesNotPublishVisibleStateAndRetrySucceeds','TestRecoveryAfterAbruptProcessInterruption','TestCorruptManifestAndObjectsFailClosed'],
-  'tests': ['TestC05PublicStoreAPICommitsAndRestoresARealSnapshot','TestC06FixtureHashes','TestC06RuntimeRecoveryPreservesAuthority','TestC06ModifiedObjectFailsClosed','TestC06OrphanIsNotAuthority'],
+  'tests': ['TestC05PublicStoreAPICommitsAndRestoresARealSnapshot','TestC06FixtureHashes','TestC06RuntimeRecoveryPreservesAuthority','TestC06ModifiedObjectFailsClosed','TestC06OrphanIsNotAuthority','TestC07FixtureHashes','TestC07VersionedParserRejectsUnsupportedInput','TestC07RejectedAndInterruptedImportPreservesAuthority','TestC07ValidationRouteRejectsDuplicateAndUnsupportedSource'],
 });
 export function collectEngineTests(output) {
   const packages = new Map();

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
+	"github.com/Parsa-Emami/Privattice/internal/importer"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
 
@@ -88,7 +89,7 @@ func contractValidationHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnsupportedMediaType, contracts.FailureResponse(nil, "CONTENT_TYPE_UNSUPPORTED", "", "Content-Type must be application/json.", false), false)
 		return
 	}
-	response, status := contracts.Process(r.Context(), r.Body)
+	response, status := importer.Process(r.Context(), r.Body)
 	writeJSON(w, status, response, false)
 }
 

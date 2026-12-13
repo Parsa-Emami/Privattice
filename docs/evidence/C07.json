@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C07",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Strict typed JSON inventory v1 import, supported source types, raw browser JSON preservation, invalid input and client path rejection, actual store cancellation/retry and prior authority preservation.",
+  "tested_commit": "eb5bc7e8a12a848608b5f0509884227904e9b112",
+  "ci_checkout_commit": "f59497269285e09081a825182d540597cb3ed44a",
+  "source_tree_sha": "069b9a19b2ddd58dd79616555b55d95d0f065360",
+  "source_identity": "sha256:9d888440d1b00a4d17d11d71c34e91cf5175cdfc6b494ca0095f0de4d3c964bd",
+  "source_identity_method": "Both CI jobs printed matching source identity; clean clone staged tree matched PR head.",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C07/manifest.json"
+  },
+  "fixture_hashes": {
+    "positive": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+    "tenant-mismatch": "sha256:959ee1a077ee4fc8e7394a0500d482083f9d56f9c181f69446dbba3a92585c2d",
+    "invalid-request-id": "sha256:1f46a772aedfb929209f825978e1c60fb924094c567f5fe5af416393f0534499",
+    "unknown-field": "sha256:efaefbe2f2163a1f031df4f98a3fe9bc94dcf47f18cd50df731b3920ee19c735"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:9d888440d1b00a4d17d11d71c34e91cf5175cdfc6b494ca0095f0de4d3c964bd",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "four tested Go packages passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached race tests passed; C07 required parser, fixture, interrupted import and validation tests collected",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "51/51 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "3/3 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true, stagedTree=069b9a19b2ddd58dd79616555b55d95d0f065360, durableSnapshotCommit=true, idempotentReplay=true",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run package:web",
+      "output": "success; source dirty=true; engineReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 49071582011,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071582011"
+    },
+    {
+      "name": "contracts",
+      "run_id": 49071581970,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071581970"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49071581910,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071581910"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49071581919,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071581919"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49071581977,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071581977"
+    }
+  ],
+  "results": {
+    "parser_negative_cases": "PASS malformed, version, source, column, duplicate, required, oversized, invalid UTF-8, traversal",
+    "path_rejection": "PASS client path rejected; no dereference",
+    "interrupted_import": "PASS cancelled operation invisible and repeat/replay preserves accepted state",
+    "go_race": "PASS",
+    "node": "51/51 PASS",
+    "browser": "3/3 PASS",
+    "clean_clone": "PASS",
+    "graph_authority": false
+  },
+  "limitations": [
+    "JSON v1 only; no CSV/cloud adapters",
+    "Browser submits file content; cannot attest local OS symlink identity",
+    "No production authentication or graph authority",
+    "Web package source dirty=true, not release proof",
+    "Review follow-ups: enforce raw snapshot size consistently on direct commit and propagate parsing context; C08 regression required."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}

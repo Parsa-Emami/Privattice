@@ -100,10 +100,18 @@ export async function fetchEngineMeta(apiBasePath: string, signal?: AbortSignal)
   return parseEngineMeta(await response.json());
 }
 
+// Preserve the uploaded JSON bytes (including duplicate keys) for engine validation.
+export function serializeInventoryRequest(header: Record<string, unknown>, source: string): string {
+  const value: unknown = JSON.parse(source);
+  if (!isRecord(value) || Object.hasOwn(header, 'snapshot')) throw new Error('Expected one inventory JSON object.');
+  return JSON.stringify(header).slice(0, -1) + ',"snapshot":' + source + '}';
+}
+
 export async function commitSnapshot(
   apiBasePath: string,
   request: SnapshotCommitRequest,
   signal?: AbortSignal,
+  rawSnapshot?: string,
 ): Promise<SnapshotCommitResponse> {
   if (apiBasePath !== '/api') throw new Error('Only the same-origin engine API is supported.');
   const response = await fetch(apiBasePath + '/engine/v1/snapshots', {
@@ -112,7 +120,9 @@ export async function commitSnapshot(
     credentials: 'omit',
     redirect: 'error',
     headers: { accept: 'application/json', 'content-type': 'application/json' },
-    body: JSON.stringify(request),
+    body: rawSnapshot === undefined ? JSON.stringify(request) : serializeInventoryRequest({
+      schema_version: request.schema_version, api_version: request.api_version, request_id: request.request_id,
+    }, rawSnapshot),
     signal,
   });
   const payload: unknown = await response.json();

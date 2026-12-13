@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "ENGINE_INTEGRATION_VERIFIED",
+  "readiness": "VERSIONED_IMPORT_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -60,10 +60,12 @@
     },
     {
       "id": "C07",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C07.json"
+      ],
+      "source_identity": "sha256:9d888440d1b00a4d17d11d71c34e91cf5175cdfc6b494ca0095f0de4d3c964bd",
+      "notes": "VERIFIED on eb5bc7e8: all five workflows PASS; uncached Go race, 51 Node, 3 browser, clean clone and real storage cancellation/replay. JSON v1 only; no graph. Review follow-up direct raw size/context hardening in C08."
     },
     {
       "id": "C08",

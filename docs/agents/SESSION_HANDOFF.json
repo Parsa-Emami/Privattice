@@ -1,15 +1,16 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "4074fed9f31afe1b2a68f2f4e0f7144c22699a24",
-  "scope": "C06 source-bound verification",
+  "base_commit": "eb5bc7e8a12a848608b5f0509884227904e9b112",
+  "scope": "C07 CI verification and C05/C06 merge review",
   "core_tasks_verified": [
     "C01",
     "C02",
     "C03",
     "C04",
     "C05",
-    "C06"
+    "C06",
+    "C07"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -20,29 +21,29 @@
     "npm run setup -- --skip-install",
     "npm run doctor",
     "npm run test:engine",
-    "npm run test:engine:ci -- \"$RUNNER_TEMP/runtime-evidence.json\"",
+    "npm run test:engine:ci",
     "npm run build",
     "npm test",
     "npm run test:browser",
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C06.json",
-  "final_source_identity": "sha256:546909e6508b48b9cd5ea5065ad4e5bfd99be76aad59a6483cc7aa20f5fcee17",
+  "validation_results": "docs/evidence/C07.json",
+  "final_source_identity": "sha256:9d888440d1b00a4d17d11d71c34e91cf5175cdfc6b494ca0095f0de4d3c964bd",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C07",
-  "next_command": "npm run plan -- show C07",
-  "continuation": "C06 all five CI pass on 4074fed9; C07 dependency verified. PRs 19 and 20 remain open. No core readiness.",
+  "next_task": "C08",
+  "next_command": "npm run plan -- show C08",
+  "continuation": "C05 and C06 merged to main; C07 passes all five CI on eb5bc7e8; metadata proof committed. C08 review follow-up direct raw snapshot size/context consistency and normalization. C07 final metadata CI/merge pending.",
   "blockers": [
-    "C05/C06 merge pending",
-    "C07 acceptance pending"
+    "C07 evidence commit CI pending",
+    "C08 acceptance pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C06.json"
+    "docs/evidence/C07.json"
   ]
 }

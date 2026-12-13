@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
+	"github.com/Parsa-Emami/Privattice/internal/importer"
 )
 
 const (
@@ -246,6 +247,9 @@ func DecodeCommitRequest(reader io.Reader) (CommitRequest, error) {
 	if err := decoder.Decode(&trailing); err != io.EOF {
 		return CommitRequest{}, &DecodeError{Code: "INVALID_JSON", Message: "Request must contain exactly one JSON object."}
 	}
+	if e := importer.CheckJSON(context.Background(), raw, request); e != nil {
+		return CommitRequest{}, &DecodeError{Code: e.Code, Message: e.Message}
+	}
 	return request, nil
 }
 
@@ -266,7 +270,11 @@ func ValidateCommitRequest(ctx context.Context, request CommitRequest) []contrac
 	if !operationIDPattern.MatchString(request.RequestID) {
 		add("REQUEST_ID_INVALID", "/request_id", "request_id must be a non-empty stable ASCII identifier of at most 64 characters.")
 	}
-	issues = append(issues, contracts.ValidateSnapshot(ctx, request.Snapshot)...)
+	snapshotIssues := contracts.ValidateSnapshot(ctx, request.Snapshot)
+	issues = append(issues, snapshotIssues...)
+	if len(snapshotIssues) == 0 {
+		issues = append(issues, importer.ValidateSource(request.Snapshot)...)
+	}
 	sort.SliceStable(issues, func(i, j int) bool {
 		if issues[i].Path == issues[j].Path {
 			return issues[i].Code < issues[j].Code
