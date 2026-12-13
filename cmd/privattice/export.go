@@ -15,7 +15,9 @@ import (
  privateapi "github.com/Parsa-Emami/Privattice/internal/http"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
-func reportHandler(store storage.Store,slots chan struct{})http.HandlerFunc{
+func reportHandler(store storage.Store,slots chan struct{})http.HandlerFunc{return exportHandler(store,slots,false)}
+func redactedReportHandler(store storage.Store,slots chan struct{})http.HandlerFunc{return exportHandler(store,slots,true)}
+func exportHandler(store storage.Store,slots chan struct{},redacted bool)http.HandlerFunc{
 	return func(w http.ResponseWriter,r *http.Request){
 		reject:=func(status int,code string){writeJSON(w,status,map[string]any{"schema_version":1,"status":"rejected","result":nil,"error":code},r.Method==http.MethodHead)}
 		if r.Method!=http.MethodPost{w.Header().Set("Allow","POST");reject(405,"METHOD_NOT_ALLOWED");return}
@@ -31,7 +33,8 @@ func reportHandler(store storage.Store,slots chan struct{})http.HandlerFunc{
 		if err:=req.Query.Validate();err!=nil{reject(422,err.Error());return}
 		if !privateapi.Allowed(r.Context(),req.TenantID){reject(403,"PRIVATE_TENANT_FORBIDDEN");return}
 
-  bundle,err:=report.Build(ctx,store,req)
+  buildReport:=report.Build;if redacted{buildReport=report.BuildRedacted}
+  bundle,err:=buildReport(ctx,store,req)
   if err!=nil{
    var build *graph.BuildError
    switch{

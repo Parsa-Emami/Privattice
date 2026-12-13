@@ -459,6 +459,12 @@ linuxOnly('C19 private engine and web proxy reject unauthorized access and prese
   assert.equal((await post(local.webAddress,prefix+'/export/analysis',q)).status,401);
   assert.equal((await post(local.engineAddress,'/api/v1/export/analysis',q)).status,401);
   assert.equal((await post(local.webAddress,prefix+'/export/analysis',{...q,tenant_id:'tenant:other'},token)).status,403);
+  assert.equal((await post(local.webAddress,prefix+'/export/redacted',q)).status,401);
+  assert.equal((await post(local.engineAddress,'/api/v1/export/redacted',q)).status,401);
+  assert.equal((await post(local.webAddress,prefix+'/export/redacted',{...q,tenant_id:'tenant:other'},token)).status,403);
+  const redacted=await post(local.webAddress,prefix+'/export/redacted',q,token);assert.equal(redacted.status,200);const redactedBundle=(await redacted.json()).result;
+  assert.equal(redactedBundle.payload_sha256,'sha256:'+createHash('sha256').update(redactedBundle.payload_json).digest('hex'));
+  assert.equal(redactedBundle.payload_json.includes(receipt.snapshot_sha256),false);assert.equal(redactedBundle.payload_json.includes('principal:alice'),false);
   const exported=await post(local.webAddress,prefix+'/export/analysis',q,token);assert.equal(exported.status,200);const exportBundle=(await exported.json()).result;
   assert.equal(JSON.parse(exportBundle.payload_json).analysis.snapshot_sha256,receipt.snapshot_sha256);
   const paths=await post(local.webAddress,prefix+'/graph/paths',q,token);assert.equal(paths.status,200);const found=(await paths.json()).result;assert.equal(found.paths.length,1);assert.equal(found.authoritative_access_decision,false);

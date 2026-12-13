@@ -220,10 +220,10 @@
     },
     {
       "id": "C25",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Engine-side allowlisted pseudonymized report, per-export random HMAC aliases, relation consistency, no key/mapping/raw digests, real storage/HTTP and keyboard browser tests. C24 dependency and exact C25 CI pending."
     },
     {
       "id": "C26",

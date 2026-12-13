@@ -344,3 +344,40 @@ export async function exportAnalysis(apiBasePath:string,projection:ProjectionSum
  if(!ids.has(query.source_entity_id)||!ids.has(query.target_entity_id)||analysis.cycle_edges_ignored_for_revisit.some(id=>!edges.has(id)))throw new Error('Missing report evidence.');
  return {bundle:{schema_version:1,payload_json:b.payload_json,payload_sha256:b.payload_sha256},analysis,entities};
 }
+
+export type RedactedPath={entity_ids:string[];relationship_ids:string[];record_refs:string[];permission_category:string;confidence:number};
+export type RedactedReport={bundle:ReportBundle;status:'complete'|'partial';reason:string;paths:RedactedPath[]};
+export async function exportRedacted(apiBasePath:string,projection:ProjectionSummary,query:ReportQuery,signal?:AbortSignal):Promise<RedactedReport>{
+ if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
+ const response=await ownerFetch(apiBasePath+'/engine/v1/export/redacted',{method:'POST',signal,headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,query})});
+ const raw:unknown=await response.json();
+ if(!response.ok)throw new Error('Redacted report unavailable ('+response.status+').');
+ const exact=(value:unknown,keys:string[]):value is Record<string,unknown>=>isRecord(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+ const alias=(value:unknown,namespace:string):value is string=>typeof value==='string'&&new RegExp('^'+namespace+'_[a-f0-9]{64}$').test(value);
+ const integer=(value:unknown,min:number,max:number):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=min&&value<=max;
+ const categories=['read','write','delete','admin','other'];
+ if(!exact(raw,['schema_version','status','result'])||raw.schema_version!==1||raw.status!=='exported'||!exact(raw.result,['schema_version','payload_json','payload_sha256']))throw new Error('Invalid redacted envelope.');
+ const b=raw.result;if(b.schema_version!==1||typeof b.payload_json!=='string'||b.payload_json.length>4*1024*1024||typeof b.payload_sha256!=='string'||!/^sha256:[a-f0-9]{64}$/.test(b.payload_sha256))throw new Error('Invalid redacted digest.');
+ const bytes=new TextEncoder().encode(b.payload_json);if(bytes.length>4*1024*1024)throw new Error('Report size limit.');
+ const digest='sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(digest!==b.payload_sha256)throw new Error('Redacted report checksum mismatch.');
+ const p:unknown=JSON.parse(b.payload_json);
+ if(!exact(p,['schema_version','report_version','tenant_alias','snapshot_alias','source_alias','snapshot_digest_alias','edge_digest_alias','query','rules','status','truncation_reason','expanded_vertices','examined_edges','cycle_edges','cycle_report_truncated','ranking_coverage','ranking','paths','entities','assertions','authoritative_access_decision','inventory_mutated'])||p.schema_version!==1||p.report_version!=='privattice-redacted-analysis-v1'||!alias(p.tenant_alias,'tenant')||!alias(p.snapshot_alias,'snapshot')||!alias(p.source_alias,'source')||!alias(p.snapshot_digest_alias,'digest')||!alias(p.edge_digest_alias,'edgehash')||p.authoritative_access_decision!==false||p.inventory_mutated!==false)throw new Error('Invalid redacted payload.');
+ const q=p.query;if(!exact(q,['source_entity_id','target_entity_id','max_depth','max_paths','max_expanded_vertices','deadline_ms'])||!alias(q.source_entity_id,'entity')||!alias(q.target_entity_id,'entity')||q.source_entity_id===q.target_entity_id||q.max_depth!==query.max_depth||q.max_paths!==query.max_paths||q.max_expanded_vertices!==query.max_expanded_vertices||q.deadline_ms!==query.deadline_ms)throw new Error('Invalid redacted query.');
+ const rules=p.rules;if(!exact(rules,['traversal_version','risk_weight_version','max_examined_edges','claim'])||rules.traversal_version!=='privattice-bounded-simple-path-v1'||rules.risk_weight_version!=='privattice-risk-v1'||rules.max_examined_edges!==50000||rules.claim!=='potential_access_path')throw new Error('Invalid redacted rules.');
+ if((p.status!=='complete'&&p.status!=='partial')||typeof p.truncation_reason!=='string'||(p.status==='complete'?p.truncation_reason!=='':!['PATH_LIMIT','DEPTH_LIMIT','EXPANSION_LIMIT','EDGE_LIMIT','CANCELLED','DEADLINE_EXCEEDED','PROVENANCE_UNAVAILABLE'].includes(p.truncation_reason))||!integer(p.expanded_vertices,0,query.max_expanded_vertices)||!integer(p.examined_edges,0,50000)||typeof p.cycle_report_truncated!=='boolean'||p.ranking_coverage!==(p.status==='complete'?'returned_paths':'partial_returned_paths'))throw new Error('Invalid redacted coverage.');
+ if(!Array.isArray(p.entities)||p.entities.length>10000||!Array.isArray(p.assertions)||p.assertions.length>856||!Array.isArray(p.paths)||p.paths.length>query.max_paths||!Array.isArray(p.cycle_edges)||p.cycle_edges.length>256||!Array.isArray(p.ranking)||p.ranking.length!==p.paths.length)throw new Error('Invalid redacted limits.');
+ const entities=new Set<string>();for(const e of p.entities){if(!exact(e,['id','kind'])||!alias(e.id,'entity')||!['principal','group','resource'].includes(String(e.kind))||entities.has(e.id))throw new Error('Invalid redacted entity.');entities.add(e.id);}
+ if(!entities.has(q.source_entity_id)||!entities.has(q.target_entity_id))throw new Error('Missing query endpoints.');
+ const edges=new Map<string,Record<string,unknown>>();
+ for(const e of p.assertions){if(!exact(e,['id','from','to','kind','effect','permission_category','record_ref'])||!alias(e.id,'relation')||!alias(e.from,'entity')||!alias(e.to,'entity')||!entities.has(e.from)||!entities.has(e.to)||!alias(e.record_ref,'record')||edges.has(e.id)||!(e.kind==='member_of'&&e.effect==='membership'&&e.permission_category==='none'||e.kind==='grants'&&['allow','deny'].includes(String(e.effect))&&categories.includes(String(e.permission_category))))throw new Error('Invalid redacted assertion.');edges.set(e.id,e);}
+ for(const id of p.cycle_edges){if(!alias(id,'relation')||!edges.has(id))throw new Error('Invalid redacted cycle.');}
+ const paths:RedactedPath[]=[];
+ for(const row of p.paths){
+  if(!exact(row,['entity_ids','relationship_ids','record_refs','permission_category','confidence'])||!Array.isArray(row.relationship_ids)||row.relationship_ids.length<1||row.relationship_ids.length>query.max_depth||!Array.isArray(row.entity_ids)||row.entity_ids.length!==row.relationship_ids.length+1||row.entity_ids[0]!==q.source_entity_id||row.entity_ids.at(-1)!==q.target_entity_id||!Array.isArray(row.record_refs)||row.record_refs.length!==row.relationship_ids.length||!categories.includes(String(row.permission_category))||typeof row.confidence!=='number'||!Number.isFinite(row.confidence)||row.confidence<0||row.confidence>1)throw new Error('Invalid redacted path.');
+  for(const [i,id] of row.relationship_ids.entries()){if(!alias(id,'relation'))throw new Error('Invalid redacted relationship.');const e=edges.get(id);if(!e||e.from!==row.entity_ids[i]||e.to!==row.entity_ids[i+1]||e.record_ref!==row.record_refs[i]||(i===row.relationship_ids.length-1?e.kind!=='grants'||e.effect!=='allow'||e.permission_category!==row.permission_category:e.kind!=='member_of'))throw new Error('Unbound redacted path.');}
+  paths.push(row as RedactedPath);
+ }
+ const ranked=new Set<number>();for(const [i,entry] of p.ranking.entries()){if(!exact(entry,['path_index','rank','points','confidence_bps'])||!integer(entry.path_index,0,paths.length-1)||ranked.has(entry.path_index)||entry.rank!==i+1||!integer(entry.points,0,100)||!integer(entry.confidence_bps,0,10000))throw new Error('Invalid redacted rank.');ranked.add(entry.path_index);}
+ return {bundle:{schema_version:1,payload_json:b.payload_json,payload_sha256:b.payload_sha256},status:p.status,reason:p.truncation_reason,paths};
+}
