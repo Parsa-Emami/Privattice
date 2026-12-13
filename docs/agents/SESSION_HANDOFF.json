@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "f82ca391aca5937b85d7684a06d27e2d90fceaa4",
-  "scope": "C17 implementation with verified C16 dependency",
+  "base_commit": "4e22fe5a5de4b8bab757f386c45fd7780cd30c70",
+  "scope": "C18 semantic diff candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -42,30 +42,28 @@
   "current_core_ready": false,
   "next_task": "C17",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C16 exact-source verified and evidence integrated. C17 candidate committed; metadata CI and sequential merge pending.",
+  "continuation": "C16 merged; C17 fixture license fixed; C18 independent candidate committed against existing durable inventory contract. Verify C17 before C18 acceptance.",
   "blockers": [
-    "C16 metadata CI/merge pending",
     "C17 exact-head CI/evidence pending",
-    "C19/C27/C28 pending"
+    "C18 exact-head CI/evidence pending",
+    "C19/C27 private identity and C28 hardware pending"
   ],
   "changed_paths": [
-    "internal/remediation/simulate.go",
-    "cmd/privattice/simulate.go",
+    "internal/inventory/diff.go",
+    "cmd/privattice/diff.go",
     "cmd/privattice/main.go",
     "scripts/serve-web.mjs",
     "apps/web/src/lib/engine-client.ts",
     "apps/web/src/main.tsx",
     "scripts/verify-engine-tests.mjs",
-    "tests/simulate_test.go",
+    "tests/diff_test.go",
     "tests/contracts/domain-contracts.test.mjs",
     "tests/browser/workspace.spec.ts",
-    "tests/fixtures/privattice/C17/manifest.json",
-    "docs/engineering/EDGE_REMOVAL_SIMULATION.md",
+    "tests/fixtures/privattice/C18/manifest.json",
+    "docs/engineering/SEMANTIC_SNAPSHOT_DIFF.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C17/snapshot-positive.json",
-    "tests/fixtures/privattice/C17/snapshot-cycle.json",
-    "tests/fixtures/privattice/C17/snapshot-branching.json",
-    "tests/fixtures/privattice/C17/expected-simulation.json",
+    "tests/fixtures/privattice/C18/commit-conflicting.json",
+    "tests/fixtures/privattice/C18/commit-missing-provenance.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]
 }

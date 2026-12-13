@@ -412,3 +412,18 @@ linuxOnly('C17 actual local simulation removes only hypothetical edges and prese
   assert.equal((await post('simulate',{...q,apply:true})).status,400);
   const again=(await (await post('projection',base)).json()).result;assert.deepEqual(again,summary);
 });
+
+linuxOnly('C18 actual local diff distinguishes semantic and evidence changes', async () => {
+ const seed=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C18/commit-conflicting.json'),'utf8'));
+ const commit=await postCommitThroughWeb(JSON.stringify(seed));assert.equal(commit.status,200);const a=(await commit.json()).result;
+ const next=structuredClone(seed);next.request_id='c18-http-change';next.snapshot.snapshot_id='snapshot-c18-http-change';next.snapshot.relationships[1].permission='write';next.snapshot.relationships[2].confidence.score=0.65;
+ const second=await postCommitThroughWeb(JSON.stringify(next));assert.equal(second.status,200);const b=(await second.json()).result;
+ const q={schema_version:1,tenant_id:a.tenant_id,before:{snapshot_id:a.snapshot_id,snapshot_sha256:a.snapshot_sha256},after:{snapshot_id:b.snapshot_id,snapshot_sha256:b.snapshot_sha256}};
+ const post=body=>fetch(instance.webAddress+'/api/engine/v1/inventory/diff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const response=await post(q);assert.equal(response.status,200);const result=(await response.json()).result;
+ assert.equal(result.added[0].edge.permission,'write');assert.equal(result.removed[0].edge.permission,'read');assert.equal(result.evidence_changed[0].edge.effect,'deny');assert.equal(result.unchanged,1);assert.equal(result.inventory_mutated,false);assert.equal(result.authorization_decision,false);
+ assert.deepEqual((await (await post(q)).json()).result,result);
+ assert.equal((await post({...q,tenant_id:'tenant:other'})).status,404);
+ assert.equal((await post({...q,after:{...q.after,snapshot_sha256:'sha256:'+'a'.repeat(64)}})).status,409);
+ assert.equal((await post({...q,apply:true})).status,400);
+});

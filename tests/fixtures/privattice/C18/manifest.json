@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.inventory.semantic-diff.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "conflicting-assertions",
+      "path": "tests/fixtures/privattice/C18/commit-conflicting.json",
+      "sha256": "sha256:5c3393bfe8f237cc5747f30e14afc24323ca852c9ebbca9999723a062cae610e",
+      "license": "Apache-2.0",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "expected_conflict_groups": 1,
+      "expected_assertions": 3,
+      "derived_from": "tests/fixtures/privattice/C09/commit-conflicting.json"
+    },
+    {
+      "id": "missing-provenance",
+      "path": "tests/fixtures/privattice/C18/commit-missing-provenance.json",
+      "sha256": "sha256:bc459d702b8e21f0eacb46fcdf5e0279a594672c88ebc398aea7d13e8db3be62",
+      "license": "Apache-2.0",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "RELATIONSHIP_PROVENANCE_REQUIRED"
+      ],
+      "derived_from": "tests/fixtures/privattice/C09/commit-missing-provenance.json"
+    }
+  ],
+  "expected": {
+    "reordered": {
+      "added": 0,
+      "removed": 0,
+      "evidence_changed": 0,
+      "unchanged": 3
+    },
+    "changed_permission": {
+      "added": "write",
+      "removed": "read",
+      "evidence_changed": "deny",
+      "unchanged": 1
+    },
+    "max_changes": 256
+  },
+  "negative_scenarios": [
+    "missing snapshot",
+    "wrong hash",
+    "different tenant",
+    "different source",
+    "missing provenance",
+    "unavailable storage",
+    "cancellation"
+  ]
+}

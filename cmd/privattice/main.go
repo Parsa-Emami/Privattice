@@ -232,6 +232,7 @@ func engineHandlerWithStore(store storage.Store) http.Handler {
 	mux.HandleFunc("/api/v1/graph/paths", pathsHandler(store,graphSlots))
 	mux.HandleFunc("/api/v1/inventory/resolve", resolutionHandler(store,graphSlots))
 	mux.HandleFunc("/api/v1/graph/simulate", simulationHandler(store,graphSlots))
+	mux.HandleFunc("/api/v1/inventory/diff", diffHandler(store,graphSlots))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {

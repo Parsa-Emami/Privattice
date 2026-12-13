@@ -157,10 +157,10 @@
     },
     {
       "id": "C18",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Candidate semantic edge diff and separate evidence changes, exact durable source binding, bounded result, typed API/browser and real restart tests; C17 acceptance and C18 CI pending."
     },
     {
       "id": "C19",
