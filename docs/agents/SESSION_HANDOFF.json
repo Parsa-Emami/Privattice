@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "a78fe8739ae84e121c053b1dced60d58d4eca5a8",
-  "scope": "C16 exact-source evidence; C15 merged",
+  "base_commit": "4e22fe5a5de4b8bab757f386c45fd7780cd30c70",
+  "scope": "C17 exact-source evidence; C16 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -19,7 +19,8 @@
     "C13",
     "C14",
     "C15",
-    "C16"
+    "C16",
+    "C17"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -36,16 +37,16 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C16.json",
-  "final_source_identity": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
+  "validation_results": "docs/evidence/C17.json",
+  "final_source_identity": "sha256:a85b8f5c2133fba8f871cd9b91a9d3da867641d2fad195da930483981361f404",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C17",
-  "next_command": "npm run plan -- show C17",
-  "continuation": "C16 compile error fixed, five source CI pass, evidence registered. C17 candidate committed separately; C16 metadata CI/merge and C17 acceptance pending.",
+  "next_task": "C18",
+  "next_command": "npm run plan -- show C18",
+  "continuation": "C17 manifest license corrected, five source workflows pass and exact evidence registered. C18 candidate committed separately. C17 metadata CI/merge and C18 acceptance pending.",
   "blockers": [
-    "C16 metadata CI/merge pending",
-    "C17 exact-head CI/evidence pending",
+    "C17 metadata CI/merge pending",
+    "C18 exact-head CI/evidence pending",
     "C19/C27/C28 pending"
   ],
   "changed_paths": [
@@ -53,6 +54,6 @@
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C16.json"
+    "docs/evidence/C17.json"
   ]
 }

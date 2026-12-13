@@ -393,3 +393,22 @@ linuxOnly('C16 actual repository conflict comparison preserves both assertions a
   assert.equal(preferred.status,200);const result=(await preferred.json()).result;
   assert.equal(result.reason,'EXPLICIT_SOURCE_PRECEDENCE');assert.equal(result.preferred_effect,'deny');assert.equal(result.evidence.length,3);assert.equal(result.inventory_mutated,false);
 });
+
+linuxOnly('C17 actual local simulation removes only hypothetical edges and preserves source', async () => {
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C17/snapshot-positive.json'),'utf8'));
+  const commit=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c17-http',snapshot}));
+  assert.equal(commit.status,200);const receipt=(await commit.json()).result;
+  const base={schema_version:1,tenant_id:receipt.tenant_id,snapshot_id:receipt.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const post=(path,body)=>fetch(instance.webAddress+'/api/engine/v1/graph/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const p=await post('projection',base);assert.equal(p.status,200);const summary=(await p.json()).result;
+  const q={...base,edge_set_hash:summary.edge_set_hash,source_entity_id:'principal:alice',removed_relationship_ids:['grant:finance-payroll-read'],max_depth:6,max_expanded_vertices:10000,deadline_ms:2000};
+  const response=await post('simulate',q);assert.equal(response.status,200);const result=(await response.json()).result;
+  assert.equal(result.status,'complete');assert.deepEqual(result.lost_reachable_targets,['resource:payroll']);assert.equal(result.authoritative_access_decision,false);assert.equal(result.source_snapshot_unchanged,true);
+  assert.equal(result.projected_edge_set_hash,'sha256:dd68ba489597954ecb6f5145841aeffb95481dfcc5f5433659b3cb962e34ac5a');
+  const partial=(await (await post('simulate',{...q,max_expanded_vertices:1})).json()).result;assert.equal(partial.status,'partial');assert.equal(partial.changed_targets_known,false);assert.deepEqual(partial.lost_reachable_targets,[]);
+  assert.equal((await post('simulate',{...q,tenant_id:'tenant:other'})).status,404);
+  assert.equal((await post('simulate',{...q,edge_set_hash:'sha256:'+'a'.repeat(64)})).status,409);
+  assert.equal((await post('simulate',{...q,removed_relationship_ids:['missing:relationship']})).status,422);
+  assert.equal((await post('simulate',{...q,apply:true})).status,400);
+  const again=(await (await post('projection',base)).json()).result;assert.deepEqual(again,summary);
+});
