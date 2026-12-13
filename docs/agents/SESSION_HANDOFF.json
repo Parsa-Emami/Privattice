@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "84fbb5dce33cb5be052c5dca73855a04d544c7e6",
-  "scope": "C21 exact-source evidence; C20 merged",
+  "base_commit": "45a3864cd5a55bbaca39918f6d2e030440d6f7e2",
+  "scope": "C22 remediation comparison candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -46,18 +46,29 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C22",
-  "next_command": "npm run plan -- show C22",
-  "continuation": "C21 exact source CI passed; evidence registered. Metadata CI/merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C21 exact-source verified and evidence recorded. C22 candidate uses C17 real read-only engine; C21 metadata CI/merge and C22 acceptance pending.",
   "blockers": [
     "C21 metadata CI/merge pending",
-    "C22 acceptance pending",
-    "C27/C28 pending"
+    "C22 exact-head CI/evidence pending",
+    "C27 broader security and C28 hardware pending"
   ],
   "changed_paths": [
+    "apps/web/src/main.tsx",
+    "apps/web/src/pages/Remediation.tsx",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/styles.css",
+    "apps/web/tests/remediation.spec.ts",
+    "tests/browser/remediation.spec.ts",
+    "tests/remediation_ui_fixtures_test.go",
+    "scripts/verify-engine-tests.mjs",
+    "tests/fixtures/privattice/C22/manifest.json",
+    "docs/engineering/REMEDIATION_COMPARISON.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C21.json"
+    "tests/fixtures/privattice/C22/snapshot-positive.json",
+    "tests/fixtures/privattice/C22/snapshot-cycle.json",
+    "tests/fixtures/privattice/C22/snapshot-branching.json",
+    "tests/fixtures/privattice/C22/expected-simulation.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

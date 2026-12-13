@@ -236,7 +236,7 @@ export async function simulateRemoval(apiBasePath:string,projection:ProjectionSu
   if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Simulation failed.');
   if(!isRecord(payload)||payload.schema_version!==1||!isRecord(payload.result))throw new Error('Invalid simulation response.');
   const v=payload.result;
-  const ids=(x:unknown):x is string[]=>Array.isArray(x)&&x.length<=10000&&x.every(s=>typeof s==='string')&&new Set(x).size===x.length;
+  const ids=(x:unknown):x is string[]=>Array.isArray(x)&&x.length<=10000&&x.every(s=>typeof s==='string'&&s.length>0)&&new Set(x).size===x.length&&x.every((id,i)=>i===0||x[i-1]<id);
   const reasons=['DEPTH_LIMIT','EXPANSION_LIMIT','EDGE_LIMIT','CANCELLED','DEADLINE_EXCEEDED','PROVENANCE_UNAVAILABLE'];
   const counter=(x:unknown,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=max;
   const pass=(x:unknown):x is Reachability=>isRecord(x)&&(x.status==='complete'||x.status==='partial')&&(x.status==='complete'?x.truncation_reason===undefined:reasons.includes(String(x.truncation_reason)))&&ids(x.reachable_targets)&&counter(x.expanded_vertices,expanded)&&counter(x.examined_edges,50000);
@@ -244,9 +244,12 @@ export async function simulateRemoval(apiBasePath:string,projection:ProjectionSu
   const complete=v.before.status==='complete'&&v.after.status==='complete';
   if(v.status!==(complete?'complete':'partial')||v.status!==payload.status||v.changed_targets_known!==complete)throw new Error('Invalid simulation coverage.');
   if(complete){
+    if(v.truncation_reason!==undefined)throw new Error('Invalid complete simulation reason.');
+    const before=new Set(v.before.reachable_targets);
+    if(v.after.reachable_targets.some(id=>!before.has(id)))throw new Error('Removal cannot add reachable targets.');
     const after=new Set(v.after.reachable_targets);
     if(JSON.stringify(v.lost_reachable_targets)!==JSON.stringify(v.before.reachable_targets.filter(id=>!after.has(id))))throw new Error('Invalid simulation delta.');
-  }else if(v.lost_reachable_targets.length!==0||!reasons.includes(String(v.truncation_reason)))throw new Error('Incomplete simulation claims a delta.');
+  }else if(v.lost_reachable_targets.length!==0||!reasons.includes(String(v.truncation_reason))||v.truncation_reason!==(v.before.truncation_reason??v.after.truncation_reason))throw new Error('Incomplete simulation claims a delta.');
   return v as SimulationResult;
 }
 

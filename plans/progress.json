@@ -195,10 +195,10 @@
     },
     {
       "id": "C22",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Candidate remediation comparison with separately labeled saved facts, inventory-derived baseline, hypothetical projection and impact, independent per-pass coverage, bounded target pagination, typed binding and actual browser/fixture tests. Exact-head CI pending."
     },
     {
       "id": "C23",
