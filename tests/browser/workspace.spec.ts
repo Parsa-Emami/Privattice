@@ -35,6 +35,13 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await page.getByRole('button',{name:'Discard and rebuild projection'}).click();
   await expect(graph).toContainText('sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d');
   await expect(graph).toContainText('Snapshot revision 1');
+  const panel=page.getByRole('region',{name:'Potential access paths'});
+  await panel.getByLabel('Source entity ID').fill('principal:alice');
+  await panel.getByLabel('Target resource ID').fill('resource:payroll');
+  await panel.getByRole('button',{name:'Find potential paths'}).click();
+  await expect(panel).toContainText('Complete bounded search · 1 potential paths');
+  await expect(panel).toContainText('principal:alice → group:finance → resource:payroll');
+  await expect(panel).toContainText('Confidence: 0.98');
   await page.getByRole('button', { name: 'Clear preview' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
   await page.getByLabel('Choose JSON file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{') });
@@ -45,7 +52,8 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(page.locator('.tasks')).toContainText('C40');
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(nonGetRequests).toHaveLength(4);
+  expect(nonGetRequests).toHaveLength(5);
+  expect(new URL(nonGetRequests[4]).pathname).toBe('/api/engine/v1/graph/paths');
   expect(new URL(nonGetRequests[3]).pathname).toBe('/api/engine/v1/graph/rebuild');
   expect(new URL(nonGetRequests[2]).pathname).toBe('/api/engine/v1/graph/projection');
   expect(new URL(nonGetRequests[2]).origin).toBe(new URL(page.url()).origin);

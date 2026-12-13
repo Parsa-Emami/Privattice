@@ -315,3 +315,24 @@ linuxOnly('C12 local rebuild requires a fresh object-scoped ticket and rebuilds 
   assert.equal((await post('rebuild',request)).status,403);
   assert.equal((await post('rebuild',{...request,rebuild_ticket:b.rebuild_ticket,edge_set_hash:'sha256:'+'a'.repeat(64)})).status,403);
 });
+
+linuxOnly('C13 real local path endpoint returns deterministic bounded potential paths', async () => {
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C13/snapshot-branching.json'),'utf8'));
+  const commit=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c13-http',snapshot}));
+  assert.equal(commit.status,200);
+  const receipt=(await commit.json()).result;
+  const base={schema_version:1,tenant_id:snapshot.tenant_id,snapshot_id:snapshot.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const post=(path,body)=>fetch(instance.webAddress+'/api/engine/v1/graph/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const projection=await post('projection',base);
+  assert.equal(projection.status,200);
+  const summary=(await projection.json()).result;
+  const request={...base,edge_set_hash:summary.edge_set_hash,query:{source_entity_id:'principal:brancher',target_entity_id:'resource:branch-target',max_depth:6,max_paths:1,max_expanded_vertices:10000,deadline_ms:2000}};
+  const response=await post('paths',request);assert.equal(response.status,200);
+  const a=await response.json();assert.equal(a.status,'partial');assert.equal(a.result.truncation_reason,'PATH_LIMIT');
+  assert.equal(a.result.authoritative_access_decision,false);
+  assert.deepEqual(a.result.paths[0].relationship_ids,['membership:branch-a','grant:branch-a']);
+  assert.deepEqual(await (await post('paths',request)).json(),a);
+  assert.equal((await post('paths',{...request,tenant_id:'tenant:other'})).status,404);
+  assert.equal((await post('paths',{...request,edge_set_hash:'sha256:'+'a'.repeat(64)})).status,409);
+  assert.equal((await post('paths',{...request,query:{...request.query,max_depth:7}})).status,422);
+});

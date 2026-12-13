@@ -112,10 +112,10 @@
     },
     {
       "id": "C13",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Independent candidate implementation of deterministic bounded potential paths on C11 source/graph port, typed HTTP/browser, reference fixtures and regressions; C12 acceptance and exact-head CI pending. Do not mark verified or merge before dependency acceptance."
     },
     {
       "id": "C14",
