@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "4074fed9f31afe1b2a68f2f4e0f7144c22699a24",
-  "readiness": "ENGINE_INTEGRATION_VERIFIED",
+  "reviewed_commit": "eb5bc7e8a12a848608b5f0509884227904e9b112",
+  "readiness": "VERSIONED_IMPORT_VERIFIED",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -12,13 +12,14 @@
     "C03 VERIFIED: reproducible Go 1.27.5 engine build, loopback-only supervised local runtime, same-origin health/meta, clean shutdown/restart, crash and startup/runtime cancellation handling.",
     "C04 VERIFIED: typed versioned inventory-snapshot request/result contracts, strict Go semantic validator, stable errors, tenant/provenance/relationship/confidence invariants, bounded request/count/deadline/error limits, same-origin POST validation, 11 hash-pinned synthetic fixtures and browser/clone acceptance.",
     "C05 VERIFIED: Linux recoverable authoritative storage, immutable objects, bounded writer, atomic manifest, replay and interruption recovery, explicit browser save and clean-clone commit.",
-    "C06 VERIFIED: pinned actual engine runtime CI, mandatory uncached race-test discovery, real storage recovery and synthetic signed evidence negative tests."
+    "C06 VERIFIED: pinned actual engine runtime CI, mandatory uncached race-test discovery, real storage recovery and synthetic signed evidence negative tests.",
+    "C07 VERIFIED: strict v1 inventory columns and source, browser raw document preservation, validation and storage boundary, cancellation/replay integration."
   ],
   "engine": "Supervised local Go engine with health, typed snapshot validation and C05 durable local snapshot storage; graph analysis, query, simulation and remediation remain unimplemented; domainReady=false and coreReady=false.",
-  "next_task": "C07",
-  "next_command": "npm run plan -- show C07",
+  "next_task": "C08",
+  "next_command": "npm run plan -- show C08",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C07 and later domain tasks remain; core readiness requires C30."
+    "C08+ domain work remains; core readiness requires C30."
   ]
 }
