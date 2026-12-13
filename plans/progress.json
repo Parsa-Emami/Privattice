@@ -213,10 +213,10 @@
     },
     {
       "id": "C24",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Offline tenant-specific retention, exact plan confirmation, fsynced immutable retirement ledger, expiry-aware storage/history/replay, recovery and SIGKILL tests. Exact-head CI pending."
     },
     {
       "id": "C25",

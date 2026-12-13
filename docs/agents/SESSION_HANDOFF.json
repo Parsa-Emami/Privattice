@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "fcbb03c769b8494af219c637b526b8827ba9036c",
-  "scope": "C23 exact-source evidence; C22 merged",
+  "base_commit": "fa0a062e22d520c6029148a9f83a6378737fccb9",
+  "scope": "C24 safe offline retention candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -48,18 +48,29 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C24",
-  "next_command": "npm run plan -- show C24",
-  "continuation": "C23 exact source passed; metadata CI/merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C23 exact source verified and evidence committed; C24 candidate implemented. C23 metadata merge and C24 acceptance pending.",
   "blockers": [
     "C23 metadata CI/merge pending",
-    "C24 acceptance pending",
+    "C24 exact-head CI/evidence pending",
     "C27/C28 pending"
   ],
   "changed_paths": [
+    "internal/retention/cleanup.go",
+    "internal/storage/retention.go",
+    "internal/storage/adapter.go",
+    "internal/storage/history.go",
+    "internal/http/api.go",
+    "cmd/privattice/main.go",
+    "apps/web/src/main.tsx",
+    "tests/retention_test.go",
+    "internal/storage/retention_crash_test.go",
+    "scripts/verify-engine-tests.mjs",
+    "tests/fixtures/privattice/C24/manifest.json",
+    "docs/engineering/SAFE_RETENTION.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C23.json"
+    "tests/fixtures/privattice/C24/commit-positive.json",
+    "tests/fixtures/privattice/C24/commit-unknown-field.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

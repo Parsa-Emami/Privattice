@@ -19,6 +19,7 @@ func(s *FileStore)History(ctx context.Context,q inventory.HistoryRequest)(invent
  s.mu.RLock()
  ops:=make([]operationRecord,0)
  for _,op:=range s.state.Operations{
+  if _,expired:=s.retired[retiredKey(op.TenantID,op.SnapshotID)];expired{continue}
   if op.TenantID==q.TenantID&&op.Revision<=s.durableRevision&&(q.BeforeRevision==0||op.Revision<uint64(q.BeforeRevision)){ops=append(ops,op)}
  }
  s.mu.RUnlock();s.gate.RUnlock()

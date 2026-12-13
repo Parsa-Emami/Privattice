@@ -21,6 +21,7 @@ import (
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
 	"github.com/Parsa-Emami/Privattice/internal/inventory"
+ "github.com/Parsa-Emami/Privattice/internal/retention"
 )
 
 const (
@@ -145,6 +146,8 @@ type commandResult struct {
 type faultHook func(string) error
 
 type FileStore struct {
+ maintenance sync.RWMutex
+ retired map[string]retention.Entry // guarded by mu
 	root       string
 	objectsDir string
 	stageDir   string
@@ -472,15 +475,18 @@ func (s *FileStore) run() {
 }
 
 func (s *FileStore) apply(entry command) (CommitResult, error) {
+ s.maintenance.Lock();defer s.maintenance.Unlock()
 	if err := s.fault("commit.begin"); err != nil {
 		return CommitResult{}, err
 	}
 	request := entry.request
 	s.mu.RLock()
 	current := cloneManifest(s.state)
-	durableRevision := s.durableRevision
+ _,expired:=s.retired[retiredKey(request.Snapshot.TenantID,request.Snapshot.SnapshotID)]
+ durableRevision := s.durableRevision
 	s.mu.RUnlock()
-	diskState, err := readManifest(filepath.Join(s.root, "manifest.json"))
+	if expired{return CommitResult{},retention.ErrExpired}
+ diskState, err := readManifest(filepath.Join(s.root, "manifest.json"))
 	if err != nil {
 		return CommitResult{}, err
 	}
@@ -506,7 +512,8 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 
 	for _, operation := range current.Operations {
 		if operation.TenantID == request.Snapshot.TenantID && operation.OperationID == request.RequestID {
-			if operation.SnapshotSHA256 != entry.digest {
+			if _,expired:=s.retired[retiredKey(operation.TenantID,operation.SnapshotID)];expired{return CommitResult{},retention.ErrExpired}
+ if operation.SnapshotSHA256 != entry.digest {
 				return CommitResult{}, ErrOperationConflict
 			}
 			record := findSnapshot(current, operation.TenantID, operation.SnapshotID)
@@ -710,9 +717,11 @@ func (s *FileStore) Load(ctx context.Context, tenantID, snapshotID string) (Stor
 	if s.closed {
 		return StoredSnapshot{}, ErrClosed
 	}
+ s.maintenance.RLock();defer s.maintenance.RUnlock()
 	s.mu.RLock()
 	record := findSnapshot(s.state, tenantID, snapshotID)
-	if record == nil || record.Revision > s.durableRevision {
+ _,expired:=s.retired[retiredKey(tenantID,snapshotID)]
+	if expired||record == nil || record.Revision > s.durableRevision {
 		s.mu.RUnlock()
 		return StoredSnapshot{}, ErrNotFound
 	}
@@ -773,18 +782,24 @@ func (s *FileStore) recover() (manifestPayload, error) {
 	if err := cleanupRegularFiles(s.root, ".manifest-"); err != nil {
 		return manifestPayload{}, err
 	}
-	recoveryContext, cancel := context.WithTimeout(context.Background(), MaxRecoveryDuration)
+	if err:=cleanupRegularFiles(s.root,".retention-");err!=nil{return manifestPayload{},err}
+ recoveryContext, cancel := context.WithTimeout(context.Background(), MaxRecoveryDuration)
 	defer cancel()
 	state, err := readManifest(filepath.Join(s.root, "manifest.json"))
 	if err != nil {
 		return manifestPayload{}, err
 	}
-	referenced := make(map[string]struct{}, len(state.Snapshots))
+	retired,err:=readRetired(s.root,state);if err!=nil{return manifestPayload{},err}
+ s.retired=retired
+ // Flush recovered ledger before deleting any retired object or orphan.
+ if err:=syncDirectory(s.root);err!=nil{return manifestPayload{},err}
+ referenced := make(map[string]struct{}, len(state.Snapshots))
 	for _, record := range state.Snapshots {
 		if err := recoveryContext.Err(); err != nil {
 			return manifestPayload{}, fmt.Errorf("storage recovery exceeded its %s deadline: %w", MaxRecoveryDuration, err)
 		}
-		filename := record.SHA256 + ".json"
+		if _,expired:=retired[retiredKey(record.TenantID,record.SnapshotID)];expired{continue}
+ filename := record.SHA256 + ".json"
 		referenced[filename] = struct{}{}
 		path := filepath.Join(s.objectsDir, filename)
 		if _, err := readAndValidateObject(recoveryContext, path, record.SHA256, record.Bytes); err != nil {

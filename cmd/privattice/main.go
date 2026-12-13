@@ -23,6 +23,7 @@ import (
 	"github.com/Parsa-Emami/Privattice/internal/inventory"
 	"github.com/Parsa-Emami/Privattice/internal/graph"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
+ "github.com/Parsa-Emami/Privattice/internal/retention"
 )
 
 var version = "0.0.1-dev"
@@ -177,7 +178,10 @@ func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.Handle
 				writeJSON(w, http.StatusTooManyRequests, commitFailure("STORAGE_QUEUE_FULL", "The bounded storage writer is busy; retry with the same request_id.", true), false)
 			case errors.Is(err, storage.ErrOperationConflict):
 				writeJSON(w, http.StatusConflict, commitFailure("OPERATION_ID_CONFLICT", "request_id was already used for different snapshot bytes.", false), false)
-			case errors.Is(err, storage.ErrSnapshotConflict):
+			case errors.Is(err, retention.ErrExpired):
+ writeJSON(w,http.StatusConflict,commitFailure("SNAPSHOT_EXPIRED","Expired snapshot or operation identifiers cannot be reused.",false),false)
+ return
+ case errors.Is(err, storage.ErrSnapshotConflict):
 				writeJSON(w, http.StatusConflict, commitFailure("SNAPSHOT_ID_CONFLICT", "snapshot_id is immutable and already contains different bytes.", false), false)
 			case errors.Is(err, storage.ErrCommitUncertain), errors.Is(err, inventory.ErrInvalidCommitReceipt):
 				writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_COMMIT_UNCERTAIN", "Commit durability is uncertain; retry the identical request with the same request_id.", true), false)
@@ -306,12 +310,17 @@ func main() {
 	showVersion := flag.Bool("version", false, "print engine version")
 	dataDir := flag.String("data-dir", "", "absolute local authoritative storage directory")
 	authPath:=flag.String("private-auth-file","","absolute owner credential policy file (local-private only)")
-	flag.Parse()
+	retentionMode:=flag.String("retention","","offline retention action: plan or apply")
+ retentionTenant:=flag.String("retention-tenant","","explicit tenant ID")
+ retentionBefore:=flag.String("retention-before","","UTC committed-before timestamp")
+ retentionConfirm:=flag.String("retention-confirm","","exact SHA-256 plan confirmation for apply")
+ flag.Parse()
 	if *showVersion {
 		fmt.Println("Privattice Engine " + version)
 		return
 	}
-	root := *dataDir
+	if *retentionMode!=""&&(*dataDir==""||(*retentionMode!="plan"&&*retentionMode!="apply")||(*retentionMode=="apply"&&*retentionConfirm=="")||(*retentionMode=="plan"&&*retentionConfirm!="")){log.Print("invalid offline retention arguments");os.Exit(1)}
+ root := *dataDir
 	if root == "" {
 		var err error
 		root, err = storage.DefaultDataDir()
@@ -326,6 +335,7 @@ func main() {
   var err error;gate,err=privateapi.Open(*authPath);if err!=nil{log.Print("private identity unavailable");os.Exit(1)}
  }
  if err:=privateapi.BindRoot(root,gate);err!=nil{log.Print("private profile storage binding failed");os.Exit(1)}
+ if *retentionMode!=""&&!gate.AllowsMaintenanceTenant(*retentionTenant){log.Print("retention tenant forbidden");os.Exit(1)}
  store, err := storage.OpenFileStore(root)
 	if err != nil {
 		log.Printf("authoritative storage failed to open: %v", err)
@@ -339,7 +349,16 @@ func main() {
 		}
 	}()
 	if err:=privateapi.BindRoot(root,gate);err!=nil{_=store.Close(context.Background());log.Print("private profile storage binding failed");os.Exit(1)}
-	if err := runWithGate(*host, *port, store,gate); err != nil {
+	if *retentionMode!=""{
+ ctx,cancel:=context.WithTimeout(context.Background(),30*time.Second);defer cancel()
+ q:=retention.Request{TenantID:*retentionTenant,Before:*retentionBefore}
+ var output any;var err error
+ if *retentionMode=="plan"{output,err=store.PlanRetention(ctx,q)}else{output,err=store.ApplyRetention(ctx,q,*retentionConfirm)}
+ if err!=nil{_=store.Close(context.Background());log.Printf("retention failed: %v",err);os.Exit(1)}
+ if err:=json.NewEncoder(os.Stdout).Encode(output);err!=nil{_=store.Close(context.Background());log.Print("retention output failed");os.Exit(1)}
+ return
+ }
+ if err := runWithGate(*host, *port, store,gate); err != nil {
 		log.Printf("engine startup failed: %v", err)
 		os.Exit(1)
 	}

@@ -137,3 +137,6 @@ func(s *Scoped)History(ctx context.Context,q inventory.HistoryRequest)(inventory
  reader,ok:=s.Repository.(inventory.HistoryReader);if !ok{return inventory.HistoryPage{},ErrPolicy}
  return reader.History(ctx,q)
 }
+
+// Offline maintenance runs under the trusted local OS account, never HTTP.
+func(g *Gate)AllowsMaintenanceTenant(tenant string)bool{return g==nil||g.tenant==tenant}
