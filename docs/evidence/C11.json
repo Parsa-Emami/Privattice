@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C11",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Bounded CSR adjacency projection from committed source, exact revision/digest binding, deterministic edge hash, cycle/high-degree and limits, real storage restart and same-origin browser integration.",
+  "tested_commit": "25f0fcae5dfe6bb54b4b0990a17f5fbe3bd6bbd6",
+  "ci_checkout_commit": "1841c1e30160da65ef41701a90cb39cd8d04df30",
+  "source_tree_sha": "488f60f3eb4780716a191b6e556a56e6e5554f4c",
+  "source_identity": "sha256:812c1385f2daf5c58735d0bbd2b3fec9e7e4e2b3aefadc8e662403abba6116dd",
+  "source_identity_method": "Runtime CI printed source identity; clean clone staged tree matched PR head.",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C11/manifest.json"
+  },
+  "fixture_hashes": {
+    "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+    "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+    "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:812c1385f2daf5c58735d0bbd2b3fec9e7e4e2b3aefadc8e662403abba6116dd",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached race tests passed; required C11 fixture, rebuild/determinism, limits/cancellation tests collected",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "55/55 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "4/4 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true; stagedTree=488f60f3eb4780716a191b6e556a56e6e5554f4c; durableSnapshotCommit=true; idempotentReplay=true; domainReady=false; coreReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "contracts",
+      "run_id": 49076176762,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49076176762"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49076176761,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49076176761"
+    },
+    {
+      "name": "plan-consistency",
+      "run_id": 49076176793,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49076176793"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49076176765,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49076176765"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49076176774,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49076176774"
+    }
+  ],
+  "results": {
+    "source_binding": "PASS",
+    "rebuild_determinism": "PASS restart, reorder and changed fact",
+    "reference_edge_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d",
+    "cycle_degree_limits": "PASS",
+    "memory_budget_and_cancellation": "PASS",
+    "go_race": "PASS",
+    "node": "55/55 PASS",
+    "browser": "4/4 PASS",
+    "clean_clone": "PASS",
+    "graph_authority": false
+  },
+  "limitations": [
+    "8 MiB accounting covers CSR allocation/retained IDs, not overall process RSS; hardware target unmeasured until C28",
+    "No path traversal or effective authorization; graph is ephemeral",
+    "Linux local storage, no production identity provider"
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}

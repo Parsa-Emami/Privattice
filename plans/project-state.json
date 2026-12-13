@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "8b3c78e12a331f1bd8a81dde3097f2a3ef3b1809",
-  "readiness": "ATOMIC_INVENTORY_VERIFIED",
+  "reviewed_commit": "25f0fcae5dfe6bb54b4b0990a17f5fbe3bd6bbd6",
+  "readiness": "BOUNDED_GRAPH_VERIFIED",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -16,13 +16,14 @@
     "C07 VERIFIED: strict v1 inventory columns and source, browser raw document preservation, validation and storage boundary, cancellation/replay integration.",
     "C08 VERIFIED: deterministic normalized inventory and C01-compatible edge hash, preserved original authoritative bytes, parser raw-size/context and error contract hardening.",
     "C09 VERIFIED: independently inspectable source evidence, exact opposing grant groups, typed browser inspection, restart and replay.",
-    "C10 VERIFIED: authoritative atomic revision repository, directory-flushed reader watermark, exact commit receipt and real SIGKILL recovery/replay/quota regressions."
+    "C10 VERIFIED: authoritative atomic revision repository, directory-flushed reader watermark, exact commit receipt and real SIGKILL recovery/replay/quota regressions.",
+    "C11 VERIFIED: bounded CSR adjacency projection, durable source revision/digest, explicit degree/memory/deadline limits and actual browser/engine integration."
   ],
-  "engine": "Supervised local Go engine with health, typed snapshot validation and C05 durable local snapshot storage; graph analysis, query, simulation and remediation remain unimplemented; domainReady=false and coreReady=false.",
-  "next_task": "C11",
-  "next_command": "npm run plan -- show C11",
+  "engine": "Supervised local Go engine with typed validation, durable local snapshot storage and bounded ephemeral adjacency projection; path query, simulation and remediation remain unimplemented; domainReady=false and coreReady=false.",
+  "next_task": "C12",
+  "next_command": "npm run plan -- show C12",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C11+ domain tasks remain; core readiness requires C30."
+    "C12+ domain tasks remain; core readiness requires C30."
   ]
 }
