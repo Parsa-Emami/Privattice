@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "8d829575f57ae3864efb98a89f9bbb0441c0c722",
-  "scope": "C13 independent path engine candidate; C12 dependency acceptance pending",
+  "base_commit": "ae04ae5142019d0564b902659db0d71eb0879ae0",
+  "scope": "C13 implementation, C12 local-demo dependency verified; exact-head CI pending",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -14,7 +14,8 @@
     "C08",
     "C09",
     "C10",
-    "C11"
+    "C11",
+    "C12"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -31,16 +32,17 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C11.json",
-  "final_source_identity": "sha256:812c1385f2daf5c58735d0bbd2b3fec9e7e4e2b3aefadc8e662403abba6116dd",
+  "validation_results": "docs/evidence/C12.json",
+  "final_source_identity": "sha256:f4f8df6a497b636763dbcf4b30ec4ada299c4343e93ef8df52b316905c82f159",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C12",
+  "next_task": "C13",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C12 CI fixed without weakening mandatory test coverage. C13 candidate built against C11 source/graph port; exact-head CI and C12 verification required before acceptance/merge.",
+  "continuation": "C12 verified for ADR-0003 local-demo; C13 candidate integrated with actual evidence. C12 metadata CI/merge and C13 exact-head CI pending.",
   "blockers": [
-    "C12 final CI and identity scope acceptance pending",
-    "C13 exact-head CI and source-bound evidence pending"
+    "C12 evidence commit CI and merge pending",
+    "C13 exact-head CI and source-bound evidence pending",
+    "C19/C27 private identity/authorization acceptance pending"
   ],
   "changed_paths": [
     "internal/graph/paths.go",
