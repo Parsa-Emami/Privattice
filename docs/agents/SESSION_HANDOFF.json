@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "ae04ae5142019d0564b902659db0d71eb0879ae0",
-  "scope": "C13 implementation, C12 local-demo dependency verified; exact-head CI pending",
+  "base_commit": "6ac73751d8bf4a950ef6671e5fd3f62f8416c600",
+  "scope": "C14 candidate; C13 metadata branch update blocked",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -38,33 +38,27 @@
   "current_core_ready": false,
   "next_task": "C13",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C12 verified for ADR-0003 local-demo; C13 candidate integrated with actual evidence. C12 metadata CI/merge and C13 exact-head CI pending.",
+  "continuation": "C12 merged; C13 source CI passed but evidence commit branch update failed. C14 implemented as separate candidate against C13. Reconcile C13 proof before merge.",
   "blockers": [
-    "C12 evidence commit CI and merge pending",
-    "C13 exact-head CI and source-bound evidence pending",
-    "C19/C27 private identity/authorization acceptance pending"
+    "C13 evidence commit branch update failed; metadata CI/merge pending",
+    "C14 exact-head CI/evidence pending",
+    "C19/C27 private identity/authorization pending"
   ],
   "changed_paths": [
+    "internal/graph/budget.go",
     "internal/graph/paths.go",
-    "cmd/privattice/paths.go",
-    "cmd/privattice/main.go",
+    "internal/graph/budget_test.go",
+    "tests/budget_test.go",
     "scripts/serve-web.mjs",
     "apps/web/src/lib/engine-client.ts",
     "apps/web/src/main.tsx",
     "scripts/verify-engine-tests.mjs",
     "tests/contracts/domain-contracts.test.mjs",
     "tests/browser/workspace.spec.ts",
-    "tests/paths_test.go",
-    "tests/fixtures/privattice/C13/manifest.json",
-    "contracts/path-query.schema.json",
-    "docs/engineering/PRIVILEGE_PATHS.md",
+    "tests/fixtures/privattice/C14/manifest.json",
+    "tests/fixtures/privattice/C14/snapshot-branching.json",
+    "docs/engineering/GRAPH_BUDGETS.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C13/snapshot-positive.json",
-    "tests/fixtures/privattice/C13/snapshot-cycle.json",
-    "tests/fixtures/privattice/C13/snapshot-branching.json",
-    "tests/fixtures/privattice/C13/expected-analysis.json",
-    "tests/fixtures/privattice/C13/expected-cycle-query.json",
-    "tests/fixtures/privattice/C13/expected-branching-query.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]
 }

@@ -121,10 +121,10 @@
     },
     {
       "id": "C14",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Candidate: central traversal accounting, bounded cycle evidence, proxy disconnect cancellation, UI budget controls and high-degree tests; C13 metadata branch update and exact-head CI pending."
     },
     {
       "id": "C15",

@@ -42,6 +42,8 @@ function PathPanel({projection,apiBasePath}:{projection:ProjectionSummary;apiBas
   const [target,setTarget]=useState('');
   const [depth,setDepth]=useState(6);
   const [limit,setLimit]=useState(100);
+  const [expanded,setExpanded]=useState(10000);
+  const [deadline,setDeadline]=useState(2000);
   const [busy,setBusy]=useState(false);
   const [result,setResult]=useState<PathQueryResult|null>(null);
   const [error,setError]=useState('');
@@ -50,7 +52,7 @@ function PathPanel({projection,apiBasePath}:{projection:ProjectionSummary;apiBas
   async function run(){
     active.current?.abort();const controller=new AbortController();active.current=controller;
     setBusy(true);setResult(null);setError('');
-    try{const value=await queryPaths(apiBasePath,projection,source.trim(),target.trim(),depth,limit,controller.signal);if(!controller.signal.aborted)setResult(value);}
+    try{const value=await queryPaths(apiBasePath,projection,source.trim(),target.trim(),depth,limit,controller.signal,expanded,deadline);if(!controller.signal.aborted)setResult(value);}
     catch(reason){if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:'Path query failed.');}
     finally{if(active.current===controller)setBusy(false);}
   }
@@ -60,10 +62,12 @@ function PathPanel({projection,apiBasePath}:{projection:ProjectionSummary;apiBas
     <label>Target resource ID <input value={target} maxLength={128} disabled={busy} onChange={e=>{setTarget(e.target.value);setResult(null);}}/></label>
     <label>Maximum depth <input type="number" min={1} max={6} value={depth} disabled={busy} onChange={e=>{setDepth(Number(e.target.value));setResult(null);}}/></label>
     <label>Maximum paths <input type="number" min={1} max={100} value={limit} disabled={busy} onChange={e=>{setLimit(Number(e.target.value));setResult(null);}}/></label>
-    <button disabled={busy||!source.trim()||!target.trim()||!Number.isInteger(depth)||depth<1||depth>6||!Number.isInteger(limit)||limit<1||limit>100} onClick={()=>void run()}>{busy?'Searching…':'Find potential paths'}</button>
+    <label>Maximum expansions <input type="number" min={1} max={10000} value={expanded} disabled={busy} onChange={e=>{setExpanded(Number(e.target.value));setResult(null);}}/></label>
+    <label>Deadline (ms) <input type="number" min={1} max={2000} value={deadline} disabled={busy} onChange={e=>{setDeadline(Number(e.target.value));setResult(null);}}/></label>
+    <button disabled={busy||!Number.isInteger(expanded)||expanded<1||expanded>10000||!Number.isInteger(deadline)||deadline<1||deadline>2000||!source.trim()||!target.trim()||!Number.isInteger(depth)||depth<1||depth>6||!Number.isInteger(limit)||limit<1||limit>100} onClick={()=>void run()}>{busy?'Searching…':'Find potential paths'}</button>
     {busy&&<button onClick={()=>{active.current?.abort();setBusy(false);setError('Query cancelled.');}}>Cancel path query</button>}
     {error&&<p role="alert">{error}</p>}
-    {result&&<div aria-live="polite"><p>{result.status==='partial'?'Partial result — '+result.truncation_reason:'Complete bounded search'} · {result.paths.length} potential paths</p><p>{result.expanded_vertices} expansions · {result.examined_edges} examined edges</p>
+    {result&&<div aria-live="polite"><p>{result.status==='partial'?'Partial result — '+result.truncation_reason:'Complete bounded search'} · {result.paths.length} potential paths</p><p>{result.expanded_vertices} expansions · {result.examined_edges} examined edges</p>{result.cycle_report_truncated&&<p>Cycle evidence sample capped at 256 records.</p>}
     {result.paths.map((path,i)=><article key={i}><p>{path.entity_ids.join(' → ')}</p><p>Permission: {path.permission} · Confidence: {path.confidence}</p><p>Assertions: {path.relationship_ids.join(' · ')}</p><p>Source records: {path.provenance_record_refs.join(' · ')}</p></article>)}</div>}
   </section>;
 }

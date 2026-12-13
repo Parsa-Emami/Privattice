@@ -40,6 +40,10 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     res.end(req.method === 'HEAD' ? undefined : bytes);
   };
   const engineRequest = async (req, res, upstreamPath, requestBody = null) => {
+    const abort = new AbortController();
+    const disconnected = () => { if (!res.writableEnded) abort.abort(); };
+    const cancellable = upstreamPath === '/api/v1/graph/paths';
+    if (cancellable) { res.once('close', disconnected); if (res.destroyed) abort.abort(); }
     try {
       const headers = { accept: 'application/json' };
       const options = {
@@ -48,7 +52,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         credentials: 'omit',
         redirect: 'error',
         headers,
-        signal: AbortSignal.timeout(upstreamPath === '/api/v1/snapshots' ? 8000 : 2500),
+        signal: AbortSignal.any([abort.signal, AbortSignal.timeout(upstreamPath === '/api/v1/snapshots' ? 8000 : 2500)]),
       };
       if (requestBody !== null) {
         headers['content-type'] = 'application/json';
@@ -56,9 +60,11 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
       }
       const response = await fetch(engineBase + upstreamPath, options);
       const body = Buffer.from(await response.arrayBuffer());
-      send(req, res, response.status, body);
+      if (!res.destroyed) send(req, res, response.status, body);
     } catch {
-      send(req, res, 503, '{"error":"engine_unavailable"}');
+      if (!res.destroyed) send(req, res, 503, '{"error":"engine_unavailable"}');
+    } finally {
+      if (cancellable) res.off('close', disconnected);
     }
   };
   return http.createServer({ requestTimeout: 15000, headersTimeout: 10000, keepAliveTimeout: 5000, maxHeaderSize: 16384 }, async (req, res) => {
