@@ -32,6 +32,9 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(graph).toContainText('3 vertices · 2 edges');
   await expect(graph).toContainText('Snapshot revision 1');
   await expect(graph).toContainText('Derived, non-authoritative');
+  await page.getByRole('button',{name:'Discard and rebuild projection'}).click();
+  await expect(graph).toContainText('sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d');
+  await expect(graph).toContainText('Snapshot revision 1');
   await page.getByRole('button', { name: 'Clear preview' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
   await page.getByLabel('Choose JSON file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{') });
@@ -42,7 +45,8 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(page.locator('.tasks')).toContainText('C40');
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(nonGetRequests).toHaveLength(3);
+  expect(nonGetRequests).toHaveLength(4);
+  expect(new URL(nonGetRequests[3]).pathname).toBe('/api/engine/v1/graph/rebuild');
   expect(new URL(nonGetRequests[2]).pathname).toBe('/api/engine/v1/graph/projection');
   expect(new URL(nonGetRequests[2]).origin).toBe(new URL(page.url()).origin);
   const validationUrl = new URL(nonGetRequests[0]);

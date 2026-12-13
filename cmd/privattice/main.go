@@ -20,6 +20,7 @@ import (
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
 	"github.com/Parsa-Emami/Privattice/internal/inventory"
+	"github.com/Parsa-Emami/Privattice/internal/graph"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
 
@@ -224,7 +225,10 @@ func engineHandlerWithStore(store storage.Store) http.Handler {
 	mux.HandleFunc("/api/v1/contracts/validate", contractValidationHandler)
 	storageRequestSlots := make(chan struct{}, storage.DefaultQueueCapacity+1)
 	mux.HandleFunc("/api/v1/snapshots", snapshotCommitHandler(store, storageRequestSlots))
-	mux.HandleFunc("/api/v1/graph/projection", projectionHandler(store, make(chan struct{},1)))
+	graphSlots:=make(chan struct{},1)
+	tickets:=graph.NewTickets()
+	mux.HandleFunc("/api/v1/graph/projection", projectionHandler(store,graphSlots,tickets))
+	mux.HandleFunc("/api/v1/graph/rebuild", rebuildHandler(store,graphSlots,tickets))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {

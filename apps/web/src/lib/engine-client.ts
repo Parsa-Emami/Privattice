@@ -138,14 +138,14 @@ export async function commitSnapshot(
 export type ProjectionSummary = {
   schema_version: 1; tenant_id: string; snapshot_id: string; snapshot_revision: number; snapshot_sha256: string;
   edge_set_hash: string; vertex_count: number; edge_count: number; max_out_degree: number;
-  projection_bytes: number; memory_budget_bytes: number; authoritative: false; authorization_decision: false;
+  projection_bytes: number; memory_budget_bytes: number; authoritative: false; authorization_decision: false; rebuild_ticket: string;
 };
-export async function buildProjection(apiBasePath: string, commit: SnapshotCommitResponse['result'], signal?: AbortSignal): Promise<ProjectionSummary> {
+export async function buildProjection(apiBasePath: string, commit: SnapshotCommitResponse['result'], signal?: AbortSignal, previous?: ProjectionSummary): Promise<ProjectionSummary> {
   if (apiBasePath !== '/api') throw new Error('Only the same-origin engine API is supported.');
-  const response = await fetch(apiBasePath + '/engine/v1/graph/projection', {
+  const response = await fetch(apiBasePath + (previous ? '/engine/v1/graph/rebuild' : '/engine/v1/graph/projection'), {
     method:'POST', cache:'no-store', credentials:'omit', redirect:'error', signal,
     headers:{accept:'application/json','content-type':'application/json'},
-    body:JSON.stringify({schema_version:1,tenant_id:commit.tenant_id,snapshot_id:commit.snapshot_id,snapshot_sha256:commit.snapshot_sha256}),
+    body:JSON.stringify({schema_version:1,tenant_id:commit.tenant_id,snapshot_id:commit.snapshot_id,snapshot_sha256:commit.snapshot_sha256,...(previous ? {edge_set_hash:previous.edge_set_hash,rebuild_ticket:previous.rebuild_ticket} : {})}),
   });
   const payload: unknown = await response.json();
   if (!response.ok) throw new Error(isRecord(payload) && typeof payload.error==='string' ? payload.error : 'Projection build failed.');
@@ -157,5 +157,6 @@ export async function buildProjection(apiBasePath: string, commit: SnapshotCommi
       !bounded(v.vertex_count,1,10000) || !bounded(v.edge_count,0,50000) || !bounded(v.max_out_degree,0,4096) ||
       !bounded(v.memory_budget_bytes,1,8*1024*1024) || !bounded(v.projection_bytes,1,Number(v.memory_budget_bytes)) ||
       v.authoritative!==false || v.authorization_decision!==false) throw new Error('Invalid projection receipt.');
-  return v as ProjectionSummary;
+  if (typeof payload.rebuild_ticket!=='string' || !/^[a-f0-9]{64}$/.test(payload.rebuild_ticket) || (previous && (v.edge_set_hash!==previous.edge_set_hash || v.snapshot_revision!==previous.snapshot_revision))) throw new Error('Invalid rebuild receipt.');
+  return {...v,rebuild_ticket:payload.rebuild_ticket} as ProjectionSummary;
 }

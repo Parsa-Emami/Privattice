@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.graph.rebuild.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "snapshot-positive",
+      "path": "tests/fixtures/privattice/C12/snapshot-positive.json",
+      "role": "positive-input",
+      "description": "Valid three-entity snapshot with two source-backed relationships.",
+      "sha256": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C11/snapshot-positive.json"
+    },
+    {
+      "id": "snapshot-invalid",
+      "path": "tests/fixtures/privattice/C12/snapshot-invalid.json",
+      "role": "invalid-input",
+      "description": "Contains a dangling relationship endpoint and a relationship with missing provenance; must be rejected.",
+      "sha256": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C11/snapshot-invalid.json"
+    },
+    {
+      "id": "expected-rebuild",
+      "path": "tests/fixtures/privattice/C12/expected-rebuild.json",
+      "sha256": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C01/expected-rebuild.json"
+    }
+  ],
+  "limits": {
+    "projection_bytes": 8388608,
+    "max_out_degree": 4096,
+    "max_vertices": 10000,
+    "max_edges": 50000
+  },
+  "expected": {
+    "positive_vertices": 3,
+    "positive_edges": 2,
+    "cycle_vertices": 4,
+    "cycle_edges": 4,
+    "positive_edge_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d"
+  },
+  "negative_scenarios": [
+    "missing/expired/replayed local ticket",
+    "cross-tenant object scope",
+    "wrong semantic hash",
+    "forged headers",
+    "unrelated origin",
+    "unsupported provider path",
+    "unavailable ticket service",
+    "corrupt authoritative object",
+    "cancelled rebuild"
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "25f0fcae5dfe6bb54b4b0990a17f5fbe3bd6bbd6",
-  "scope": "C11 source-bound verification; C10 merged",
+  "base_commit": "72ce2118d5319747cc421e5867b700760f86ef2b",
+  "scope": "C12 authoritative rebuild implementation; exact-head acceptance pending",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -36,17 +36,32 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C12",
-  "next_command": "npm run plan -- show C12",
-  "continuation": "C10 merged; C11 all five workflows pass on 25f0fcae; proof committed. C12 dependency verified. C11 metadata CI and merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C10 merged; C11 source proof recorded. C12 fresh rebuild from immutable source, exact semantic hash, local one-use capabilities and negative/restart tests implemented. No production identity claim.",
   "blockers": [
-    "C11 evidence commit CI pending",
-    "C12 implementation/acceptance pending"
+    "C12 exact-head CI and source-bound evidence pending",
+    "C11 evidence commit CI/merge pending",
+    "Local capability does not prove production human-owner identity; verify scope of C12 identity acceptance before marking verified."
   ],
   "changed_paths": [
+    "internal/graph/rebuild.go",
+    "internal/graph/rebuild_test.go",
+    "cmd/privattice/projection.go",
+    "cmd/privattice/main.go",
+    "scripts/serve-web.mjs",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/main.tsx",
+    "scripts/verify-engine-tests.mjs",
+    "tests/contracts/domain-contracts.test.mjs",
+    "tests/browser/workspace.spec.ts",
+    "tests/rebuild_test.go",
+    "tests/fixtures/privattice/C12/manifest.json",
+    "tests/fixtures/privattice/C12/snapshot-positive.json",
+    "tests/fixtures/privattice/C12/snapshot-invalid.json",
+    "tests/fixtures/privattice/C12/expected-rebuild.json",
+    "contracts/graph-rebuild.schema.json",
+    "docs/engineering/GRAPH_REBUILD.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C11.json"
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

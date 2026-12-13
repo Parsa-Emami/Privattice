@@ -105,10 +105,10 @@
     },
     {
       "id": "C12",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Explicit fresh authoritative rebuild, exact semantic hash comparison, local scoped expiring one-use tickets, same-origin API/browser, real store restart/corrupt source and ticket regressions implemented; CI pending. Local capability is not multi-user identity."
     },
     {
       "id": "C13",
