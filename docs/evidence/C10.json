@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C10",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Atomic complete authoritative revision, durable reader watermark, receipt verification, actual SIGKILL recovery with prior revision, uncertain acknowledgement replay and quota handling.",
+  "tested_commit": "8b3c78e12a331f1bd8a81dde3097f2a3ef3b1809",
+  "ci_checkout_commit": "79325d14e4f1fca0d003eee8425044a98608b956",
+  "source_tree_sha": "2b92b7e9d2ba4a95acc82c8fe7e09ce355b6423b",
+  "source_identity": "sha256:6cc9005219a4549bb3029649d3f8c5c0fa1ad6bad65e4a721b0203a17648fc17",
+  "source_identity_method": "Runtime CI printed source identity and clean-clone staged tree matched head.",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C10/manifest.json"
+  },
+  "fixture_hashes": {
+    "conflicting-assertions": "sha256:5c3393bfe8f237cc5747f30e14afc24323ca852c9ebbca9999723a062cae610e",
+    "missing-provenance": "sha256:bc459d702b8e21f0eacb46fcdf5e0279a594672c88ebc398aea7d13e8db3be62"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:6cc9005219a4549bb3029649d3f8c5c0fa1ad6bad65e4a721b0203a17648fc17",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached race tests passed; C10 required tests including five SIGKILL subcases, partial write ENOSPC, quota, visibility and replay collected",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "54/54 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "4/4 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true; stagedTree=2b92b7e9d2ba4a95acc82c8fe7e09ce355b6423b; durableSnapshotCommit=true; idempotentReplay=true; domainReady=false; coreReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "contracts",
+      "run_id": 49075616934,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49075616934"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49075616910,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49075616910"
+    },
+    {
+      "name": "plan-consistency",
+      "run_id": 49075616897,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49075616897"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49075616899,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49075616899"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49075616900,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49075616900"
+    }
+  ],
+  "results": {
+    "sigkill": "PASS five staged/publication boundaries with prior revision",
+    "durable_visibility": "PASS prior readable; new revision hidden until flush",
+    "lost_ack": "PASS same-operation replay",
+    "disk_full": "PASS injected ENOSPC at partial snapshot/manifest writes",
+    "quota": "PASS actual reduced configured limit",
+    "invalid_snapshot": "PASS rejected whole revision",
+    "go_race": "PASS",
+    "node": "54/54 PASS",
+    "browser": "4/4 PASS",
+    "clean_clone": "PASS",
+    "graph_authority": false
+  },
+  "limitations": [
+    "Process SIGKILL not physical power-loss simulation",
+    "Injected ENOSPC, reduced private quota; not full physical disk",
+    "Linux local filesystem only; hardware target not measured until C28",
+    "No graph or core readiness"
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}

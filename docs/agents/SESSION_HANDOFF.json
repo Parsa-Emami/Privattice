@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "6b6f95cafcf00cd0c0c2d932ee73d00489d40564",
-  "scope": "C10 authoritative atomic inventory revision implementation; acceptance pending",
+  "base_commit": "8b3c78e12a331f1bd8a81dde3097f2a3ef3b1809",
+  "scope": "C10 source-bound verification",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -12,7 +12,8 @@
     "C06",
     "C07",
     "C08",
-    "C09"
+    "C09",
+    "C10"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -29,30 +30,22 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C09.json",
-  "final_source_identity": "sha256:a98dd2d099e5740bc3a9ca1c51800577ace4503034b003a682eb3d16803c4021",
+  "validation_results": "docs/evidence/C10.json",
+  "final_source_identity": "sha256:6cc9005219a4549bb3029649d3f8c5c0fa1ad6bad65e4a721b0203a17648fc17",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C10",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C09 source-bound proof recorded; C10 typed repository, durable visibility watermark, real process interruption with prior state and fault/retry/quota tests implemented; no graph authority.",
+  "next_task": "C11",
+  "next_command": "npm run plan -- show C11",
+  "continuation": "C10 all five workflows pass on 8b3c78e1; proof committed. C11 dependency verified. C10 metadata CI and merge pending.",
   "blockers": [
-    "C10 exact-head CI and source-bound evidence pending",
-    "C09 evidence commit CI/merge pending"
+    "C10 evidence commit CI pending",
+    "C11 implementation/acceptance pending"
   ],
   "changed_paths": [
-    "internal/inventory/repository.go",
-    "internal/storage/adapter.go",
-    "cmd/privattice/main.go",
-    "internal/storage/transaction_test.go",
-    "tests/transaction_test.go",
-    "scripts/verify-engine-tests.mjs",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/fixtures/privattice/C10/manifest.json",
-    "tests/fixtures/privattice/C10/commit-conflicting.json",
-    "tests/fixtures/privattice/C10/commit-missing-provenance.json",
-    "docs/engineering/INVENTORY_TRANSACTIONS.md",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C10.json"
   ]
 }
