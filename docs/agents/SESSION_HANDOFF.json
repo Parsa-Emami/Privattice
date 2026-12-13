@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "fe6f123e2519c3c945446ba8e7f7ec63a197edbf",
-  "scope": "C21 implementation with verified C20 dependency",
+  "base_commit": "84fbb5dce33cb5be052c5dca73855a04d544c7e6",
+  "scope": "C21 exact-source evidence; C20 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -23,7 +23,8 @@
     "C17",
     "C18",
     "C19",
-    "C20"
+    "C20",
+    "C21"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -40,33 +41,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C20.json",
-  "final_source_identity": "sha256:4552832e2bc9381a760a24cf6f363a659bf608ff4ace6e25c0344d7dc5c451d1",
+  "validation_results": "docs/evidence/C21.json",
+  "final_source_identity": "sha256:596618e71d614f629c97e68c7f558d36d7f0b1659c7ebf4624e97448bf58b14c",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C21",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C20 source verified and evidence integrated; C21 implementation committed. Sequential metadata CI/merge and C21 acceptance pending.",
+  "next_task": "C22",
+  "next_command": "npm run plan -- show C22",
+  "continuation": "C21 exact source CI passed; evidence registered. Metadata CI/merge pending.",
   "blockers": [
-    "C20 metadata CI/merge pending",
-    "C21 exact-head CI/evidence pending",
+    "C21 metadata CI/merge pending",
+    "C22 acceptance pending",
     "C27/C28 pending"
   ],
   "changed_paths": [
-    "apps/web/src/main.tsx",
-    "apps/web/src/pages/Paths.tsx",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/styles.css",
-    "apps/web/tests/paths.spec.ts",
-    "tests/browser/paths.spec.ts",
-    "tests/path_ui_fixtures_test.go",
-    "scripts/verify-engine-tests.mjs",
-    "tests/fixtures/privattice/C21/manifest.json",
-    "docs/engineering/PATH_EXPLORER.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C21/snapshot-positive.json",
-    "tests/fixtures/privattice/C21/snapshot-cycle.json",
-    "tests/fixtures/privattice/C21/snapshot-branching.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C21.json"
   ]
 }

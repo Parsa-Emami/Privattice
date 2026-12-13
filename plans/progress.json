@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "INVENTORY_HISTORY_VERIFIED_C20_SCOPE",
+  "readiness": "ACCESSIBLE_PATH_EXPLORER_VERIFIED_C21_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -186,10 +186,12 @@
     },
     {
       "id": "C21",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Accessible path cards/table, keyboard provenance and coverage links, bounded results, actual browser tests. C20 source verified; C21 exact-head CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C21.json"
+      ],
+      "source_identity": "sha256:596618e71d614f629c97e68c7f558d36d7f0b1659c7ebf4624e97448bf58b14c",
+      "notes": "VERIFIED F15 on 84fbb5dc: five CI, 64 Node, 7 browser, uncached race/clone; keyboard table and every displayed path links provenance and bounded coverage."
     },
     {
       "id": "C22",
