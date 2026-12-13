@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "bbcf79df7390551f747ef7431010aee886449751",
-  "readiness": "LOCAL_STORAGE_VERIFIED",
+  "reviewed_commit": "4074fed9f31afe1b2a68f2f4e0f7144c22699a24",
+  "readiness": "ENGINE_INTEGRATION_VERIFIED",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -11,13 +11,14 @@
     "C02 VERIFIED: exact Go 1.27.5 and Node.js 24.24.0/npm 11.21.3 pins, 70-package integrity/license inventory, signed Node release provenance, binary/source SHA-256 checks, runtime probes and passing fail-closed CI.",
     "C03 VERIFIED: reproducible Go 1.27.5 engine build, loopback-only supervised local runtime, same-origin health/meta, clean shutdown/restart, crash and startup/runtime cancellation handling.",
     "C04 VERIFIED: typed versioned inventory-snapshot request/result contracts, strict Go semantic validator, stable errors, tenant/provenance/relationship/confidence invariants, bounded request/count/deadline/error limits, same-origin POST validation, 11 hash-pinned synthetic fixtures and browser/clone acceptance.",
-    "C05 VERIFIED: Linux recoverable authoritative storage, immutable objects, bounded writer, atomic manifest, replay and interruption recovery, explicit browser save and clean-clone commit."
+    "C05 VERIFIED: Linux recoverable authoritative storage, immutable objects, bounded writer, atomic manifest, replay and interruption recovery, explicit browser save and clean-clone commit.",
+    "C06 VERIFIED: pinned actual engine runtime CI, mandatory uncached race-test discovery, real storage recovery and synthetic signed evidence negative tests."
   ],
   "engine": "Supervised local Go engine with health, typed snapshot validation and C05 durable local snapshot storage; graph analysis, query, simulation and remediation remain unimplemented; domainReady=false and coreReady=false.",
-  "next_task": "C06",
-  "next_command": "npm run plan -- show C06",
+  "next_task": "C07",
+  "next_command": "npm run plan -- show C07",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C06 runtime CI and subsequent domain phases remain pending; core readiness requires C30."
+    "C07 and later domain tasks remain; core readiness requires C30."
   ]
 }

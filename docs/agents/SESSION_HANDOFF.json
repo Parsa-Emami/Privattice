@@ -1,14 +1,15 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "bbcf79df7390551f747ef7431010aee886449751",
-  "scope": "C05 verified on tested head; C01-C04 merged, C05 PR #19 still open.",
+  "base_commit": "4074fed9f31afe1b2a68f2f4e0f7144c22699a24",
+  "scope": "C06 source-bound verification",
   "core_tasks_verified": [
     "C01",
     "C02",
     "C03",
     "C04",
-    "C05"
+    "C05",
+    "C06"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -19,28 +20,29 @@
     "npm run setup -- --skip-install",
     "npm run doctor",
     "npm run test:engine",
+    "npm run test:engine:ci -- \"$RUNNER_TEMP/runtime-evidence.json\"",
     "npm run build",
     "npm test",
     "npm run test:browser",
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C05.json",
-  "final_source_identity": "sha256:b0c3d91c627fd8963562888fe7fcedcc6232ee1e7a1a600f1eb5f7d9997f17ca",
+  "validation_results": "docs/evidence/C06.json",
+  "final_source_identity": "sha256:546909e6508b48b9cd5ea5065ad4e5bfd99be76aad59a6483cc7aa20f5fcee17",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C06",
-  "next_command": "npm run plan -- show C06",
-  "continuation": "C05 all four CI workflows pass on bbcf79df; 48 Node, 2 browser, real clean clone durable commit and replay. Record source-bound evidence; C06 may proceed. C05 PR #19 remains open until evidence commit CI and merge. No core readiness.",
+  "next_task": "C07",
+  "next_command": "npm run plan -- show C07",
+  "continuation": "C06 all five CI pass on 4074fed9; C07 dependency verified. PRs 19 and 20 remain open. No core readiness.",
   "blockers": [
-    "C05 evidence commit CI and merge pending.",
-    "C06 implementation and acceptance pending."
+    "C05/C06 merge pending",
+    "C07 acceptance pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C05.json"
+    "docs/evidence/C06.json"
   ]
 }

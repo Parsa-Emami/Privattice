@@ -29,7 +29,8 @@
     "verify:resources": "node scripts/verify-resources.mjs",
     "verify:c03-fixtures": "node scripts/verify-c03-fixtures.mjs",
     "test:engine": "go mod verify && go test ./...",
-    "test:contracts": "npm run setup -- --skip-install && node --test tests/contracts/*.test.mjs"
+    "test:contracts": "npm run setup -- --skip-install && node --test tests/contracts/*.test.mjs",
+    "test:engine:ci": "node scripts/verify-engine-tests.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
