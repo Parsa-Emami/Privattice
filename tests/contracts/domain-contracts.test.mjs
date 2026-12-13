@@ -444,6 +444,11 @@ linuxOnly('C19 private engine and web proxy reject unauthorized access and prese
    assert.equal((await post(base,prefix+'/snapshots',request,'0'.repeat(64))).status,401);
   }
   const prefix='/api/engine/v1';
+  const historyRequest={schema_version:1,tenant_id:'tenant:demo',before_revision:0,limit:5};
+  assert.equal((await post(local.webAddress,prefix+'/inventory/history',historyRequest)).status,401);
+  assert.equal((await post(local.engineAddress,'/api/v1/inventory/history',historyRequest)).status,401);
+  assert.equal((await post(local.webAddress,prefix+'/inventory/history',{...historyRequest,tenant_id:'tenant:other'},token)).status,403);
+  assert.equal((await post(local.webAddress,prefix+'/inventory/history',historyRequest,token)).status,200);
   const session=await fetch(local.webAddress+prefix+'/auth/session',{headers:{authorization:'Bearer '+token}});
   assert.equal(session.status,200);assert.equal((await session.json()).authenticated,true);
   const commit=await post(local.webAddress,prefix+'/snapshots',request,token);assert.equal(commit.status,200);const receipt=(await commit.json()).result;
@@ -477,4 +482,19 @@ linuxOnly('C19 private engine and web proxy reject unauthorized access and prese
   await local.stop();local=undefined;
   await assert.rejects(startLocal({root,webPort:await freePort(ports),enginePort:await freePort(ports),dataDir,stdio:'ignore'}),/exited|private/i);
  }finally{await local?.stop();await rm(dir,{recursive:true,force:true});}
+});
+
+linuxOnly('C20 actual durable import history exposes source age inputs and rejects invalid imports',async()=>{
+ const seed=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C20/commit-positive.json'),'utf8'));seed.request_id='c20-http';
+ const commit=await postCommitThroughWeb(JSON.stringify(seed));assert.equal(commit.status,200);
+ const q={schema_version:1,tenant_id:seed.snapshot.tenant_id,before_revision:0,limit:5};
+ const history=async body=>fetch(instance.webAddress+'/api/engine/v1/inventory/history',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const response=await history(q);assert.equal(response.status,200);const page=(await response.json()).result;
+ assert.equal(page.entries[0].operation_id,'c20-http');assert.equal(page.entries[0].source_id,seed.snapshot.source.source_id);assert.equal(page.entries[0].observed_at,seed.snapshot.observed_at);assert.equal(page.failed_attempts_persisted,false);
+ const malformed=await postCommitThroughWeb('{');assert.equal(malformed.status,400);
+ const unsupported=structuredClone(seed);unsupported.request_id='c20-invalid';unsupported.snapshot.schema_version=999;assert.equal((await postCommitThroughWeb(JSON.stringify(unsupported))).status,422);
+ const unknown=await readFile(resolve(root,'tests/fixtures/privattice/C20/commit-unknown-field.json'),'utf8');assert.equal((await postCommitThroughWeb(unknown)).status,400);
+ assert.deepEqual((await (await history(q)).json()).result,page);
+ assert.equal((await history({...q,limit:6})).status,422);
+ assert.equal((await history({...q,path:'../../private'})).status,400);
 });

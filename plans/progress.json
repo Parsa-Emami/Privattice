@@ -177,10 +177,10 @@
     },
     {
       "id": "C20",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Candidate durable tenant-scoped paged history from verified immutable inventory and operation receipts, source age and missing context, session-only failed/unconfirmed attempts, browser and real storage tests. CI pending."
     },
     {
       "id": "C21",

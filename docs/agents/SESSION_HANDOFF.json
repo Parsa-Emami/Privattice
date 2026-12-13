@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "1eaeeb128f2c4fd4e33ccf3dbfa56bf6dcfb3e54",
-  "scope": "C19 exact-source evidence; C18 merged",
+  "base_commit": "79ded0a3e325b76ccdd2a4132719b93330c4c34f",
+  "scope": "C20 inventory/history candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -44,18 +44,33 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C20",
-  "next_command": "npm run plan -- show C20",
-  "continuation": "C19 exact-source CI passed and evidence registered; metadata CI and merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C19 exact-source verified and evidence registered; C20 candidate committed. Final C19 metadata CI/merge and C20 exact-head acceptance pending.",
   "blockers": [
     "C19 metadata CI/merge pending",
-    "C20 acceptance pending",
+    "C20 exact-head CI/evidence pending",
     "C27/C28 pending"
   ],
   "changed_paths": [
+    "internal/inventory/history.go",
+    "internal/storage/history.go",
+    "internal/http/api.go",
+    "cmd/privattice/history.go",
+    "cmd/privattice/main.go",
+    "scripts/serve-web.mjs",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/pages/Inventory.tsx",
+    "apps/web/src/main.tsx",
+    "tests/inventory_history_test.go",
+    "scripts/verify-engine-tests.mjs",
+    "tests/contracts/domain-contracts.test.mjs",
+    "apps/web/tests/inventory.spec.ts",
+    "tests/browser/inventory.spec.ts",
+    "tests/fixtures/privattice/C20/manifest.json",
+    "docs/engineering/INVENTORY_HISTORY.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C19.json"
+    "tests/fixtures/privattice/C20/commit-positive.json",
+    "tests/fixtures/privattice/C20/commit-unknown-field.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }
