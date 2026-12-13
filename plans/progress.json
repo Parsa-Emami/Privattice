@@ -45,7 +45,7 @@
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "C05 implementation in progress on work/c05-recoverable-local-storage, stacked on the verified C04 branch. No C05 completion claim until storage crash/replay/ENOSPC tests and CI pass."
+      "notes": "Implemented on stacked PR #19; CI runs 48490476820 and 48490476857 failed in Go tests. Remediation corrects test compilation and creates private store roots without weakening mode 0700 enforcement. Final exact-head CI and evidence remain pending; C06 is dependency-blocked."
     },
     {
       "id": "C06",

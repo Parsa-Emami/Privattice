@@ -110,7 +110,7 @@ func TestValidationAndUnknownFieldsFailBeforeDurableSideEffects(t *testing.T) {
 	if _, err := store.Load(context.Background(), "tenant:demo", request.Snapshot.SnapshotID); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("invalid snapshot became visible: %v", err)
 	}
-	if _, err := DecodeCommitRequest(bytesReader([]byte(`{"schema_version":1,"api_version":"v1","request_id":"ok","snapshot":{},"data_dir":"/tmp"}`))); err == nil {
+	if _, err := DecodeCommitRequest(bytes.NewReader([]byte(`{"schema_version":1,"api_version":"v1","request_id":"ok","snapshot":{},"data_dir":"/tmp"}`))); err == nil {
 		t.Fatal("unknown storage path field was accepted")
 	}
 }
@@ -349,4 +349,31 @@ func TestCorruptManifestAndObjectsFailClosed(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(root, "objects", digest+".json"), []byte("{}"), 0600); err != nil { t.Fatal(err) }
 		if _, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) { t.Fatalf("corrupt object was accepted: %v", err) }
 	})
+}
+
+// An existing insecure root must not be silently repaired or accepted.
+func TestExistingPublicStorageRootFailsClosed(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "public-store")
+	if err := os.Mkdir(root, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(root, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if store, err := OpenFileStore(root); !errors.Is(err, ErrCorrupt) {
+		if store != nil {
+			_ = store.Close(context.Background())
+		}
+		t.Fatalf("public storage root must be rejected: %v", err)
+	}
+	info, err := os.Stat(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0755 {
+		t.Fatal("existing root permissions were silently changed")
+	}
+	if _, err := os.Stat(filepath.Join(root, "manifest.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("rejected root must not publish a manifest: %v", err)
+	}
 }

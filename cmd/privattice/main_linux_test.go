@@ -21,7 +21,6 @@ func (noSpaceStore) Health() error { return nil }
 func (noSpaceStore) Close(context.Context) error { return nil }
 
 func TestSnapshotCommitRouteReportsRetryableFilesystemNoSpace(t *testing.T) {
-	if runtime.GOOS != "linux" { t.Skip("C05 ENOSPC mapping is Linux-specific") }
 	handler := engineHandlerWithStore(noSpaceStore{})
 	fixture, err := os.ReadFile("../../tests/fixtures/privattice/C05/commit-positive.json")
 	if err != nil { t.Fatal(err) }

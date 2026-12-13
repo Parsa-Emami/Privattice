@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"runtime"
@@ -95,7 +96,7 @@ func TestContractValidationRouteRequiresPostAndJSON(t *testing.T) {
 
 func TestSnapshotStorageMetadataAndCommitRoute(t *testing.T) {
 	if runtime.GOOS != "linux" { t.Skip("C05 durable file adapter is Linux-only") }
-	store, err := storage.OpenFileStore(t.TempDir())
+	store, err := storage.OpenFileStore(filepath.Join(t.TempDir(), "data"))
 	if err != nil { t.Fatal(err) }
 	defer store.Close(context.Background())
 	handler := engineHandlerWithStore(store)
@@ -138,7 +139,7 @@ func TestSnapshotStorageMetadataAndCommitRoute(t *testing.T) {
 
 func TestSnapshotCommitRouteRejectsInvalidTenantIDsUnknownFieldsAndDuplicates(t *testing.T) {
 	if runtime.GOOS != "linux" { t.Skip("C05 durable file adapter is Linux-only") }
-	store, err := storage.OpenFileStore(t.TempDir())
+	store, err := storage.OpenFileStore(filepath.Join(t.TempDir(), "data"))
 	if err != nil { t.Fatal(err) }
 	defer store.Close(context.Background())
 	handler := engineHandlerWithStore(store)

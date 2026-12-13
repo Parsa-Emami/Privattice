@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-10",
-  "base_commit": "7fc2d2f93b5df300bfefa917b35b587a07ba5706",
-  "scope": "C01, C02, C03 and C04 are verified within their documented scopes. C04 adds typed versioned inventory-snapshot validation only; it does not import, persist, query or project a graph. C05 is the next task.",
+  "date": "2026-12-13",
+  "base_commit": "dee269df6b27ad2b7ba744fce256b560795cc9ad",
+  "scope": "C05 storage implementation exists on PR #19; remediate observed Go test compilation and private-directory fixture failures. C01-C04 historical verified evidence remains unchanged.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -10,28 +10,26 @@
     "C04"
   ],
   "commands": [
-    "npm ci --ignore-scripts",
-    "npm run validate:plan",
-    "node scripts/verify-reference.mjs",
-    "npm run verify:c03-fixtures",
-    "python3 scripts/source_identity.py",
-    "npm run setup -- --skip-install",
-    "npm run doctor",
-    "npm run test:engine",
-    "npm run build",
-    "npm test",
-    "npm run test:browser",
-    "npm run test:clone",
-    "npm run package:web"
+    "Inspected GitHub Actions logs: 48490476820 / 48490476857 (failed go tests)",
+    "Source review of C05 storage and engine tests; no local execution claimed"
   ],
-  "validation_results": "docs/evidence/C04.json",
-  "final_source_identity": "sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5 (computed by web-foundation CI on 7fc2d2f93b5df300bfefa917b35b587a07ba5706).",
+  "validation_results": "Pending exact-head CI; prior C04 evidence remains docs/evidence/C04.json",
+  "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C05",
-  "next_command": "npm run plan -- show C05",
-  "continuation": "C01–C04 are verified within scope; C02 PR #14 merged. C03 PR #15 remains open on main; C04 PR #18 is stacked on work/c03-local-engine-runtime and remains open. C04 tested commit 7fc2d2f93b5df300bfefa917b35b587a07ba5706 has source identity sha256:b6ba1528b1928352bba2b66f8c80d420eeb8c11121e60e769286b94a27a29de5. CI: plan-consistency #48483005151, contracts #48483003946, resource-lock #48483003926, web-foundation #48483003916 — all PASS. Go tests pass; 40/40 Node tests and 2/2 browser tests pass; clean clone -> setup -> npm start -> same-origin health and snapshot validation -> graceful shutdown passes. The engine remains validation-only; no persistence, graph projection or core readiness. Next implement C05 recoverable local authoritative storage.",
+  "next_command": "npm run test:engine",
+  "continuation": "C03 PR #15 and C04 PR #18 have successful latest CI but remain unmerged. C05 PR #19 is stacked on C04. Corrected undefined bytesReader/runtime symbols and private store fixture paths; added rejection regression for an existing public root. No change to production directory permissions. C05 remains in_progress; run all required tests on this source, record evidence, then unblock C06.",
   "blockers": [
-    "C05 recoverable local authoritative storage, atomic writes and replay/interruption recovery are not yet implemented."
+    "Final exact-head C05 Go, Node, browser, clone and required CI acceptance not yet observed.",
+    "C06 requires verified C05 evidence."
+  ],
+  "changed_paths": [
+    "internal/storage/adapter_test.go",
+    "cmd/privattice/main_linux_test.go",
+    "cmd/privattice/main_test.go",
+    "tests/storage_test.go",
+    "plans/progress.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

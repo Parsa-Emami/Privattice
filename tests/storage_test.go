@@ -60,7 +60,7 @@ func TestC05SyntheticFixtureManifestIsHashPinned(t *testing.T) {
 }
 
 func TestC05PublicStoreAPICommitsAndRestoresARealSnapshot(t *testing.T) {
-	root := t.TempDir()
+	root := filepath.Join(t.TempDir(), "data")
 	store, err := storage.OpenFileStore(root)
 	if err != nil { t.Fatal(err) }
 	fixture, err := os.ReadFile(filepath.Join(repositoryRoot(t), "tests/fixtures/privattice/C05/commit-positive.json"))
@@ -95,7 +95,7 @@ func TestC05InvalidTenantFixtureCannotBePersisted(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	request, err := storage.DecodeCommitRequest(bytes.NewReader(fixture))
 	if err != nil { t.Fatal(err) }
-	store, err := storage.OpenFileStore(t.TempDir())
+	store, err := storage.OpenFileStore(filepath.Join(t.TempDir(), "data"))
 	if err != nil { t.Fatal(err) }
 	defer store.Close(context.Background())
 	if _, err := store.Commit(context.Background(), request); err == nil {
