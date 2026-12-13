@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "PROVENANCE_VERIFIED",
+  "readiness": "ATOMIC_INVENTORY_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -87,10 +87,12 @@
     },
     {
       "id": "C10",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C10.json"
+      ],
+      "source_identity": "sha256:6cc9005219a4549bb3029649d3f8c5c0fa1ad6bad65e4a721b0203a17648fc17",
+      "notes": "VERIFIED on 8b3c78e1: five workflows pass, uncached race, 54 Node, 4 browser, five SIGKILL boundaries with prior revision, durable visibility, replay, injected ENOSPC and reduced quota."
     },
     {
       "id": "C11",
