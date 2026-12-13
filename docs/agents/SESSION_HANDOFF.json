@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "72ce2118d5319747cc421e5867b700760f86ef2b",
-  "scope": "C12 authoritative rebuild implementation; exact-head acceptance pending",
+  "base_commit": "8d829575f57ae3864efb98a89f9bbb0441c0c722",
+  "scope": "C12 source-bound local-demo verification",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -14,7 +14,8 @@
     "C08",
     "C09",
     "C10",
-    "C11"
+    "C11",
+    "C12"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -31,37 +32,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C11.json",
-  "final_source_identity": "sha256:812c1385f2daf5c58735d0bbd2b3fec9e7e4e2b3aefadc8e662403abba6116dd",
+  "validation_results": "docs/evidence/C12.json",
+  "final_source_identity": "sha256:f4f8df6a497b636763dbcf4b30ec4ada299c4343e93ef8df52b316905c82f159",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C12",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C10 merged; C11 source proof recorded. C12 fresh rebuild from immutable source, exact semantic hash, local one-use capabilities and negative/restart tests implemented. No production identity claim.",
+  "next_task": "C13",
+  "next_command": "npm run plan -- show C13",
+  "continuation": "C12 source CI five pass on 8d829575; F06 accepted for local-demo only, not human-owner authentication. C13 candidate committed separately. C12 metadata CI and merge pending.",
   "blockers": [
-    "C12 exact-head CI and source-bound evidence pending",
-    "C11 evidence commit CI/merge pending",
-    "Local capability does not prove production human-owner identity; verify scope of C12 identity acceptance before marking verified."
+    "C12 evidence commit CI pending",
+    "C13 implementation CI/acceptance pending",
+    "C19/C27 private identity/authorization acceptance pending"
   ],
   "changed_paths": [
-    "internal/graph/rebuild.go",
-    "internal/graph/rebuild_test.go",
-    "cmd/privattice/projection.go",
-    "cmd/privattice/main.go",
-    "scripts/serve-web.mjs",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/main.tsx",
-    "scripts/verify-engine-tests.mjs",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/browser/workspace.spec.ts",
-    "tests/rebuild_test.go",
-    "tests/fixtures/privattice/C12/manifest.json",
-    "tests/fixtures/privattice/C12/snapshot-positive.json",
-    "tests/fixtures/privattice/C12/snapshot-invalid.json",
-    "tests/fixtures/privattice/C12/expected-rebuild.json",
-    "contracts/graph-rebuild.schema.json",
-    "docs/engineering/GRAPH_REBUILD.md",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C12.json"
   ]
 }
