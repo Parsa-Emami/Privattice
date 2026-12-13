@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "79ded0a3e325b76ccdd2a4132719b93330c4c34f",
-  "scope": "C20 inventory/history candidate",
+  "base_commit": "d78d2141169832fa63b3342187eb9e1a1e7184e5",
+  "scope": "C21 accessible path explorer candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -45,32 +45,27 @@
   "current_core_ready": false,
   "next_task": "C20",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C19 exact-source verified and evidence registered; C20 candidate committed. Final C19 metadata CI/merge and C20 exact-head acceptance pending.",
+  "continuation": "C19 merged; C20 isolated browser storage fix committed; C21 independent UI candidate preserves existing engine results. Verify C20 before C21 acceptance.",
   "blockers": [
-    "C19 metadata CI/merge pending",
     "C20 exact-head CI/evidence pending",
-    "C27/C28 pending"
+    "C21 exact-head CI/evidence pending",
+    "C27 broader security and C28 hardware pending"
   ],
   "changed_paths": [
-    "internal/inventory/history.go",
-    "internal/storage/history.go",
-    "internal/http/api.go",
-    "cmd/privattice/history.go",
-    "cmd/privattice/main.go",
-    "scripts/serve-web.mjs",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/pages/Inventory.tsx",
     "apps/web/src/main.tsx",
-    "tests/inventory_history_test.go",
+    "apps/web/src/pages/Paths.tsx",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/styles.css",
+    "apps/web/tests/paths.spec.ts",
+    "tests/browser/paths.spec.ts",
+    "tests/path_ui_fixtures_test.go",
     "scripts/verify-engine-tests.mjs",
-    "tests/contracts/domain-contracts.test.mjs",
-    "apps/web/tests/inventory.spec.ts",
-    "tests/browser/inventory.spec.ts",
-    "tests/fixtures/privattice/C20/manifest.json",
-    "docs/engineering/INVENTORY_HISTORY.md",
+    "tests/fixtures/privattice/C21/manifest.json",
+    "docs/engineering/PATH_EXPLORER.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C20/commit-positive.json",
-    "tests/fixtures/privattice/C20/commit-unknown-field.json",
+    "tests/fixtures/privattice/C21/snapshot-positive.json",
+    "tests/fixtures/privattice/C21/snapshot-cycle.json",
+    "tests/fixtures/privattice/C21/snapshot-branching.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]
 }

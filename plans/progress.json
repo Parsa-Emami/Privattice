@@ -184,10 +184,10 @@
     },
     {
       "id": "C21",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Accessible cards/table path explorer, per-path keyboard evidence/coverage links bound to actual snapshot, paginated results and cycle/partial metadata. C20 dependency and exact-head CI pending."
     },
     {
       "id": "C22",
