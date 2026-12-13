@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "SOURCE_PRECEDENCE_VERIFIED_LOCAL_DEMO",
+  "readiness": "NON_DESTRUCTIVE_SIMULATION_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -150,10 +150,12 @@
     },
     {
       "id": "C17",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Implemented bounded read-only edge-removal simulation and source integrity, explicit partial deltas, typed API/browser and real fixtures/restart tests. C16 source verified; C17 exact-head CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C17.json"
+      ],
+      "source_identity": "sha256:a85b8f5c2133fba8f871cd9b91a9d3da867641d2fad195da930483981361f404",
+      "notes": "VERIFIED F11 on 4e22fe5a: all five workflows, 61 Node, 4 browser, uncached race, reference removal, partial/alternate/cycle/dense and restart tests; authoritative inventory unchanged."
     },
     {
       "id": "C18",

@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "f82ca391aca5937b85d7684a06d27e2d90fceaa4",
-  "scope": "C17 implementation with verified C16 dependency",
+  "base_commit": "4e22fe5a5de4b8bab757f386c45fd7780cd30c70",
+  "scope": "C17 exact-source evidence; C16 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -19,7 +19,8 @@
     "C13",
     "C14",
     "C15",
-    "C16"
+    "C16",
+    "C17"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -36,36 +37,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C16.json",
-  "final_source_identity": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
+  "validation_results": "docs/evidence/C17.json",
+  "final_source_identity": "sha256:a85b8f5c2133fba8f871cd9b91a9d3da867641d2fad195da930483981361f404",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C17",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C16 exact-source verified and evidence integrated. C17 candidate committed; metadata CI and sequential merge pending.",
+  "next_task": "C18",
+  "next_command": "npm run plan -- show C18",
+  "continuation": "C17 manifest license corrected, five source workflows pass and exact evidence registered. C18 candidate committed separately. C17 metadata CI/merge and C18 acceptance pending.",
   "blockers": [
-    "C16 metadata CI/merge pending",
-    "C17 exact-head CI/evidence pending",
+    "C17 metadata CI/merge pending",
+    "C18 exact-head CI/evidence pending",
     "C19/C27/C28 pending"
   ],
   "changed_paths": [
-    "internal/remediation/simulate.go",
-    "cmd/privattice/simulate.go",
-    "cmd/privattice/main.go",
-    "scripts/serve-web.mjs",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/main.tsx",
-    "scripts/verify-engine-tests.mjs",
-    "tests/simulate_test.go",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/browser/workspace.spec.ts",
-    "tests/fixtures/privattice/C17/manifest.json",
-    "docs/engineering/EDGE_REMOVAL_SIMULATION.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C17/snapshot-positive.json",
-    "tests/fixtures/privattice/C17/snapshot-cycle.json",
-    "tests/fixtures/privattice/C17/snapshot-branching.json",
-    "tests/fixtures/privattice/C17/expected-simulation.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C17.json"
   ]
 }
