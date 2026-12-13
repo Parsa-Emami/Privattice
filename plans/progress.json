@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_STORAGE_VERIFIED",
+  "readiness": "ENGINE_INTEGRATION_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -51,10 +51,12 @@
     },
     {
       "id": "C06",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Runtime workflow, strict uncached race-test collection, hash-pinned C06 fixtures, real Linux storage integration and signed synthetic evidence negative tests implemented; exact-source CI and C06 evidence pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C06.json"
+      ],
+      "source_identity": "sha256:546909e6508b48b9cd5ea5065ad4e5bfd99be76aad59a6483cc7aa20f5fcee17",
+      "notes": "VERIFIED on 4074fed9: five workflows pass, uncached actual Go race tests collected, 51/51 Node and 2/2 browser, clean clone and real durable recovery. Synthetic signature tests only; no production signer or graph readiness."
     },
     {
       "id": "C07",

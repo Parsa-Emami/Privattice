@@ -1,14 +1,15 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "df592a5912233b982755d804be7cdf9294e81a01",
-  "scope": "C06 runtime integration and CI implementation atop verified C05 evidence; acceptance pending.",
+  "base_commit": "4074fed9f31afe1b2a68f2f4e0f7144c22699a24",
+  "scope": "C06 source-bound verification",
   "core_tasks_verified": [
     "C01",
     "C02",
     "C03",
     "C04",
-    "C05"
+    "C05",
+    "C06"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -19,34 +20,29 @@
     "npm run setup -- --skip-install",
     "npm run doctor",
     "npm run test:engine",
+    "npm run test:engine:ci -- \"$RUNNER_TEMP/runtime-evidence.json\"",
     "npm run build",
     "npm test",
     "npm run test:browser",
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C05.json",
-  "final_source_identity": "sha256:b0c3d91c627fd8963562888fe7fcedcc6232ee1e7a1a600f1eb5f7d9997f17ca",
+  "validation_results": "docs/evidence/C06.json",
+  "final_source_identity": "sha256:546909e6508b48b9cd5ea5065ad4e5bfd99be76aad59a6483cc7aa20f5fcee17",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C06",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C06 implemented pinned runtime workflow and fail-closed test collection, real storage recovery/authority tests and signed synthetic evidence verifier regressions. Preserve C05 source-bound proof. C06 only verified after exact-head CI and evidence.",
+  "next_task": "C07",
+  "next_command": "npm run plan -- show C07",
+  "continuation": "C06 all five CI pass on 4074fed9; C07 dependency verified. PRs 19 and 20 remain open. No core readiness.",
   "blockers": [
-    "C06 exact-head workflow and all required CI acceptance pending.",
-    "C05 PR #19 evidence commit merge pending."
+    "C05/C06 merge pending",
+    "C07 acceptance pending"
   ],
   "changed_paths": [
-    ".github/workflows/runtime.yml",
-    "docs/engineering/ENGINE_TESTS.md",
-    "scripts/verify-engine-tests.mjs",
-    "tests/web/runtime-evidence.test.mjs",
-    "tests/runtime_integration_test.go",
-    "tests/fixtures/privattice/C06/manifest.json",
-    "tests/fixtures/privattice/C06/commit-positive.json",
-    "tests/fixtures/privattice/C06/commit-tenant-mismatch.json",
-    "package.json",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C06.json"
   ]
 }

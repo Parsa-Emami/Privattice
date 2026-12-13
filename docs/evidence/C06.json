@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C06",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Pinned actual Linux amd64 engine integration and runtime CI, uncached race tests and required-test collection, real local storage integrity/recovery, synthetic evidence signature negative tests.",
+  "tested_commit": "4074fed9f31afe1b2a68f2f4e0f7144c22699a24",
+  "ci_checkout_commit": "271ab46ebea6135104d9edba0d36448568c8dc2a",
+  "source_tree_sha": "dd4a6e3ceb5a04968a2119cb37db5fbdbabe7436",
+  "source_identity": "sha256:546909e6508b48b9cd5ea5065ad4e5bfd99be76aad59a6483cc7aa20f5fcee17",
+  "source_identity_method": "Runtime and web CI source_identity.py output matched; clone smoke staged tree matched PR head tree.",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub-hosted runner",
+    "browser": "Chromium via locked Playwright"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C06/manifest.json"
+  },
+  "fixture_hashes": {
+    "positive": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+    "tenant-mismatch": "sha256:959ee1a077ee4fc8e7394a0500d482083f9d56f9c181f69446dbba3a92585c2d"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:546909e6508b48b9cd5ea5065ad4e5bfd99be76aad59a6483cc7aa20f5fcee17",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "four Go packages passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci -- \"$RUNNER_TEMP/runtime-evidence.json\"",
+      "output": "uncached -race -json ./... passed; required C03-C06 named tests collected; report source=271ab46ebea6135104d9edba0d36448568c8dc2a",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "51/51 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "2/2 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true, stagedTree=dd4a6e3ceb5a04968a2119cb37db5fbdbabe7436, durableSnapshotCommit=true, idempotentReplay=true, domainReady=false, coreReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run package:web",
+      "output": "success; source dirty=true, engineReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "contracts",
+      "run_id": 49071085026,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071085026"
+    },
+    {
+      "name": "plan-consistency",
+      "run_id": 49071085041,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071085041"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49071085018,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071085018"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49071085043,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071085043"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49071085080,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49071085080"
+    }
+  ],
+  "results": {
+    "go_engine": "PASS",
+    "race_test_collection": "PASS",
+    "node_tests": "51/51 PASS",
+    "browser_tests": "2/2 PASS",
+    "actual_storage_recovery": "PASS",
+    "modified_object": "PASS rejection",
+    "orphan_object": "PASS no authority",
+    "replay_preserves_latest": "PASS",
+    "synthetic_signature_negatives": "PASS missing, modified, wrong signer, expired, replay, source mismatch",
+    "clean_clone": "PASS",
+    "runtime_artifact_upload": "PASS",
+    "domain_ready": false,
+    "core_ready": false
+  },
+  "limitations": [
+    "Ephemeral synthetic signing keys; no production signer or signed CI artifact claimed",
+    "No whole-store adversarial rollback protection",
+    "Linux local storage only; hardware target remains unmeasured until C28",
+    "Web package reported source dirty=true; not release evidence"
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
