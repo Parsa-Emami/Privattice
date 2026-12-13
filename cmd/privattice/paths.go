@@ -11,6 +11,7 @@ import (
 
 	"github.com/Parsa-Emami/Privattice/internal/graph"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+	"github.com/Parsa-Emami/Privattice/internal/risk"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
 type pathRequest struct {
@@ -46,6 +47,11 @@ func pathsHandler(store storage.Store,slots chan struct{})http.HandlerFunc{
 			if errors.As(err,&build){if build.Code=="PROJECTION_HASH_MISMATCH"{reject(409,build.Code)}else{reject(422,build.Code)};return}
 			reject(503,"GRAPH_QUERY_FAILED");return
 		}
-		writeJSON(w,200,map[string]any{"schema_version":1,"status":result.Status,"result":result},false)
+		ranking,err:=risk.Rank(queryCtx,result)
+		if err!=nil{
+			switch{case errors.Is(err,context.Canceled):ranking=risk.Unavailable("CANCELLED");case errors.Is(err,context.DeadlineExceeded):ranking=risk.Unavailable("DEADLINE_EXCEEDED");default:reject(503,"RISK_RANKING_FAILED");return}
+		}
+		payload:=struct{graph.PathResult;Ranking risk.Ranking `json:"ranking"`}{result,ranking}
+		writeJSON(w,200,map[string]any{"schema_version":1,"status":result.Status,"result":payload},false)
 	}
 }

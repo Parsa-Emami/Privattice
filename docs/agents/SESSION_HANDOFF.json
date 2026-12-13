@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "a6d944711e74cfeba51f7073617d8a02ed36fcbb",
-  "scope": "C14 exact-source evidence; C13 dependency evidence integrated",
+  "base_commit": "02b0e2d978cadc64bf35664873b5a6055a2a0714",
+  "scope": "C15 versioned explainable path ranking; acceptance pending",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -39,19 +39,28 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C15",
-  "next_command": "npm run plan -- show C15",
-  "continuation": "C13 evidence re-registered; C14 five CI pass and F08 verified; dependency evidence integrated. Both metadata CI and sequential merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C13 evidence registered; C14 exact-source evidence recorded. C15 ranking implementation and real tests added. Sequential metadata CI/merge and C15 acceptance pending.",
   "blockers": [
     "C13/C14 metadata CI and merge pending",
-    "C15 acceptance pending",
-    "C19/C27 pending"
+    "C15 exact-head CI and source-bound evidence pending",
+    "C19/C27 private identity acceptance and C28 hardware pending"
   ],
   "changed_paths": [
+    "internal/risk/score.go",
+    "cmd/privattice/paths.go",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/main.tsx",
+    "scripts/verify-engine-tests.mjs",
+    "tests/score_test.go",
+    "tests/contracts/domain-contracts.test.mjs",
+    "tests/browser/workspace.spec.ts",
+    "tests/fixtures/privattice/C15/manifest.json",
+    "docs/engineering/PATH_RISK_SCORING.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C13.json",
-    "docs/evidence/C14.json"
+    "tests/fixtures/privattice/C15/snapshot-positive.json",
+    "tests/fixtures/privattice/C15/snapshot-cycle.json",
+    "tests/fixtures/privattice/C15/snapshot-branching.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

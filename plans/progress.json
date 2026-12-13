@@ -132,10 +132,10 @@
     },
     {
       "id": "C15",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Versioned heuristic risk score, explicit confidence coverage penalties, deterministic ranking over returned paths only, typed API/browser and real durable fixtures/tests. CI pending."
     },
     {
       "id": "C16",

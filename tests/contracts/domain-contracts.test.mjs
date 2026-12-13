@@ -355,3 +355,22 @@ linuxOnly('C14 real endpoint enforces expansion limit on 512-degree inventory', 
   assert.equal(result.truncation_reason,'EXPANSION_LIMIT');assert.equal(result.expanded_vertices,8);assert.equal(result.paths.length,7);
   assert.equal(result.cycle_report_truncated,false);assert.equal(result.authoritative_access_decision,false);
 });
+
+linuxOnly('C15 real path response includes versioned explainable score and missing facts', async () => {
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C15/snapshot-positive.json'),'utf8'));
+  const commit=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c15-http',snapshot}));
+  assert.equal(commit.status,200);const receipt=(await commit.json()).result;
+  const base={schema_version:1,tenant_id:snapshot.tenant_id,snapshot_id:snapshot.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const post=(path,body)=>fetch(instance.webAddress+'/api/engine/v1/graph/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const projection=await post('projection',base);assert.equal(projection.status,200);
+  const summary=(await projection.json()).result;
+  const request={...base,edge_set_hash:summary.edge_set_hash,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+  const response=await post('paths',request);assert.equal(response.status,200);
+  const result=(await response.json()).result;
+  assert.equal(result.ranking.weight_version,'privattice-risk-v1');assert.equal(result.ranking.coverage,'returned_paths');
+  assert.equal(result.ranking.authorization_decision,false);assert.equal(result.ranking.entries.length,1);
+  const score=result.ranking.entries[0].score;
+  assert.equal(score.points,45);assert.equal(score.evidence_confidence_bps,9800);assert.equal(score.confidence_bps,6860);
+  assert.equal(score.missing_facts.length,2);assert.equal(score.factors.reduce((a,f)=>a+f.points,0),score.points);
+  assert.deepEqual((await (await post('paths',request)).json()).result.ranking,result.ranking);
+});
