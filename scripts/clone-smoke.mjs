@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +68,18 @@ try {
   if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
   const meta = await fetch(base + '/api/engine/v1/meta').then(response => response.json());
   if (meta.service !== 'privattice-engine' || meta.domainReady !== false || meta.version !== '0.0.1') throw new Error('Unexpected engine metadata');
+  const contractRequest = JSON.parse(await readFile(resolve(checkout, 'tests/fixtures/privattice/C04/request-positive.json'), 'utf8'));
+  const contractResponse = await fetch(base + '/api/engine/v1/contracts/validate', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(contractRequest),
+  });
+  const contractResult = await contractResponse.json();
+  if (contractResponse.status !== 200 || contractResult.status !== 'accepted'
+    || contractResult.result?.entity_count !== 3 || contractResult.result?.persisted !== false
+    || contractResult.result?.graph_projection_created !== false) {
+    throw new Error('Clone smoke snapshot contract validation failed.');
+  }
   if ((await fetch(base + '/api/v1/inventory')).status !== 404) throw new Error('Unimplemented domain endpoint must not return success');
   if (process.platform !== 'win32') process.kill(-server.pid, 'SIGTERM');
   else server.kill('SIGTERM');
@@ -85,8 +97,8 @@ try {
   if (!(await isPortClosed(webPort)) || !(await isPortClosed(enginePort))) throw new Error('Supervisor left a web or engine listener running after shutdown.');
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
-    proof: 'real git clone -> npm run setup -> npm start -> same-origin engine health -> graceful process-group shutdown',
-    engineReady: state.engineReady, domainReady: false, coreReady: false,
+    proof: 'real git clone -> npm run setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown',
+    engineReady: state.engineReady, contractValidation: true, domainReady: false, coreReady: false,
   }));
 } finally {
   if (server && server.exitCode === null && server.signalCode === null) {

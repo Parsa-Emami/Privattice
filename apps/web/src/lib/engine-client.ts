@@ -4,7 +4,7 @@ export type EngineMeta = {
   service: 'privattice-engine';
   status: 'ready';
   version: string;
-  capabilities: ['health'];
+  capabilities: ['health', 'contract-validation'];
   domainReady: false;
 };
 
@@ -21,10 +21,11 @@ export function parseEngineMeta(value: unknown): EngineMeta {
     || typeof value.version !== 'string'
     || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/.test(value.version)
     || !Array.isArray(value.capabilities)
-    || value.capabilities.length !== 1
+    || value.capabilities.length !== 2
     || value.capabilities[0] !== 'health'
+    || value.capabilities[1] !== 'contract-validation'
     || value.domainReady !== false) {
-    throw new Error('The local engine returned an unsupported health contract.');
+    throw new Error('The local engine returned an unsupported engine contract.');
   }
   return value as EngineMeta;
 }

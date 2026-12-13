@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"mime"
 	"net"
 	"net/http"
 	"os"
@@ -15,6 +16,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/Parsa-Emami/Privattice/internal/contracts"
 )
 
 var version = "0.0.1-dev"
@@ -51,7 +54,7 @@ func metadata() engineMeta {
 		Service:       "privattice-engine",
 		Status:        "ready",
 		Version:       version,
-		Capabilities:  []string{"health"},
+		Capabilities:  []string{"health", "contract-validation"},
 		DomainReady:   false,
 	}
 }
@@ -67,6 +70,21 @@ func writeJSON(w http.ResponseWriter, status int, body any, head bool) {
 	_ = json.NewEncoder(w).Encode(body)
 }
 
+func contractValidationHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", "POST")
+		writeJSON(w, http.StatusMethodNotAllowed, contracts.FailureResponse(nil, "METHOD_NOT_ALLOWED", "", "Only POST is supported for contract validation.", false), r.Method == http.MethodHead)
+		return
+	}
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || mediaType != "application/json" {
+		writeJSON(w, http.StatusUnsupportedMediaType, contracts.FailureResponse(nil, "CONTENT_TYPE_UNSUPPORTED", "", "Content-Type must be application/json.", false), false)
+		return
+	}
+	response, status := contracts.Process(r.Context(), r.Body)
+	writeJSON(w, status, response, false)
+}
+
 func engineHandler() http.Handler {
 	mux := http.NewServeMux()
 	metaHandler := func(w http.ResponseWriter, r *http.Request) {
@@ -80,6 +98,7 @@ func engineHandler() http.Handler {
 	mux.HandleFunc("/healthz", metaHandler)
 	mux.HandleFunc("/readyz", metaHandler)
 	mux.HandleFunc("/api/v1/meta", metaHandler)
+	mux.HandleFunc("/api/v1/contracts/validate", contractValidationHandler)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {

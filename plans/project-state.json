@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "6c553787698df0a2d6c4812e669d3e3e3d4efec0",
-  "readiness": "ENGINE_HEALTH_VERIFIED",
+  "reviewed_commit": "7fc2d2f93b5df300bfefa917b35b587a07ba5706",
+  "readiness": "DOMAIN_CONTRACTS_VERIFIED",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -9,13 +9,14 @@
     "local bounded JSON structure preview",
     "C01 clone-to-value reference contract, nine hash-pinned synthetic fixtures, standalone validator and regression coverage",
     "C02 VERIFIED: exact Go 1.27.5 and Node.js 24.24.0/npm 11.21.3 pins, 70-package integrity/license inventory, signed Node release provenance, binary/source SHA-256 checks, runtime probes and passing fail-closed CI.",
-    "C03 VERIFIED: reproducible Go 1.27.5 engine build, loopback-only supervised local runtime, same-origin health/meta, clean shutdown/restart, crash and startup/runtime cancellation handling."
+    "C03 VERIFIED: reproducible Go 1.27.5 engine build, loopback-only supervised local runtime, same-origin health/meta, clean shutdown/restart, crash and startup/runtime cancellation handling.",
+    "C04 VERIFIED: typed versioned inventory-snapshot request/result contracts, strict Go semantic validator, stable errors, tenant/provenance/relationship/confidence invariants, bounded request/count/deadline/error limits, same-origin POST validation, 11 hash-pinned synthetic fixtures and browser/clone acceptance."
   ],
-  "engine": "Supervised local Go engine; health and versioned metadata only. No inventory import, domain validation, persistence, graph analysis or simulation is implemented; domainReady=false.",
-  "next_task": "C04",
-  "next_command": "npm run plan -- show C04",
+  "engine": "Supervised local Go engine; health/meta and strict v1 inventory-snapshot validation only. Validation is non-persistent and creates no graph projection; domainReady=false.",
+  "next_task": "C05",
+  "next_command": "npm run plan -- show C05",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C04: typed versioned domain contracts and actual engine validation are not yet implemented."
+    "C05: recoverable local authoritative storage, atomic writes and replay/interruption recovery are not yet implemented."
   ]
 }

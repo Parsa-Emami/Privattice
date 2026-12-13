@@ -62,8 +62,8 @@ function engineMetadataIsValid(value) {
   return Boolean(value && value.schemaVersion === 1 && value.apiVersion === 'v1'
     && value.service === 'privattice-engine' && value.status === 'ready'
     && typeof value.version === 'string' && /^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/.test(value.version)
-    && Array.isArray(value.capabilities) && value.capabilities.length === 1
-    && value.capabilities[0] === 'health' && value.domainReady === false);
+    && Array.isArray(value.capabilities) && value.capabilities.length === 2
+    && value.capabilities[0] === 'health' && value.capabilities[1] === 'contract-validation' && value.domainReady === false);
 }
 
 async function waitForEngine({ url, childExit, child, signal, timeoutMs }) {

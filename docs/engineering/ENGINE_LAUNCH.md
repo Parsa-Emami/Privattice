@@ -1,61 +1,40 @@
-# C03 local engine launch and process supervision
+# Local engine launch and supervision
 
-## Process topology
+C03 established the reproducible Go runtime and process supervisor. C04 adds one narrowly scoped domain capability: strict validation of a versioned inventory snapshot. The engine remains a local validation service, not a complete access-analysis product.
 
-```text
-npm start
-  └── scripts/start-local.mjs (supervisor)
-       ├── Go engine: 127.0.0.1:4304
-       │    ├── GET /healthz
-       │    ├── GET /readyz
-       │    └── GET /api/v1/meta
-       └── Node web server: 127.0.0.1:4303
-            ├── GET /healthz
-            ├── GET /readyz
-            ├── GET /api/engine/v1/health  -> Go /healthz
-            └── GET /api/engine/v1/meta    -> Go /api/v1/meta
-```
+## Setup
 
-The default ports and numeric loopback bind are defined in ops/local-runtime.json. The web and engine ports must differ. The launcher rejects wildcard/public binds, malformed ports and unselected required providers. CLI overrides are supported for running multiple local checkouts:
+- Node.js 24.24.0 and npm 11.21.3 are pinned by the repository toolchain.
+- Go 1.27.5 is pinned and verified by setup.
+- Run npm ci, npm run setup and npm run doctor.
+- Run npm start to launch the Node loopback web server and its supervised Go engine.
+- The web and engine listeners bind only to numeric loopback addresses. The browser does not accept a remote engine URL.
 
-```sh
-npm start -- --port 4313 --engine-port 4314
-```
+## Local routes
 
-Only the web server is reachable by the browser. The Go engine has no public listener; its HTTP responses are proxied through a fixed same-origin route allowlist. Arbitrary /api/* paths are not forwarded.
+| Browser route | Method | Purpose |
+|---|---|---|
+| /api/engine/v1/health | GET | Same-origin engine health |
+| /api/engine/v1/meta | GET | Versioned engine metadata |
+| /api/engine/v1/contracts/validate | POST | Validate a v1 inventory snapshot |
 
-## Typed engine contract
+The engine-native validation route is POST /api/v1/contracts/validate. The web server proxies only the explicit same-origin route above; it does not expose arbitrary engine paths or methods. JSON is required and both layers enforce a 16 MiB request limit.
 
-GET /api/engine/v1/meta returns a versioned object with:
+## Contract validation
 
-- schemaVersion: 1 and apiVersion: "v1".
-- service: "privattice-engine", status: "ready" and the compiled engine version.
-- capabilities: ["health"].
-- domainReady: false.
+The request and response contracts are defined by contracts/input.schema.json, contracts/result.schema.json and contracts/README.md. The validator enforces request/API versions, strict unknown-field rejection, source provenance, entity and relationship semantics, tenant isolation, duplicate IDs, endpoint existence, confidence bounds and UTC timestamps.
 
-The web client validates this exact shape before displaying the engine as healthy. It never treats the health response as proof of domain functionality. Unknown domain routes return 404; no placeholder success response is emitted.
+The v1 limits are 10,000 entities, 50,000 relationships, a 2,000 ms validation deadline and at most 100 returned errors. Cancellation and deadline failures are typed and retryable. A successful result means accepted for validation only: persisted=false and graph_projection_created=false.
 
-## Health semantics
+The workspace preview remains in tab memory. A snapshot is sent to the local loopback engine only after the user selects “Validate snapshot with local engine”. The UI displays stable error codes and paths. No data is imported, saved or projected into a graph.
 
-- Web /healthz is liveness for the Node web process only.
-- Web /readyz verifies built web assets and, in supervised mode, the real Go health endpoint. It returns 503 if the engine is not ready.
-- Go /healthz and /readyz report the minimal engine process contract only.
-- Web-only development/static serving keeps engineEnabled=false and does not claim engine readiness.
+## Readiness semantics
 
-All health and metadata responses are no-store. Both processes bind to numeric loopback. The web and engine reject non-loopback Host headers; the proxy target is constructed by the supervisor, never from browser input.
+- engineReady=true means the supervised process, health endpoint and versioned metadata contract are healthy.
+- domainReady=false remains intentional. Inventory import, durable storage, graph queries, path analysis, simulation and remediation are not implemented by C04.
+- coreReady=false remains intentional until the product acceptance gates are complete.
+- The web-only package is not a complete engine release artifact.
 
-## Lifecycle and failure behavior
+## Verification
 
-1. The supervisor validates the versioned local runtime configuration.
-2. It verifies the compiled engine binary exists.
-3. It starts the Go process and waits for a schema-valid health response before binding the web server.
-4. If the engine exits before readiness, startup fails.
-5. If the web port is occupied or web startup otherwise fails, the supervisor terminates the engine; no orphan process remains.
-6. On SIGINT, SIGTERM or an external abort signal, the supervisor closes the web listener, sends SIGTERM to Go and waits for graceful shutdown. It escalates to SIGKILL only after the bounded grace period.
-7. If the engine crashes after startup, the supervisor closes the web listener and exits unsuccessfully.
-
-The engine itself uses bounded HTTP timeouts and a five-second graceful shutdown context. There is no provider daemon or external service in this profile. If a future configuration declares a required provider before that provider is implemented and pinned, startup fails explicitly with REQUIRED_PROVIDER_UNAVAILABLE.
-
-## Current capability boundary
-
-C03 establishes a real local Go process, versioned health metadata, same-origin transport, startup ordering, supervision and clean termination. It does not implement inventory import, authorization decisions, graph traversal, simulation, storage, credentials, durable jobs or restore. The authoritative inventory/graph invariants remain future domain work; a graph path must never be represented as an effective authorization decision.
+Run npm run test:engine, npm test, npm run test:browser and npm run test:clone. The clone smoke must clone the repository, run setup, start the local runtime, verify health and contract validation through the same-origin route, then shut down the process group cleanly.

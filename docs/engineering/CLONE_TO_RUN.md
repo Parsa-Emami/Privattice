@@ -26,16 +26,17 @@ npm run setup -- --check checks prerequisites and planned steps without building
 
 ## What is implemented
 
-The responsive React workspace, roadmap browser, bounded local JSON structure preview, Go engine process, same-origin engine health/meta API and unified local process supervisor are available. The preview remains in tab memory and does not upload or persist a file. The Go engine currently exposes health metadata only (capabilities: ["health"], domainReady: false). It does not yet import inventory, query a graph, simulate access changes or persist product state. A healthy process is not a completed security analysis.
+The responsive React workspace, roadmap browser, bounded JSON preview, Go engine process, same-origin health/meta API and unified process supervisor are available. The browser sends a selected snapshot to the local engine only after the user clicks Validate. The Go engine exposes health and contract-validation capabilities (capabilities: ["health", "contract-validation"], domainReady: false). Validation is strict and tenant-scoped, but it does not import inventory, persist data, query a graph, simulate access changes or produce security findings. A valid snapshot is not a completed security analysis.
 
 Health endpoints:
 
 - GET /healthz: web liveness only.
 - GET /readyz: web assets plus supervised engine readiness.
 - GET /api/engine/v1/health and GET /api/engine/v1/meta: same-origin, typed Go health responses.
-- Unimplemented domain endpoints return 404; there is no placeholder success route.
+- POST /api/engine/v1/contracts/validate: allowlisted JSON-only proxy to the Go v1 inventory-snapshot validator.
+- Other unimplemented domain endpoints return 404; there is no placeholder success route.
 
-The engine is loopback-only. The browser cannot choose its upstream, bind address or arbitrary engine route. No authentication, public ingress, upload API, database or external provider is introduced by C03.
+The engine is loopback-only. The browser cannot choose its upstream, bind address or arbitrary engine route. The validation route is POST-only, JSON-only and capped at 16 MiB; the engine caps entities, relationships, validation time and returned errors. No authentication, public ingress, general upload API, database or external provider is introduced by C04.
 
 ## Verification
 
@@ -58,4 +59,4 @@ The supported product profile and full clone-to-value workflow remain gated by C
 
 ## Full-product contract
 
-C30 proves the complete reference workflow, negative cases, restart and restore on a clean supported host. C40 proves the full published OSS v1. C03 is only the runtime foundation and must not be reported as full product readiness. No paid account, cloud service, public domain, sibling clone, customer pilot count or app-store launch is required.
+C30 proves the complete reference workflow, negative cases, restart and restore on a clean supported host. C40 proves the full published OSS v1. C03 is the runtime foundation; C04 adds validation-only domain contracts. Neither phase is full product readiness. No paid account, cloud service, public domain, sibling clone, customer pilot count or app-store launch is required.

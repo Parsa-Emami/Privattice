@@ -6,9 +6,11 @@ import { validateRuntimeConfig } from '../apps/web/src/lib/runtime-config.mjs';
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
+const MAX_ENGINE_REQUEST_BYTES = 16 * 1024 * 1024; // Keep in sync with internal/contracts.MaxRequestBytes.
 const engineRoutes = new Map([
   ['/api/engine/v1/health', '/healthz'],
   ['/api/engine/v1/meta', '/api/v1/meta'],
+  ['/api/engine/v1/contracts/validate', '/api/v1/contracts/validate'],
 ]);
 
 function checkedEngineUrl(value) {
@@ -31,16 +33,22 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     res.writeHead(status, { 'Content-Type': type, 'Content-Length': bytes.length });
     res.end(req.method === 'HEAD' ? undefined : bytes);
   };
-  const engineRequest = async (req, res, upstreamPath) => {
+  const engineRequest = async (req, res, upstreamPath, requestBody = null) => {
     try {
-      const response = await fetch(engineBase + upstreamPath, {
+      const headers = { accept: 'application/json' };
+      const options = {
         method: req.method,
         cache: 'no-store',
         credentials: 'omit',
         redirect: 'error',
-        headers: { accept: 'application/json' },
-        signal: AbortSignal.timeout(1500),
-      });
+        headers,
+        signal: AbortSignal.timeout(2500),
+      };
+      if (requestBody !== null) {
+        headers['content-type'] = 'application/json';
+        options.body = requestBody;
+      }
+      const response = await fetch(engineBase + upstreamPath, options);
       const body = Buffer.from(await response.arrayBuffer());
       send(req, res, response.status, body);
     } catch {
@@ -56,12 +64,17 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     res.setHeader('Cache-Control', 'no-store');
     const localAuthority = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?$/i.exec(req.headers.host ?? '');
     if (!localAuthority || (localAuthority[1] && (Number(localAuthority[1]) < 1 || Number(localAuthority[1]) > 65535))) { send(req, res, 403, '{"error":"invalid_host"}'); return; }
-    if (!['GET', 'HEAD'].includes(req.method ?? '')) { res.setHeader('Allow', 'GET, HEAD'); send(req, res, 405, '{"error":"method_not_allowed"}'); return; }
     let path;
     try {
       path = decodeURIComponent((req.url ?? '/').split('?')[0]);
       if (!path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').some(part => part.startsWith('.'))) throw new Error();
     } catch { send(req, res, 400, '{"error":"invalid_path"}'); return; }
+    const contractValidationRoute = path === '/api/engine/v1/contracts/validate';
+    if (!['GET', 'HEAD'].includes(req.method ?? '') && !(contractValidationRoute && req.method === 'POST')) {
+      res.setHeader('Allow', contractValidationRoute ? 'GET, HEAD, POST' : 'GET, HEAD');
+      send(req, res, 405, '{"error":"method_not_allowed"}');
+      return;
+    }
     if (path === '/healthz') { send(req, res, 200, '{"status":"ok","scope":"web-shell"}'); return; }
     if (path === '/readyz') {
       try {
@@ -70,7 +83,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
         const response = await fetch(engineBase + '/readyz', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1500) });
         if (!response.ok) { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); return; }
         const meta = await response.json();
-        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 1 || meta.capabilities[0] !== 'health' || meta?.domainReady !== false) {
+        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 2 || meta.capabilities[0] !== 'health' || meta.capabilities[1] !== 'contract-validation' || meta?.domainReady !== false) {
           send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}');
           return;
         }
@@ -81,6 +94,52 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     if (path === '/runtime-config.json') { send(req, res, 200, JSON.stringify(valid)); return; }
     if (engineRoutes.has(path)) {
       if (!engineBase) { send(req, res, 503, '{"error":"engine_not_integrated"}'); return; }
+      if (contractValidationRoute) {
+        if (req.method !== 'POST') {
+          res.setHeader('Allow', 'POST');
+          send(req, res, 405, JSON.stringify({ error: 'METHOD_NOT_ALLOWED' }));
+          return;
+        }
+        const mediaType = String(req.headers['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase();
+        if (mediaType !== 'application/json') {
+          send(req, res, 415, JSON.stringify({ error: 'CONTENT_TYPE_UNSUPPORTED' }));
+          return;
+        }
+        const declaredLength = Number(req.headers['content-length'] ?? 0);
+        if (Number.isFinite(declaredLength) && declaredLength > MAX_ENGINE_REQUEST_BYTES) {
+          req.resume();
+          send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+          return;
+        }
+        const chunks = [];
+        let size = 0;
+        let tooLarge = false;
+        try {
+          for await (const chunk of req) {
+            size += chunk.length;
+            if (size > MAX_ENGINE_REQUEST_BYTES) {
+              tooLarge = true;
+              chunks.length = 0;
+            } else if (!tooLarge) {
+              chunks.push(chunk);
+            }
+          }
+        } catch {
+          send(req, res, 400, JSON.stringify({ error: 'INVALID_REQUEST_BODY' }));
+          return;
+        }
+        if (tooLarge) {
+          send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
+          return;
+        }
+        await engineRequest(req, res, engineRoutes.get(path), Buffer.concat(chunks));
+        return;
+      }
+      if (!['GET', 'HEAD'].includes(req.method ?? '')) {
+        res.setHeader('Allow', 'GET, HEAD');
+        send(req, res, 405, '{"error":"method_not_allowed"}');
+        return;
+      }
       await engineRequest(req, res, engineRoutes.get(path));
       return;
     }

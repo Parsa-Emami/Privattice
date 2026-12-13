@@ -1,43 +1,249 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Privattice result planning draft",
+  "$id": "urn:privattice:contracts:result:v1",
+  "title": "Privattice inventory snapshot validation result v1",
   "type": "object",
   "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "api_version",
+    "request_id",
+    "status",
+    "result",
+    "errors",
+    "limits"
+  ],
   "properties": {
     "schema_version": {
-      "const": "0"
+      "const": 1
+    },
+    "api_version": {
+      "const": "v1"
+    },
+    "request_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "status": {
       "enum": [
-        "complete",
-        "partial",
-        "failed",
-        "unverified"
+        "accepted",
+        "rejected"
       ]
     },
-    "input_digest": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
-    },
-    "engine_version": {
-      "type": "string"
-    },
     "result": {
-      "type": "object"
+      "oneOf": [
+        {
+          "$ref": "#/$defs/summary"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
-    "warnings": {
+    "errors": {
       "type": "array",
+      "maxItems": 100,
       "items": {
-        "type": "string"
+        "$ref": "#/$defs/error"
       }
+    },
+    "limits": {
+      "$ref": "#/$defs/limits"
     }
   },
-  "required": [
-    "schema_version",
-    "status",
-    "input_digest",
-    "engine_version",
-    "result",
-    "warnings"
-  ]
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "$ref": "#/$defs/summary"
+          },
+          "errors": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "null"
+          },
+          "errors": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_id",
+        "tenant_id",
+        "entity_count",
+        "relationship_count",
+        "accepted_for_validation",
+        "persisted",
+        "graph_projection_created"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "entity_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "relationship_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "accepted_for_validation": {
+          "const": true
+        },
+        "persisted": {
+          "const": false
+        },
+        "graph_projection_created": {
+          "const": false
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_JSON",
+            "UNKNOWN_FIELD",
+            "REQUEST_TOO_LARGE",
+            "UNSUPPORTED_SCHEMA_VERSION",
+            "UNSUPPORTED_API_VERSION",
+            "UNSUPPORTED_OPERATION",
+            "REQUEST_ID_INVALID",
+            "UNSUPPORTED_SNAPSHOT_SCHEMA_VERSION",
+            "SNAPSHOT_ID_INVALID",
+            "TENANT_ID_INVALID",
+            "SOURCE_INVALID",
+            "SNAPSHOT_OBSERVED_AT_INVALID",
+            "SNAPSHOT_ENTITIES_REQUIRED",
+            "SNAPSHOT_ENTITY_LIMIT_EXCEEDED",
+            "SNAPSHOT_RELATIONSHIP_LIMIT_EXCEEDED",
+            "ENTITY_ID_INVALID",
+            "ENTITY_ID_DUPLICATE",
+            "ENTITY_KIND_INVALID",
+            "TENANT_SCOPE_MISMATCH",
+            "ENTITY_DISPLAY_NAME_INVALID",
+            "ENTITY_SOURCE_REF_INVALID",
+            "RELATIONSHIP_ID_INVALID",
+            "RELATIONSHIP_ID_DUPLICATE",
+            "RELATIONSHIP_KIND_INVALID",
+            "RELATIONSHIP_ENDPOINT_INVALID",
+            "RELATIONSHIP_ENDPOINT_NOT_FOUND",
+            "RELATIONSHIP_EFFECT_INVALID",
+            "RELATIONSHIP_PERMISSION_INVALID",
+            "RELATIONSHIP_PROVENANCE_REQUIRED",
+            "RELATIONSHIP_PROVENANCE_SOURCE_MISMATCH",
+            "RELATIONSHIP_PROVENANCE_INVALID",
+            "RELATIONSHIP_CONFIDENCE_REQUIRED",
+            "RELATIONSHIP_CONFIDENCE_INVALID",
+            "RELATIONSHIP_KIND_SEMANTICS_INVALID",
+            "VALIDATION_ERROR_LIMIT_REACHED",
+            "REQUEST_DEADLINE_EXCEEDED",
+            "REQUEST_CANCELLED",
+            "CONTENT_TYPE_UNSUPPORTED",
+            "METHOD_NOT_ALLOWED"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_request_bytes",
+        "max_entities",
+        "max_relationships",
+        "validation_deadline_ms",
+        "max_errors"
+      ],
+      "properties": {
+        "max_request_bytes": {
+          "const": 16777216
+        },
+        "max_entities": {
+          "const": 10000
+        },
+        "max_relationships": {
+          "const": 50000
+        },
+        "validation_deadline_ms": {
+          "const": 2000
+        },
+        "max_errors": {
+          "const": 100
+        }
+      }
+    }
+  }
 }
