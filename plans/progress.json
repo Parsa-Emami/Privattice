@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "ATOMIC_INVENTORY_VERIFIED",
+  "readiness": "BOUNDED_GRAPH_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -96,10 +96,12 @@
     },
     {
       "id": "C11",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C11.json"
+      ],
+      "source_identity": "sha256:812c1385f2daf5c58735d0bbd2b3fec9e7e4e2b3aefadc8e662403abba6116dd",
+      "notes": "VERIFIED on 25f0fcae: five workflows pass, uncached race, 55 Node, 4 browser, deterministic bounded projection from committed source and restart/reorder/degree/limit regressions."
     },
     {
       "id": "C12",

@@ -134,3 +134,28 @@ export async function commitSnapshot(
   }
   return parseSnapshotCommitResponse(payload);
 }
+
+export type ProjectionSummary = {
+  schema_version: 1; tenant_id: string; snapshot_id: string; snapshot_revision: number; snapshot_sha256: string;
+  edge_set_hash: string; vertex_count: number; edge_count: number; max_out_degree: number;
+  projection_bytes: number; memory_budget_bytes: number; authoritative: false; authorization_decision: false;
+};
+export async function buildProjection(apiBasePath: string, commit: SnapshotCommitResponse['result'], signal?: AbortSignal): Promise<ProjectionSummary> {
+  if (apiBasePath !== '/api') throw new Error('Only the same-origin engine API is supported.');
+  const response = await fetch(apiBasePath + '/engine/v1/graph/projection', {
+    method:'POST', cache:'no-store', credentials:'omit', redirect:'error', signal,
+    headers:{accept:'application/json','content-type':'application/json'},
+    body:JSON.stringify({schema_version:1,tenant_id:commit.tenant_id,snapshot_id:commit.snapshot_id,snapshot_sha256:commit.snapshot_sha256}),
+  });
+  const payload: unknown = await response.json();
+  if (!response.ok) throw new Error(isRecord(payload) && typeof payload.error==='string' ? payload.error : 'Projection build failed.');
+  if (!isRecord(payload) || payload.schema_version!==1 || payload.status!=='complete' || !isRecord(payload.result)) throw new Error('Unsupported projection response.');
+  const v=payload.result;
+  const bounded=(x:unknown,min:number,max:number)=>typeof x==='number' && Number.isSafeInteger(x) && x>=min && x<=max;
+  if (v.schema_version!==1 || v.tenant_id!==commit.tenant_id || v.snapshot_id!==commit.snapshot_id || v.snapshot_sha256!==commit.snapshot_sha256 ||
+      !bounded(v.snapshot_revision,1,commit.revision) || typeof v.edge_set_hash!=='string' || !/^sha256:[a-f0-9]{64}$/.test(v.edge_set_hash) ||
+      !bounded(v.vertex_count,1,10000) || !bounded(v.edge_count,0,50000) || !bounded(v.max_out_degree,0,4096) ||
+      !bounded(v.memory_budget_bytes,1,8*1024*1024) || !bounded(v.projection_bytes,1,Number(v.memory_budget_bytes)) ||
+      v.authoritative!==false || v.authorization_decision!==false) throw new Error('Invalid projection receipt.');
+  return v as ProjectionSummary;
+}

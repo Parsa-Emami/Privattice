@@ -27,6 +27,11 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(page.locator('.validation-result').last()).toContainText('Snapshot saved locally');
   await expect(page.locator('.validation-result').last()).toContainText('Revision 1');
   await expect(page.locator('.validation-result').last()).toContainText('Persisted locally');
+  await page.getByRole('button',{name:'Build graph projection'}).click();
+  const graph=page.getByRole('region',{name:'Graph projection'});
+  await expect(graph).toContainText('3 vertices · 2 edges');
+  await expect(graph).toContainText('Snapshot revision 1');
+  await expect(graph).toContainText('Derived, non-authoritative');
   await page.getByRole('button', { name: 'Clear preview' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
   await page.getByLabel('Choose JSON file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{') });
@@ -37,7 +42,9 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(page.locator('.tasks')).toContainText('C40');
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(nonGetRequests).toHaveLength(2);
+  expect(nonGetRequests).toHaveLength(3);
+  expect(new URL(nonGetRequests[2]).pathname).toBe('/api/engine/v1/graph/projection');
+  expect(new URL(nonGetRequests[2]).origin).toBe(new URL(page.url()).origin);
   const validationUrl = new URL(nonGetRequests[0]);
   const commitUrl = new URL(nonGetRequests[1]);
   expect(validationUrl.origin).toBe(new URL(page.url()).origin);

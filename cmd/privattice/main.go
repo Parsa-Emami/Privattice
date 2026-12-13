@@ -224,6 +224,7 @@ func engineHandlerWithStore(store storage.Store) http.Handler {
 	mux.HandleFunc("/api/v1/contracts/validate", contractValidationHandler)
 	storageRequestSlots := make(chan struct{}, storage.DefaultQueueCapacity+1)
 	mux.HandleFunc("/api/v1/snapshots", snapshotCommitHandler(store, storageRequestSlots))
+	mux.HandleFunc("/api/v1/graph/projection", projectionHandler(store, make(chan struct{},1)))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requestHostIsLoopback(r.Host) {

@@ -265,3 +265,29 @@ linuxOnly('C10 real commit route acknowledges complete revision once and rejects
   assert.equal(rejected.status,422);
   assert.equal((await rejected.json()).result,null);
 });
+
+linuxOnly('C11 graph projection reads durable source only and binds exact digest', async () => {
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C11/snapshot-cycle.json'),'utf8'));
+  const post=body=>fetch(instance.webAddress+'/api/engine/v1/graph/projection',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const query={schema_version:1,tenant_id:snapshot.tenant_id,snapshot_id:snapshot.snapshot_id,snapshot_sha256:'sha256:'+'a'.repeat(64)};
+  assert.equal((await post(query)).status,404);
+  const response=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c11-cycle-http',snapshot}));
+  assert.equal(response.status,200);
+  const receipt=(await response.json()).result;
+  assert.equal((await post(query)).status,409);
+  query.snapshot_sha256=receipt.snapshot_sha256;
+  const result=await post(query);
+  assert.equal(result.status,200);
+  const a=await result.json();
+  assert.equal(a.status,'complete');
+  assert.equal(a.result.snapshot_revision,receipt.revision);
+  assert.equal(a.result.snapshot_sha256,receipt.snapshot_sha256);
+  assert.equal(a.result.vertex_count,4);
+  assert.equal(a.result.edge_count,4);
+  assert.equal(a.result.authoritative,false);
+  assert.equal(a.result.authorization_decision,false);
+  assert.ok(a.result.projection_bytes<=a.result.memory_budget_bytes);
+  assert.deepEqual(await (await post(query)).json(),a);
+  assert.equal((await post({...query,tenant_id:'tenant:other'})).status,404);
+  assert.equal((await post({...query,extra:'unexpected'})).status,400);
+});
