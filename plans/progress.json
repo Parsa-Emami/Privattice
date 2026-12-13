@@ -45,7 +45,7 @@
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "C05 remains in progress. Exact-head CI on f4e44b9674a92b85a9dc8bf5fc6bffc622adc5fc: contracts and plan pass; web-foundation/resource-lock fail because cloneManifest changed empty arrays to null. Remediation preserves canonical bytes and ensures directory flush before retry acknowledgement; regression tests added. Final CI evidence pending."
+      "notes": "C05 remains in progress. On be11e85bb3af6214ec7c811f480196dbf51586f2 Go/Node checks, resource-lock, contracts and plan passed; web-foundation failed browser engine readiness. Corrected overescaped version regex in typed browser client and added positive/negative client contract tests. C03/C04 merged into main. Await exact-head browser, clone and full CI."
     },
     {
       "id": "C06",

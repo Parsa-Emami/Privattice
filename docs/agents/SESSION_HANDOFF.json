@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "f4e44b9674a92b85a9dc8bf5fc6bffc622adc5fc",
-  "scope": "C05 storage runtime remediation after exact-head Go test failures",
+  "base_commit": "be11e85bb3af6214ec7c811f480196dbf51586f2",
+  "scope": "C05 browser contract remediation following C03/C04 merges",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -10,22 +10,23 @@
     "C04"
   ],
   "commands": [
-    "Inspected completed GitHub Actions runs 49068923885, 49068923852, 49068923875, 49068923876 and failed job logs 150937688465, 150937690187",
-    "Reviewed storage manifest cloning, object publication, and replay acknowledgement source; no local execution claimed"
+    "Reviewed CI run 49070464511 and failed browser job 150942593078; resource-lock 49070464555, plan 49070464529, contracts 49070464540 passed.",
+    "Merged PR #15 (28fc5bd88baa30564f288984c2bb33016059ee81) and PR #18 (28d0a7d1f0e8d2a9c283557ddad9d74cf6c79299); retargeted PR #19 to main.",
+    "Inspected actual typed client and browser test. No local execution claimed."
   ],
-  "validation_results": "C05 final acceptance pending; preceding head passed contracts and plan only",
+  "validation_results": "Final exact-head C05 acceptance pending",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C05",
   "next_command": "npm run test:engine",
-  "continuation": "Fixed canonical manifest clone (non-nil empty arrays must remain arrays), flushed object directory on retry of orphan publication and manifest directory before replay success. Added regression tests for canonical clone and same-process retry after publication failures. C05 must pass exact-head engine/browser/clone and required CI before C06.",
+  "continuation": "C01-C04 verified and merged. C05 Go/Node checks passed on previous head; browser readiness failed due to overescaped version pattern. Corrected regex and added client contract tests. C05 remains in progress; C06 requires verified evidence.",
   "blockers": [
-    "C05 exact-head CI pending; C06 dependency not verified."
+    "C05 browser, clean-clone and final exact-head CI not yet confirmed."
   ],
   "changed_paths": [
-    "internal/storage/adapter.go",
-    "internal/storage/adapter_test.go",
+    "apps/web/src/lib/engine-client.ts",
+    "tests/web/engine-client.test.mjs",
     "plans/progress.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]

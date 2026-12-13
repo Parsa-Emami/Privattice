@@ -48,7 +48,7 @@ export function parseEngineMeta(value: unknown): EngineMeta {
     || value.service !== 'privattice-engine'
     || value.status !== 'ready'
     || typeof value.version !== 'string'
-    || !/^\\d+\\.\\d+\\.\\d+(?:-[a-z0-9.-]+)?$/.test(value.version)
+    || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/.test(value.version)
     || !Array.isArray(value.capabilities)
     || value.capabilities.length !== 3
     || value.capabilities[0] !== 'health'
