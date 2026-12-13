@@ -175,6 +175,10 @@ export async function queryPaths(apiBasePath:string,projection:ProjectionSummary
   const payload:unknown=await response.json();
   if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Path query failed.');
   if(!isRecord(payload)||payload.schema_version!==1||!isRecord(payload.result))throw new Error('Unsupported path result.');
+  return parsePathResult(payload,projection,source,target,maxDepth,maxPaths,maxExpanded);
+}
+function parsePathResult(payload:unknown,projection:ProjectionSummary,source:string,target:string,maxDepth:number,maxPaths:number,maxExpanded:number):PathQueryResult{
+  if(!isRecord(payload)||payload.schema_version!==1||!isRecord(payload.result))throw new Error('Unsupported path result.');
   const v=payload.result;
   const strings=(x:unknown,n:number)=>Array.isArray(x)&&x.length===n&&x.every(s=>typeof s==='string'&&s.length>0);
   if(v.schema_version!==1||v.snapshot_id!==projection.snapshot_id||v.tenant_id!==projection.tenant_id||v.snapshot_revision!==projection.snapshot_revision||v.snapshot_sha256!==projection.snapshot_sha256||v.edge_set_hash!==projection.edge_set_hash||
@@ -313,4 +317,30 @@ export async function fetchHistory(apiBasePath:string,tenant:string,before:numbe
  }
  if(v.next_before_revision!==0&&(v.entries.length!==5||v.next_before_revision!==prior))throw new Error('Invalid history cursor.');
  return v as HistoryPage;
+}
+
+export type ReportQuery={source_entity_id:string;target_entity_id:string;max_depth:number;max_paths:number;max_expanded_vertices:number;deadline_ms:number};
+export type ReportBundle={schema_version:1;payload_json:string;payload_sha256:string};
+export type AnalysisReport={bundle:ReportBundle;analysis:PathQueryResult;entities:{id:string;display_name:string}[]};
+export async function exportAnalysis(apiBasePath:string,projection:ProjectionSummary,query:ReportQuery,signal?:AbortSignal):Promise<AnalysisReport>{
+ if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
+ const response=await ownerFetch(apiBasePath+'/engine/v1/export/analysis',{method:'POST',signal,headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,query})});
+ const raw:unknown=await response.json();
+ if(!response.ok)throw new Error(isRecord(raw)&&typeof raw.error==='string'?raw.error:'Report engine unavailable.');
+ if(!isRecord(raw)||raw.schema_version!==1||raw.status!=='exported'||!isRecord(raw.result))throw new Error('Invalid report envelope.');
+ const b=raw.result;
+ if(b.schema_version!==1||typeof b.payload_json!=='string'||b.payload_json.length>4*1024*1024||typeof b.payload_sha256!=='string'||!/^sha256:[a-f0-9]{64}$/.test(b.payload_sha256))throw new Error('Invalid report digest.');
+ const bytes=new TextEncoder().encode(b.payload_json);if(bytes.length>4*1024*1024)throw new Error('Report size limit.');
+ const digest='sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(digest!==b.payload_sha256)throw new Error('Report checksum mismatch.');
+ const p:unknown=JSON.parse(b.payload_json);
+ if(!isRecord(p)||p.schema_version!==1||p.report_version!=='privattice-analysis-report-v1'||p.authoritative_access_decision!==false||p.inventory_mutated!==false||!isRecord(p.query)||!Object.entries(query).every(([k,v])=>isRecord(p.query)&&p.query[k]===v)||!isRecord(p.rules)||p.rules.traversal_version!=='privattice-bounded-simple-path-v1'||p.rules.risk_weight_version!=='privattice-risk-v1'||p.rules.max_examined_edges!==50000||p.rules.claim!=='potential_access_path'||!isRecord(p.analysis)||!Array.isArray(p.entities)||p.entities.length>10000||!Array.isArray(p.assertions)||p.assertions.length>856)throw new Error('Invalid report binding.');
+ const analysis=parsePathResult({schema_version:1,status:p.analysis.status,result:p.analysis},projection,query.source_entity_id,query.target_entity_id,query.max_depth,query.max_paths,query.max_expanded_vertices);
+ const entities:{id:string;display_name:string}[]=[];const ids=new Set<string>();
+ for(const e of p.entities){if(!isRecord(e)||typeof e.id!=='string'||typeof e.display_name!=='string'||e.tenant_id!==projection.tenant_id||ids.has(e.id))throw new Error('Invalid report entities.');ids.add(e.id);entities.push({id:e.id,display_name:e.display_name});}
+ const edges=new Map<string,Record<string,unknown>>();
+ for(const e of p.assertions){if(!isRecord(e)||typeof e.id!=='string'||e.tenant_id!==projection.tenant_id||typeof e.from!=='string'||typeof e.to!=='string'||!ids.has(e.from)||!ids.has(e.to)||edges.has(e.id)||!isRecord(e.provenance)||typeof e.provenance.record_ref!=='string')throw new Error('Invalid report assertions.');edges.set(e.id,e);}
+ for(const path of analysis.paths){for(const [i,id] of path.relationship_ids.entries()){const e=edges.get(id);if(!e||e.from!==path.entity_ids[i]||e.to!==path.entity_ids[i+1]||!isRecord(e.provenance)||e.provenance.record_ref!==path.provenance_record_refs[i])throw new Error('Unbound report evidence.');}}
+ if(!ids.has(query.source_entity_id)||!ids.has(query.target_entity_id)||analysis.cycle_edges_ignored_for_revisit.some(id=>!edges.has(id)))throw new Error('Missing report evidence.');
+ return {bundle:{schema_version:1,payload_json:b.payload_json,payload_sha256:b.payload_sha256},analysis,entities};
 }

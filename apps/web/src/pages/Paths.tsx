@@ -1,4 +1,5 @@
 import {useEffect,useId,useRef,useState} from 'react';
+import {ReportPanel} from './Report';
 import {queryPaths,type PathQueryResult,type ProjectionSummary,type RiskScore} from '../lib/engine-client';
 
 function Score({score,rank}:{score:RiskScore;rank:number}){
@@ -69,6 +70,6 @@ export function PathPanel({projection,apiBasePath}:{projection:ProjectionSummary
     <button disabled={busy||!Number.isInteger(expanded)||expanded<1||expanded>10000||!Number.isInteger(deadline)||deadline<1||deadline>2000||!source.trim()||!target.trim()||!Number.isInteger(depth)||depth<1||depth>6||!Number.isInteger(limit)||limit<1||limit>100} onClick={()=>void run()}>{busy?'Searching…':'Find potential paths'}</button>
     {busy&&<button onClick={()=>{active.current?.abort();setBusy(false);setError('Query cancelled.');}}>Cancel path query</button>}
     {error&&<p role="alert">{error}</p>}
-    {result&&<PathResults key={resultKey} result={result} projection={projection} bounds={{depth,limit,expanded,deadline}}/>}
+    {result&&<><PathResults key={resultKey} result={result} projection={projection} bounds={{depth,limit,expanded,deadline}}/><ReportPanel key={resultKey} projection={projection} apiBasePath={apiBasePath} query={{source_entity_id:source.trim(),target_entity_id:target.trim(),max_depth:depth,max_paths:limit,max_expanded_vertices:expanded,deadline_ms:deadline}}/></>}
   </section>;
 }

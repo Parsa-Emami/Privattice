@@ -455,6 +455,11 @@ linuxOnly('C19 private engine and web proxy reject unauthorized access and prese
   const base={schema_version:1,tenant_id:receipt.tenant_id,snapshot_id:receipt.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
   const projection=await post(local.webAddress,prefix+'/graph/projection',base,token);assert.equal(projection.status,200);const summary=(await projection.json()).result;
   const q={...base,edge_set_hash:summary.edge_set_hash,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+  assert.equal((await post(local.webAddress,prefix+'/export/analysis',q)).status,401);
+  assert.equal((await post(local.engineAddress,'/api/v1/export/analysis',q)).status,401);
+  assert.equal((await post(local.webAddress,prefix+'/export/analysis',{...q,tenant_id:'tenant:other'},token)).status,403);
+  const exported=await post(local.webAddress,prefix+'/export/analysis',q,token);assert.equal(exported.status,200);const exportBundle=(await exported.json()).result;
+  assert.equal(JSON.parse(exportBundle.payload_json).analysis.snapshot_sha256,receipt.snapshot_sha256);
   const paths=await post(local.webAddress,prefix+'/graph/paths',q,token);assert.equal(paths.status,200);const found=(await paths.json()).result;assert.equal(found.paths.length,1);assert.equal(found.authoritative_access_decision,false);
   assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,tenant_id:'tenant:other'},token)).status,403);
   assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,query:{...q.query,max_depth:7}},token)).status,422);
@@ -497,4 +502,17 @@ linuxOnly('C20 actual durable import history exposes source age inputs and rejec
  assert.deepEqual((await (await history(q)).json()).result,page);
  assert.equal((await history({...q,limit:6})).status,422);
  assert.equal((await history({...q,path:'../../private'})).status,400);
+});
+
+linuxOnly('C23 report binds exact durable receipt, query and rules',async()=>{
+ const seed=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C23/snapshot-positive.json'),'utf8'));
+ const response=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c23-http',snapshot:seed}));assert.equal(response.status,200);const c=(await response.json()).result;
+ const scope={schema_version:1,tenant_id:c.tenant_id,snapshot_id:c.snapshot_id,snapshot_sha256:c.snapshot_sha256,edge_set_hash:'sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d'};
+ const q={...scope,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+ const send=body=>fetch(instance.webAddress+'/api/engine/v1/export/analysis',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const res=await send(q);assert.equal(res.status,200);const b=(await res.json()).result;
+ assert.equal(b.payload_sha256,'sha256:'+createHash('sha256').update(b.payload_json).digest('hex'));const p=JSON.parse(b.payload_json);
+ assert.deepEqual(p.query,q.query);assert.equal(p.analysis.snapshot_sha256,c.snapshot_sha256);assert.equal(p.rules.risk_weight_version,'privattice-risk-v1');assert.equal(p.analysis.paths.length,1);assert.equal(p.assertions.length,2);
+ assert.equal((await send({...q,query:{...q.query,max_depth:7}})).status,422);assert.equal((await send({...q,snapshot_sha256:'sha256:'+'a'.repeat(64)})).status,409);
+ assert.equal((await send({...q,paths:[]})).status,400);
 });

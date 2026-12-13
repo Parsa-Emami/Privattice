@@ -241,6 +241,7 @@ func engineHandlerWithGate(store storage.Store,gate *privateapi.Gate) http.Handl
 	mux.HandleFunc("/api/v1/graph/simulate", simulationHandler(store,graphSlots))
 	mux.HandleFunc("/api/v1/inventory/diff", diffHandler(store,graphSlots))
 	mux.HandleFunc("/api/v1/inventory/history", historyHandler(store,graphSlots))
+	mux.HandleFunc("/api/v1/export/analysis", reportHandler(store,graphSlots))
 
 	protected:=gate.Wrap(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

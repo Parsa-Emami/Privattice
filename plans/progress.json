@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "REMEDIATION_COMPARISON_VERIFIED_C22_SCOPE",
+  "readiness": "PORTABLE_REPORT_VERIFIED_C23_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -204,10 +204,12 @@
     },
     {
       "id": "C23",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C23.json"
+      ],
+      "source_identity": "sha256:b9969ae02ba1ac988fe9198ca28651ad7fdd0bcb905dcfe1fe5a7ce148896a6c",
+      "notes": "VERIFIED F17 on fcbb03c7: 5 workflows, 65 Node, 9 browser, uncached race and clone; source-bound report and inert labels."
     },
     {
       "id": "C24",
