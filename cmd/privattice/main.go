@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+ "path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -320,6 +321,8 @@ func main() {
 		return
 	}
 	if *retentionMode!=""&&(*dataDir==""||(*retentionMode!="plan"&&*retentionMode!="apply")||(*retentionMode=="apply"&&*retentionConfirm=="")||(*retentionMode=="plan"&&*retentionConfirm!="")){log.Print("invalid offline retention arguments");os.Exit(1)}
+ if *retentionMode==""&&(*retentionTenant!=""||*retentionBefore!=""||*retentionConfirm!=""){log.Print("retention action required");os.Exit(1)}
+ if *retentionMode!=""{q:=retention.Request{TenantID:*retentionTenant,Before:*retentionBefore};info,err:=os.Lstat(*dataDir);if _,invalid:=q.Validate(time.Now());invalid!=nil||!filepath.IsAbs(*dataDir)||err!=nil||!info.IsDir(){log.Print("retention requires an existing absolute data directory and valid tenant/cutoff");os.Exit(1)}}
  root := *dataDir
 	if root == "" {
 		var err error

@@ -32,7 +32,7 @@ func TestC24RetentionRejectsReplayAndInvalidatesAuthority(t *testing.T){
  cutoff:=time.Now().UTC().Format(time.RFC3339Nano)
  q:=retention.Request{TenantID:req.Snapshot.TenantID,Before:cutoff}
  p,err:=store.PlanRetention(ctx,q);if err!=nil||len(p.Entries)!=1||p.Entries[0].SHA256!=receipt.SnapshotSHA256{t.Fatalf("plan %#v %v",p,err)}
- other:=req;other.RequestID="c24-other";other.Snapshot.TenantID="tenant:other";other.Snapshot.SnapshotID="snapshot-c24-other";for i:=range other.Snapshot.Entities{other.Snapshot.Entities[i].TenantID="tenant:other"};for i:=range other.Snapshot.Relationships{other.Snapshot.Relationships[i].TenantID="tenant:other"}
+ var other inventory.CommitRequest;if err:=json.Unmarshal(c24Read(t,"commit-positive.json"),&other);err!=nil{t.Fatal(err)};other.RequestID="c24-other";other.Snapshot.TenantID="tenant:other";other.Snapshot.SnapshotID="snapshot-c24-other";for i:=range other.Snapshot.Entities{other.Snapshot.Entities[i].TenantID="tenant:other"};for i:=range other.Snapshot.Relationships{other.Snapshot.Relationships[i].TenantID="tenant:other"}
  if _,err:=inventory.CommitRevision(ctx,store,other);err!=nil{t.Fatal(err)}
  if _,err:=store.ApplyRetention(ctx,q,p.PlanSHA256);!errors.Is(err,retention.ErrStale){t.Fatal("stale plan accepted")}
  p,err=store.PlanRetention(ctx,q);if err!=nil||len(p.Entries)!=1{t.Fatal("plan refresh")}
