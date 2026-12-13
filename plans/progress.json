@@ -204,10 +204,10 @@
     },
     {
       "id": "C23",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Portable checksummed JSON report recomputed from exact durable inventory, rules/query bounds, provenance, explicit coverage and keyboard download; real storage/HTTP/browser tests added. CI pending."
     },
     {
       "id": "C24",

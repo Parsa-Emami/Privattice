@@ -19,6 +19,7 @@ const engineRoutes = new Map([
   ['/api/engine/v1/graph/simulate', '/api/v1/graph/simulate'],
   ['/api/engine/v1/inventory/diff', '/api/v1/inventory/diff'],
   ['/api/engine/v1/inventory/history', '/api/v1/inventory/history'],
+  ['/api/engine/v1/export/analysis', '/api/v1/export/analysis'],
   ['/api/engine/v1/auth/session', '/api/v1/auth/session'],
 ]);
 
@@ -47,7 +48,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
   const engineRequest = async (req, res, upstreamPath, requestBody = null) => {
     const abort = new AbortController();
     const disconnected = () => { if (!res.writableEnded) abort.abort(); };
-    const cancellable = upstreamPath === '/api/v1/graph/paths' || upstreamPath === '/api/v1/inventory/resolve' || upstreamPath === '/api/v1/graph/simulate' || upstreamPath === '/api/v1/inventory/diff' || upstreamPath === '/api/v1/inventory/history';
+    const cancellable = upstreamPath === '/api/v1/graph/paths' || upstreamPath === '/api/v1/inventory/resolve' || upstreamPath === '/api/v1/graph/simulate' || upstreamPath === '/api/v1/inventory/diff' || upstreamPath === '/api/v1/inventory/history' || upstreamPath === '/api/v1/export/analysis';
     if (cancellable) { res.once('close', disconnected); if (res.destroyed) abort.abort(); }
     try {
       const headers = { accept: 'application/json' };
@@ -91,7 +92,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     } catch { send(req, res, 400, '{"error":"invalid_path"}'); return; }
     const contractValidationRoute = path === '/api/engine/v1/contracts/validate';
     const snapshotCommitRoute = path === '/api/engine/v1/snapshots';
-    const projectionRoute = path === '/api/engine/v1/graph/projection' || path === '/api/engine/v1/graph/rebuild' || path === '/api/engine/v1/graph/paths' || path === '/api/engine/v1/inventory/resolve' || path === '/api/engine/v1/graph/simulate' || path === '/api/engine/v1/inventory/diff' || path === '/api/engine/v1/inventory/history';
+    const projectionRoute = path === '/api/engine/v1/graph/projection' || path === '/api/engine/v1/graph/rebuild' || path === '/api/engine/v1/graph/paths' || path === '/api/engine/v1/inventory/resolve' || path === '/api/engine/v1/graph/simulate' || path === '/api/engine/v1/inventory/diff' || path === '/api/engine/v1/inventory/history' || path === '/api/engine/v1/export/analysis';
     if ((projectionRoute || contractValidationRoute || snapshotCommitRoute || path === '/api/engine/v1/auth/session') && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) { send(req,res,403,JSON.stringify({error:'GRAPH_ORIGIN_INVALID'})); return; }
     const postEngineRoute = contractValidationRoute || snapshotCommitRoute || projectionRoute;
     if (!['GET', 'HEAD'].includes(req.method ?? '') && !(postEngineRoute && req.method === 'POST')) {

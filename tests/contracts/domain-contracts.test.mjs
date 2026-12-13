@@ -498,3 +498,16 @@ linuxOnly('C20 actual durable import history exposes source age inputs and rejec
  assert.equal((await history({...q,limit:6})).status,422);
  assert.equal((await history({...q,path:'../../private'})).status,400);
 });
+
+linuxOnly('C23 report binds exact durable receipt, query and rules',async()=>{
+ const seed=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C23/snapshot-positive.json'),'utf8'));
+ const response=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c23-http',snapshot:seed}));assert.equal(response.status,200);const c=(await response.json()).result;
+ const scope={schema_version:1,tenant_id:c.tenant_id,snapshot_id:c.snapshot_id,snapshot_sha256:c.snapshot_sha256,edge_set_hash:'sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d'};
+ const q={...scope,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+ const send=body=>fetch(instance.webAddress+'/api/engine/v1/export/analysis',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const res=await send(q);assert.equal(res.status,200);const b=(await res.json()).result;
+ assert.equal(b.payload_sha256,'sha256:'+createHash('sha256').update(b.payload_json).digest('hex'));const p=JSON.parse(b.payload_json);
+ assert.deepEqual(p.query,q.query);assert.equal(p.analysis.snapshot_sha256,c.snapshot_sha256);assert.equal(p.rules.risk_weight_version,'privattice-risk-v1');assert.equal(p.analysis.paths.length,1);assert.equal(p.assertions.length,2);
+ assert.equal((await send({...q,query:{...q.query,max_depth:7}})).status,422);assert.equal((await send({...q,snapshot_sha256:'sha256:'+'a'.repeat(64)})).status,409);
+ assert.equal((await send({...q,paths:[]})).status,400);
+});

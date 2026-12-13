@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "b02e3059a67486d81cf88e668296839c1246cd6f",
-  "scope": "C22 exact-source evidence; C21 merged",
+  "base_commit": "185c9991a25646f283dd08478894e8576b012d19",
+  "scope": "C23 portable analysis report candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -47,18 +47,32 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C23",
-  "next_command": "npm run plan -- show C23",
-  "continuation": "C22 exact source CI passed; evidence registered. Metadata CI/merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C22 exact source verified; C23 candidate implemented. C22 metadata CI/merge and C23 acceptance pending.",
   "blockers": [
     "C22 metadata CI/merge pending",
-    "C23 acceptance pending",
+    "C23 exact-head CI/evidence pending",
     "C27/C28 pending"
   ],
   "changed_paths": [
+    "internal/export/bundle.go",
+    "cmd/privattice/export.go",
+    "cmd/privattice/main.go",
+    "scripts/serve-web.mjs",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/pages/Report.tsx",
+    "apps/web/src/pages/Paths.tsx",
+    "tests/export_test.go",
+    "apps/web/tests/export.spec.ts",
+    "tests/browser/export.spec.ts",
+    "tests/contracts/domain-contracts.test.mjs",
+    "scripts/verify-engine-tests.mjs",
+    "tests/fixtures/privattice/C23/manifest.json",
+    "docs/engineering/PORTABLE_ANALYSIS_REPORT.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C22.json"
+    "tests/fixtures/privattice/C23/snapshot-positive.json",
+    "tests/fixtures/privattice/C23/snapshot-cycle.json",
+    "tests/fixtures/privattice/C23/snapshot-branching.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }
