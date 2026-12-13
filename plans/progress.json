@@ -60,10 +60,10 @@
     },
     {
       "id": "C07",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Strict typed JSON import parser, source adapter allowlist, raw browser JSON preservation, commit boundary checks, C07 fixture hashes and real storage cancellation/retry tests implemented; exact-head CI and acceptance evidence pending."
     },
     {
       "id": "C08",

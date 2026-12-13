@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "4074fed9f31afe1b2a68f2f4e0f7144c22699a24",
-  "scope": "C06 source-bound verification",
+  "base_commit": "214bfb3f5560c570f904bf0ceb9bb367616d1013",
+  "scope": "C07 strict typed inventory parser implementation; C06 verified; C07 acceptance pending",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -32,17 +32,28 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C07",
-  "next_command": "npm run plan -- show C07",
-  "continuation": "C06 all five CI pass on 4074fed9; C07 dependency verified. PRs 19 and 20 remain open. No core readiness.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C07 typed shape checks, source allowlist and traversal rejection integrated into existing validation and storage boundary, browser raw byte preservation, real store cancellation/retry and fixture checks. CI pending. No graph/domain readiness.",
   "blockers": [
-    "C05/C06 merge pending",
-    "C07 acceptance pending"
+    "C07 exact-head tests and source-bound evidence pending",
+    "C05/C06 merge pending"
   ],
   "changed_paths": [
+    "internal/importer/parser.go",
+    "internal/storage/adapter.go",
+    "cmd/privattice/main.go",
+    "apps/web/src/main.tsx",
+    "apps/web/src/lib/engine-client.ts",
+    "scripts/verify-engine-tests.mjs",
+    "tests/import_test.go",
+    "tests/browser/workspace.spec.ts",
+    "tests/fixtures/privattice/C07/manifest.json",
+    "tests/fixtures/privattice/C07/commit-positive.json",
+    "tests/fixtures/privattice/C07/commit-unknown-field.json",
+    "tests/fixtures/privattice/C07/commit-tenant-mismatch.json",
+    "tests/fixtures/privattice/C07/commit-invalid-request-id.json",
+    "docs/engineering/INVENTORY_IMPORT.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C06.json"
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }
