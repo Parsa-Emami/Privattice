@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "ae04ae5142019d0564b902659db0d71eb0879ae0",
-  "scope": "C13 implementation, C12 local-demo dependency verified; exact-head CI pending",
+  "base_commit": "6ac73751d8bf4a950ef6671e5fd3f62f8416c600",
+  "scope": "C13 source-bound acceptance recovery",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -15,7 +15,8 @@
     "C09",
     "C10",
     "C11",
-    "C12"
+    "C12",
+    "C13"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -32,39 +33,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C12.json",
-  "final_source_identity": "sha256:f4f8df6a497b636763dbcf4b30ec4ada299c4343e93ef8df52b316905c82f159",
+  "validation_results": "docs/evidence/C13.json",
+  "final_source_identity": "sha256:652e42cb2e6224554ae7aa716c47808d27830b7d19468ae0229bb8d08f9fb309",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C13",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C12 verified for ADR-0003 local-demo; C13 candidate integrated with actual evidence. C12 metadata CI/merge and C13 exact-head CI pending.",
+  "next_task": "C14",
+  "next_command": "npm run plan -- show C14",
+  "continuation": "C12 merged, C13 source CI verified; register exact proof and rerun metadata CI.",
   "blockers": [
-    "C12 evidence commit CI and merge pending",
-    "C13 exact-head CI and source-bound evidence pending",
-    "C19/C27 private identity/authorization acceptance pending"
+    "C13 metadata CI pending",
+    "C14 acceptance pending",
+    "C19/C27 pending"
   ],
   "changed_paths": [
-    "internal/graph/paths.go",
-    "cmd/privattice/paths.go",
-    "cmd/privattice/main.go",
-    "scripts/serve-web.mjs",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/main.tsx",
-    "scripts/verify-engine-tests.mjs",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/browser/workspace.spec.ts",
-    "tests/paths_test.go",
-    "tests/fixtures/privattice/C13/manifest.json",
-    "contracts/path-query.schema.json",
-    "docs/engineering/PRIVILEGE_PATHS.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C13/snapshot-positive.json",
-    "tests/fixtures/privattice/C13/snapshot-cycle.json",
-    "tests/fixtures/privattice/C13/snapshot-branching.json",
-    "tests/fixtures/privattice/C13/expected-analysis.json",
-    "tests/fixtures/privattice/C13/expected-cycle-query.json",
-    "tests/fixtures/privattice/C13/expected-branching-query.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C13.json"
   ]
 }

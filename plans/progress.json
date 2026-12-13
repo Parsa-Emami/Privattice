@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "GRAPH_REBUILD_VERIFIED_LOCAL_DEMO",
+  "readiness": "BOUNDED_PATHS_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -114,10 +114,12 @@
     },
     {
       "id": "C13",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Implemented deterministic bounded potential paths, typed HTTP/browser and reference fixtures. C12 verified for local-demo; C13 exact-head CI and source evidence pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C13.json"
+      ],
+      "source_identity": "sha256:652e42cb2e6224554ae7aa716c47808d27830b7d19468ae0229bb8d08f9fb309",
+      "notes": "Source CI passed on 6ac73751; exact evidence re-registered after previous Git ref failure. Local-demo."
     },
     {
       "id": "C14",
