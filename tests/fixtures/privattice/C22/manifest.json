@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "status": "synthetic_fixture_manifest_not_engine_proof",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "license": "Apache-2.0",
+    "upstream_sources": [],
+    "contains_real_customer_data": false
+  },
+  "hashing": {
+    "fixture_file": "SHA-256 of exact UTF-8 file bytes, including trailing newline",
+    "edge_set": "SHA-256 of compact canonical JSON for relationship records sorted by relationship id"
+  },
+  "fixtures": [
+    {
+      "id": "snapshot-positive",
+      "path": "tests/fixtures/privattice/C22/snapshot-positive.json",
+      "role": "positive-input",
+      "description": "Valid three-entity snapshot with two source-backed relationships.",
+      "sha256": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C17/snapshot-positive.json"
+    },
+    {
+      "id": "snapshot-cycle",
+      "path": "tests/fixtures/privattice/C22/snapshot-cycle.json",
+      "role": "adversarial-input",
+      "description": "Small valid cyclic group-membership graph; traversal must terminate deterministically.",
+      "sha256": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C17/snapshot-cycle.json"
+    },
+    {
+      "id": "snapshot-branching",
+      "path": "tests/fixtures/privattice/C22/snapshot-branching.json",
+      "role": "adversarial-input",
+      "description": "Small valid three-branch graph used with max_paths=1 to prove explicit truncation.",
+      "sha256": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C17/snapshot-branching.json"
+    },
+    {
+      "id": "expected-simulation",
+      "path": "tests/fixtures/privattice/C22/expected-simulation.json",
+      "role": "expected-output",
+      "description": "Expected what-if removal result while preserving the authoritative snapshot.",
+      "sha256": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C17/expected-simulation.json"
+    }
+  ],
+  "contract": "privattice.ui.remediation-comparison.v1",
+  "expected": {
+    "reference_projected_edge_hash": "sha256:dd68ba489597954ecb6f5145841aeffb95481dfcc5f5433659b3cb962e34ac5a",
+    "lost_targets": [
+      "resource:payroll"
+    ],
+    "alternate_path_remains": true,
+    "all_paths_removed_lost_targets": [
+      "resource:branch-target"
+    ],
+    "partial_delta_known": false,
+    "max_removed_relationships": 8,
+    "observed_facts_separate": true,
+    "hypothetical_effects_separate": true,
+    "baseline_is_analysis_not_effective_access": true
+  },
+  "negative_scenarios": [
+    "missing or duplicate edge",
+    "wrong snapshot hash/tenant",
+    "hard limit",
+    "cycle",
+    "high degree",
+    "expansion/depth partial",
+    "cancel",
+    "source unchanged and restart",
+    "unknown apply field"
+  ],
+  "license": "Apache-2.0"
+}

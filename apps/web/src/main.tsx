@@ -5,6 +5,7 @@ import { validateRuntimeConfig } from './lib/runtime-config.mjs';
 import { inspectJson } from './lib/preview.mjs';
 import { ownerFetch, authenticateOwner, clearOwnerToken, compareSnapshots, type SnapshotDiff, simulateRemoval, type SimulationResult, resolveConflict, type ConflictResolution, type ResolutionReference, queryPaths, type PathQueryResult, buildProjection, commitSnapshot, fetchEngineMeta, serializeInventoryRequest, type ProjectionSummary, type EngineMeta, type SnapshotCommitResponse } from './lib/engine-client';
 import './styles.css';
+import {SimulationPanel} from './pages/Remediation';
 import {PathPanel} from './pages/Paths';
 import {Inventory,type ImportAttempt} from './pages/Inventory';
 
@@ -97,38 +98,6 @@ function ConflictPanel({commit,apiBasePath}:{commit:SnapshotCommitResponse['resu
     {result&&<div aria-live="polite"><p>Resolution: {result.status} — {result.reason}</p>{result.preferred_effect&&<p>Preferred assertion: {result.preferred_effect} · {result.preferred_source}</p>}<p>{result.policy_version} · <code>{result.resolution_sha256}</code></p><p>Original evidence retained · not an authorization decision.</p>
     {result.evidence.slice(page*20,(page+1)*20).map(e=><article key={e.snapshot_id+':'+e.assertion.id}><p>{e.assertion.id} · {e.assertion.effect} · priority {e.priority}</p><p>Snapshot: {e.snapshot_id} · revision {e.snapshot_revision}</p><p>Source: {e.assertion.provenance.source_id} · Record: {e.assertion.provenance.record_ref}</p><p>Observed: {e.assertion.provenance.observed_at} · Confidence: {e.assertion.confidence.score} ({e.assertion.confidence.label}; {e.assertion.confidence.basis})</p></article>)}
     <p>Page {page+1} of {Math.ceil(result.evidence.length/20)}</p><button disabled={page===0} onClick={()=>setPage(page-1)}>Previous resolution evidence</button><button disabled={(page+1)*20>=result.evidence.length} onClick={()=>setPage(page+1)}>Next resolution evidence</button></div>}
-  </section>;
-}
-function SimulationPanel({projection,apiBasePath}:{projection:ProjectionSummary;apiBasePath:string}){
-  const [source,setSource]=useState('');
-  const [removed,setRemoved]=useState('');
-  const [depth,setDepth]=useState(6);
-  const [expansions,setExpansions]=useState(10000);
-  const [deadline,setDeadline]=useState(2000);
-  const [busy,setBusy]=useState(false);
-  const [result,setResult]=useState<SimulationResult|null>(null);
-  const [error,setError]=useState('');
-  const [page,setPage]=useState(0);
-  const active=useRef<AbortController|null>(null);
-  useEffect(()=>()=>active.current?.abort(),[]);
-  async function run(){
-    active.current?.abort();const controller=new AbortController();active.current=controller;
-    setBusy(true);setResult(null);setError('');setPage(0);
-    try{const value=await simulateRemoval(apiBasePath,projection,source.trim(),removed.split(',').map(x=>x.trim()).filter(Boolean),depth,expansions,deadline,controller.signal);if(!controller.signal.aborted)setResult(value);}
-    catch(reason){if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:'Simulation failed.');}
-    finally{if(active.current===controller)setBusy(false);}
-  }
-  return <section aria-label="Non-destructive simulation" style={{overflowWrap:'anywhere'}}>
-    <h3>What-if relationship removal</h3><p>Hypothetical potential reachability only; no grants are changed.</p>
-    <label>Simulation source ID <input value={source} maxLength={128} disabled={busy} onChange={e=>{setSource(e.target.value);setResult(null);}}/></label>
-    <label>Relationships to remove (comma-separated) <input value={removed} maxLength={1032} disabled={busy} onChange={e=>{setRemoved(e.target.value);setResult(null);}}/></label>
-    <label>Simulation depth <input type="number" min={1} max={6} value={depth} disabled={busy} onChange={e=>{setDepth(Number(e.target.value));setResult(null);}}/></label>
-    <label>Simulation expansions per pass <input type="number" min={1} max={10000} value={expansions} disabled={busy} onChange={e=>{setExpansions(Number(e.target.value));setResult(null);}}/></label>
-    <label>Simulation deadline (ms) <input type="number" min={1} max={2000} value={deadline} disabled={busy} onChange={e=>{setDeadline(Number(e.target.value));setResult(null);}}/></label>
-    <button disabled={busy||!source.trim()||!removed.trim()||!Number.isInteger(depth)||depth<1||depth>6||!Number.isInteger(expansions)||expansions<1||expansions>10000||!Number.isInteger(deadline)||deadline<1||deadline>2000} onClick={()=>void run()}>{busy?'Simulating…':'Simulate removal'}</button>
-    {busy&&<button onClick={()=>{active.current?.abort();setBusy(false);setError('Simulation cancelled.');}}>Cancel simulation</button>}
-    {error&&<p role="alert">{error}</p>}
-    {result&&<div aria-live="polite"><p>{result.status==='complete'?'Complete simulation':'Partial simulation — '+result.truncation_reason}</p><p>Original inventory unchanged · not an authorization decision.</p><p>Before: {result.before.reachable_targets.length} observed reachable targets · {result.before.status}</p><p>After: {result.after.reachable_targets.length} observed reachable targets · {result.after.status}</p><p>Projected edge hash: <code>{result.projected_edge_set_hash}</code></p>{result.changed_targets_known?<><p>Lost reachable targets: {result.lost_reachable_targets.length}</p>{result.lost_reachable_targets.slice(page*20,(page+1)*20).map(id=><p key={id}><code>{id}</code></p>)}<button disabled={page===0} onClick={()=>setPage(page-1)}>Previous lost targets</button><button disabled={(page+1)*20>=result.lost_reachable_targets.length} onClick={()=>setPage(page+1)}>Next lost targets</button></>:<p>Changed targets unknown: incomplete search cannot prove loss of reachability.</p>}</div>}
   </section>;
 }
 type ValidationResponse = {

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "snapshot-c01-cycle-001",
+  "tenant_id": "tenant:demo",
+  "source": {
+    "source_id": "synthetic-iam",
+    "source_type": "repository_fixture",
+    "record_set_id": "c01-cycle-v1"
+  },
+  "observed_at": "2026-12-01T12:00:00Z",
+  "entities": [
+    {
+      "id": "group:cycle-a",
+      "kind": "group",
+      "tenant_id": "tenant:demo",
+      "display_name": "Cycle A",
+      "source_ref": "groups/cycle-a"
+    },
+    {
+      "id": "group:cycle-b",
+      "kind": "group",
+      "tenant_id": "tenant:demo",
+      "display_name": "Cycle B",
+      "source_ref": "groups/cycle-b"
+    },
+    {
+      "id": "group:cycle-c",
+      "kind": "group",
+      "tenant_id": "tenant:demo",
+      "display_name": "Cycle C",
+      "source_ref": "groups/cycle-c"
+    },
+    {
+      "id": "resource:cycle-report",
+      "kind": "resource",
+      "tenant_id": "tenant:demo",
+      "display_name": "Cycle Report",
+      "source_ref": "resources/cycle-report"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "cycle:ab",
+      "kind": "member_of",
+      "from": "group:cycle-a",
+      "to": "group:cycle-b",
+      "tenant_id": "tenant:demo",
+      "effect": "membership",
+      "permission": null,
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "groups/cycle-a/members/0",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.9,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "cycle:bc",
+      "kind": "member_of",
+      "from": "group:cycle-b",
+      "to": "group:cycle-c",
+      "tenant_id": "tenant:demo",
+      "effect": "membership",
+      "permission": null,
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "groups/cycle-b/members/0",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.9,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "cycle:ca",
+      "kind": "member_of",
+      "from": "group:cycle-c",
+      "to": "group:cycle-a",
+      "tenant_id": "tenant:demo",
+      "effect": "membership",
+      "permission": null,
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "groups/cycle-c/members/0",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.9,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    },
+    {
+      "id": "grant:cycle-report",
+      "kind": "grants",
+      "from": "group:cycle-c",
+      "to": "resource:cycle-report",
+      "tenant_id": "tenant:demo",
+      "effect": "allow",
+      "permission": "read",
+      "provenance": {
+        "source_id": "synthetic-iam",
+        "record_ref": "acl/cycle-report",
+        "observed_at": "2026-12-01T12:00:00Z"
+      },
+      "confidence": {
+        "score": 0.9,
+        "label": "observed",
+        "basis": "explicit_inventory_record"
+      }
+    }
+  ]
+}
