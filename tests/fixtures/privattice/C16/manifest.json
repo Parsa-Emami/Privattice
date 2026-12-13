@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.inventory.source-precedence.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "conflicting-assertions",
+      "path": "tests/fixtures/privattice/C16/commit-conflicting.json",
+      "sha256": "sha256:5c3393bfe8f237cc5747f30e14afc24323ca852c9ebbca9999723a062cae610e",
+      "license": "Apache-2.0",
+      "expected_status": 200,
+      "expected_error_codes": [],
+      "expected_conflict_groups": 1,
+      "expected_assertions": 3,
+      "derived_from": "tests/fixtures/privattice/C09/commit-conflicting.json"
+    },
+    {
+      "id": "missing-provenance",
+      "path": "tests/fixtures/privattice/C16/commit-missing-provenance.json",
+      "sha256": "sha256:bc459d702b8e21f0eacb46fcdf5e0279a594672c88ebc398aea7d13e8db3be62",
+      "license": "Apache-2.0",
+      "expected_status": 422,
+      "expected_error_codes": [
+        "RELATIONSHIP_PROVENANCE_REQUIRED"
+      ],
+      "derived_from": "tests/fixtures/privattice/C09/commit-missing-provenance.json"
+    }
+  ],
+  "policy_version": "privattice-source-precedence-v1",
+  "expected": {
+    "same_source_conflict": "TOP_SOURCE_CONFLICT",
+    "higher_ranked_source": "EXPLICIT_SOURCE_PRECEDENCE",
+    "consistent": "ASSERTIONS_AGREE",
+    "missing_source": "RESOLUTION_SOURCE_UNAVAILABLE",
+    "max_snapshots": 8,
+    "max_evidence": 256,
+    "max_scanned_relationships": 50000
+  },
+  "negative_scenarios": [
+    "missing/duplicate precedence",
+    "unranked or missing source",
+    "wrong snapshot hash",
+    "cross tenant",
+    "invalid provenance",
+    "unavailable storage",
+    "cancellation",
+    "same source opposing assertions"
+  ]
+}

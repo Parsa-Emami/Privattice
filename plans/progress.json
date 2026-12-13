@@ -141,10 +141,10 @@
     },
     {
       "id": "C16",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Explicit same-tenant multi-snapshot source precedence, unresolved same-source ties, original evidence and deterministic reason/hash, read-only API/browser, restart and negative tests; exact-head CI pending."
     },
     {
       "id": "C17",

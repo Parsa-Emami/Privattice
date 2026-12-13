@@ -201,3 +201,26 @@ export async function queryPaths(apiBasePath:string,projection:ProjectionSummary
   }
   return v as PathQueryResult;
 }
+
+export type ResolutionReference = {snapshot_id:string;snapshot_sha256:string};
+export type ResolutionAssertion = {id:string;kind:'grants';from:string;to:string;tenant_id:string;effect:'allow'|'deny';permission:string;provenance:{source_id:string;record_ref:string;observed_at:string};confidence:{score:number;label:string;basis:string}};
+export type ResolutionEvidence = {snapshot_id:string;snapshot_sha256:string;snapshot_revision:number;priority:number;assertion:ResolutionAssertion};
+export type ConflictResolution = {status:'preferred'|'unresolved'|'consistent';policy_version:'privattice-source-precedence-v1';reason:string;preferred_effect?:'allow'|'deny';preferred_source?:string;resolution_sha256:string;evidence:ResolutionEvidence[];authorization_decision:false;inventory_mutated:false};
+export async function resolveConflict(apiBasePath:string,tenant:string,from:string,to:string,permission:string,precedence:string[],snapshots:ResolutionReference[],signal?:AbortSignal):Promise<ConflictResolution>{
+  if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
+  const response=await fetch(apiBasePath+'/engine/v1/inventory/resolve',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:tenant,from,to,permission,policy_version:'privattice-source-precedence-v1',source_precedence:precedence,snapshots})});
+  const payload:unknown=await response.json();
+  if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Resolution failed.');
+  if(!isRecord(payload)||payload.schema_version!==1||payload.status!=='complete'||!isRecord(payload.result))throw new Error('Invalid resolution response.');
+  const v=payload.result;
+  if(v.schema_version!==1||v.policy_version!=='privattice-source-precedence-v1'||v.tenant_id!==tenant||v.from!==from||v.to!==to||v.permission!==permission||JSON.stringify(v.source_precedence)!==JSON.stringify(precedence)||v.authorization_decision!==false||v.inventory_mutated!==false||typeof v.resolution_sha256!=='string'||!/^sha256:[a-f0-9]{64}$/.test(v.resolution_sha256)||!Array.isArray(v.evidence)||v.evidence.length<1||v.evidence.length>256)throw new Error('Invalid resolution binding.');
+  const reason=v.status==='unresolved'?'TOP_SOURCE_CONFLICT':v.status==='preferred'?'EXPLICIT_SOURCE_PRECEDENCE':v.status==='consistent'?'ASSERTIONS_AGREE':null;
+  if(!reason||v.reason!==reason)throw new Error('Invalid resolution status.');
+  for(const e of v.evidence){
+    if(!isRecord(e)||!snapshots.some(s=>s.snapshot_id===e.snapshot_id&&s.snapshot_sha256===e.snapshot_sha256)||typeof e.snapshot_revision!=='number'||!Number.isSafeInteger(e.snapshot_revision)||e.snapshot_revision<1||typeof e.priority!=='number'||!Number.isInteger(e.priority)||e.priority<1||e.priority>precedence.length||!isRecord(e.assertion))throw new Error('Invalid source evidence.');
+    const a=e.assertion;
+    if(typeof a.id!=='string'||a.kind!=='grants'||a.tenant_id!==tenant||a.from!==from||a.to!==to||a.permission!==permission||(a.effect!=='allow'&&a.effect!=='deny')||!isRecord(a.provenance)||a.provenance.source_id!==precedence[e.priority-1]||typeof a.provenance.record_ref!=='string'||typeof a.provenance.observed_at!=='string'||!isRecord(a.confidence)||typeof a.confidence.score!=='number'||!Number.isFinite(a.confidence.score)||a.confidence.score<0||a.confidence.score>1||typeof a.confidence.label!=='string'||typeof a.confidence.basis!=='string')throw new Error('Invalid assertion evidence.');
+  }
+  if(v.status==='unresolved'?(v.preferred_effect!==undefined||v.preferred_source!==undefined):((v.preferred_effect!=='allow'&&v.preferred_effect!=='deny')||!precedence.includes(String(v.preferred_source))))throw new Error('Invalid preferred assertion.');
+  return v as ConflictResolution;
+}

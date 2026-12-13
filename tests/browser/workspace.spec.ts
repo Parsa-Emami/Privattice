@@ -99,6 +99,16 @@ test('C09 browser preserves both conflicting assertions and shows source evidenc
   await panel.getByLabel('Show conflicting assertions only').check();
   await expect(panel.locator('article')).toHaveCount(2);
   await expect(panel).not.toContainText('membership:alice-finance');
+  await page.getByRole('button',{name:'Save validated snapshot locally'}).click();
+  const resolution=page.getByRole('region',{name:'Conflict resolution'});
+  await resolution.getByLabel('Grant origin ID').fill('group:finance');
+  await resolution.getByLabel('Grant target ID').fill('resource:payroll');
+  await resolution.getByLabel('Source precedence (highest first, comma-separated)').fill('synthetic-iam');
+  await resolution.getByRole('button',{name:'Compare source assertions'}).click();
+  await expect(resolution).toContainText('unresolved — TOP_SOURCE_CONFLICT');
+  await expect(resolution).toContainText('acl/acl-001');
+  await expect(resolution).toContainText('acl/acl-002');
+  await expect(resolution).toContainText('not an authorization decision');
 });
 test('configuration failure blocks workspace startup', async ({ page }) => {
   await page.route('**/runtime-config.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"engineEnabled":true}' }));

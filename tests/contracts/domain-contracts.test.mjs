@@ -374,3 +374,22 @@ linuxOnly('C15 real path response includes versioned explainable score and missi
   assert.equal(score.missing_facts.length,2);assert.equal(score.factors.reduce((a,f)=>a+f.points,0),score.points);
   assert.deepEqual((await (await post('paths',request)).json()).result.ranking,result.ranking);
 });
+
+linuxOnly('C16 actual repository conflict comparison preserves both assertions and explicit precedence', async () => {
+  const seed=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C16/commit-conflicting.json'),'utf8'));
+  const original=await postCommitThroughWeb(JSON.stringify(seed));assert.equal(original.status,200);
+  const a=(await original.json()).result;
+  const post=body=>fetch(instance.webAddress+'/api/engine/v1/inventory/resolve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const request={schema_version:1,tenant_id:a.tenant_id,from:'group:finance',to:'resource:payroll',permission:'read',policy_version:'privattice-source-precedence-v1',source_precedence:['synthetic-iam'],snapshots:[{snapshot_id:a.snapshot_id,snapshot_sha256:a.snapshot_sha256}]};
+  const response=await post(request);assert.equal(response.status,200);
+  const tie=(await response.json()).result;assert.equal(tie.reason,'TOP_SOURCE_CONFLICT');assert.equal(tie.status,'unresolved');assert.equal(tie.evidence.length,2);assert.equal(tie.authorization_decision,false);
+  assert.deepEqual((await (await post(request)).json()).result,tie);
+  assert.equal((await post({...request,source_precedence:['synthetic-iam','missing']})).status,422);
+  assert.equal((await post({...request,tenant_id:'tenant:other'})).status,404);
+  assert.equal((await post({...request,snapshots:[{...request.snapshots[0],snapshot_sha256:'sha256:'+'a'.repeat(64)}]})).status,409);
+  const secondary=structuredClone(seed);secondary.request_id='c16-http-secondary';secondary.snapshot.snapshot_id='snapshot-c16-http-secondary';secondary.snapshot.source.source_id='synthetic-secondary';secondary.snapshot.relationships=secondary.snapshot.relationships.filter(e=>e.effect==='deny');secondary.snapshot.relationships[0].provenance.source_id='synthetic-secondary';
+  const second=await postCommitThroughWeb(JSON.stringify(secondary));assert.equal(second.status,200);const b=(await second.json()).result;
+  const preferred=await post({...request,source_precedence:['synthetic-secondary','synthetic-iam'],snapshots:[...request.snapshots,{snapshot_id:b.snapshot_id,snapshot_sha256:b.snapshot_sha256}]});
+  assert.equal(preferred.status,200);const result=(await preferred.json()).result;
+  assert.equal(result.reason,'EXPLICIT_SOURCE_PRECEDENCE');assert.equal(result.preferred_effect,'deny');assert.equal(result.evidence.length,3);assert.equal(result.inventory_mutated,false);
+});

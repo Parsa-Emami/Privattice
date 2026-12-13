@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "1bed2ca01f4c44d51e643628ea0172306522722f",
-  "scope": "C15 exact-source acceptance; C14 merged",
+  "base_commit": "d491b42e5e91e8d30dde58130a6f62a2bb5e643a",
+  "scope": "C16 conflict resolution implementation",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -40,18 +40,29 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C16",
-  "next_command": "npm run plan -- show C16",
-  "continuation": "C15 source CI passed; evidence recorded. C16 dependency verified; C15 final metadata CI/merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C15 source verified and evidence committed; C16 explicit source order and read-only resolution on exact durable snapshot references. C15 metadata CI/merge and C16 acceptance pending.",
   "blockers": [
-    "C15 metadata CI/merge pending",
-    "C16 acceptance pending",
-    "C19/C27/C28 pending"
+    "C15 metadata CI and merge pending",
+    "C16 exact-head CI and evidence pending",
+    "C19/C27 private identity and C28 hardware pending"
   ],
   "changed_paths": [
+    "internal/inventory/resolve.go",
+    "cmd/privattice/resolve.go",
+    "cmd/privattice/main.go",
+    "scripts/serve-web.mjs",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/main.tsx",
+    "scripts/verify-engine-tests.mjs",
+    "tests/conflict_test.go",
+    "tests/contracts/domain-contracts.test.mjs",
+    "tests/browser/workspace.spec.ts",
+    "tests/fixtures/privattice/C16/manifest.json",
+    "docs/engineering/SOURCE_PRECEDENCE.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C15.json"
+    "tests/fixtures/privattice/C16/commit-conflicting.json",
+    "tests/fixtures/privattice/C16/commit-missing-provenance.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }
