@@ -12,7 +12,7 @@ test('C23 portable report downloads exact checksummed evidence using keyboard at
  try{
  const ports=new Set<number>();local=await startLocal({dataDir:join(dir,'data'),webPort:await freePort(ports),enginePort:await freePort(ports),stdio:'ignore'});
  await page.setViewportSize({width:360,height:800});await page.goto(local.webAddress);await expect(page.getByLabel('Engine status')).toContainText('Engine ready');
- const snap=JSON.parse(await readFile(new URL('../fixtures/privattice/C23/snapshot-positive.json',import.meta.url),'utf8').catch(()=>readFile(new URL('../../../tests/fixtures/privattice/C23/snapshot-positive.json',import.meta.url),'utf8')));
+ const snap=JSON.parse(await readFile(new URL('../../../tests/fixtures/privattice/C23/snapshot-positive.json',import.meta.url),'utf8'));
  const sentinel='<script>globalThis.c23Sentinel=true</script>';snap.entities[0].display_name=sentinel;
  await page.getByLabel('Choose JSON file').setInputFiles({name:'report.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(snap))});
  await page.getByRole('button',{name:'Validate snapshot with local engine'}).click();await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
@@ -33,6 +33,21 @@ test('C23 portable report downloads exact checksummed evidence using keyboard at
  await page.route('**/api/engine/v1/export/analysis',async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.abort().catch(()=>{});});
  await generate.click();await panel.getByRole('button',{name:'Cancel report'}).click();await expect(panel).toContainText('Report generation cancelled');await expect(button).toHaveCount(0);
  await page.unroute('**/api/engine/v1/export/analysis');
+ // Changing bounds invalidates the previous report and prevents over-limit queries.
+ await paths.getByLabel('Maximum depth').fill('7');await expect(paths.getByRole('button',{name:'Find potential paths'})).toBeDisabled();await expect(panel).toHaveCount(0);
+ async function querySnapshot(snapshot:any,source:string,target:string,limit:string){
+  await page.getByLabel('Choose JSON file').setInputFiles({name:'report-input.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(snapshot))});
+  await page.getByRole('button',{name:'Validate snapshot with local engine'}).click();await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
+  await page.getByRole('button',{name:'Save validated snapshot locally'}).click();await expect(page.locator('.validation-result').last()).toContainText('Snapshot saved locally');
+  await page.getByRole('button',{name:'Build graph projection'}).click();
+  await paths.getByLabel('Source entity ID').fill(source);await paths.getByLabel('Target resource ID').fill(target);await paths.getByLabel('Maximum paths').fill(limit);
+  await paths.getByRole('button',{name:'Find potential paths'}).click();await expect(panel).toBeVisible();await generate.click();
+ }
+ const branch=JSON.parse(await readFile(new URL('../../../tests/fixtures/privattice/C23/snapshot-branching.json',import.meta.url),'utf8'));
+ await querySnapshot(branch,'principal:brancher','resource:branch-target','1');await expect(panel).toContainText('Partial report — PATH_LIMIT');
+ branch.snapshot_id='snapshot-c23-browser-empty';for(const edge of branch.relationships){if(edge.kind==='grants')edge.effect='deny';}
+ await querySnapshot(branch,'principal:brancher','resource:branch-target','100');await expect(panel).toContainText('No potential paths returned. This does not prove absence of access.');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await local.stop();local=undefined;await generate.click();await expect(panel.getByRole('alert')).toBeVisible();await expect(button).toHaveCount(0);
  }finally{await local?.stop();await rm(dir,{recursive:true,force:true});}
 });

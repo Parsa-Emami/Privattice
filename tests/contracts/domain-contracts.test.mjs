@@ -455,6 +455,11 @@ linuxOnly('C19 private engine and web proxy reject unauthorized access and prese
   const base={schema_version:1,tenant_id:receipt.tenant_id,snapshot_id:receipt.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
   const projection=await post(local.webAddress,prefix+'/graph/projection',base,token);assert.equal(projection.status,200);const summary=(await projection.json()).result;
   const q={...base,edge_set_hash:summary.edge_set_hash,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+  assert.equal((await post(local.webAddress,prefix+'/export/analysis',q)).status,401);
+  assert.equal((await post(local.engineAddress,'/api/v1/export/analysis',q)).status,401);
+  assert.equal((await post(local.webAddress,prefix+'/export/analysis',{...q,tenant_id:'tenant:other'},token)).status,403);
+  const exported=await post(local.webAddress,prefix+'/export/analysis',q,token);assert.equal(exported.status,200);const exportBundle=(await exported.json()).result;
+  assert.equal(JSON.parse(exportBundle.payload_json).analysis.snapshot_sha256,receipt.snapshot_sha256);
   const paths=await post(local.webAddress,prefix+'/graph/paths',q,token);assert.equal(paths.status,200);const found=(await paths.json()).result;assert.equal(found.paths.length,1);assert.equal(found.authoritative_access_decision,false);
   assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,tenant_id:'tenant:other'},token)).status,403);
   assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,query:{...q.query,max_depth:7}},token)).status,422);
