@@ -1,33 +1,46 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "be11e85bb3af6214ec7c811f480196dbf51586f2",
-  "scope": "C05 browser contract remediation following C03/C04 merges",
+  "base_commit": "bbcf79df7390551f747ef7431010aee886449751",
+  "scope": "C05 verified on tested head; C01-C04 merged, C05 PR #19 still open.",
   "core_tasks_verified": [
     "C01",
     "C02",
     "C03",
-    "C04"
+    "C04",
+    "C05"
   ],
   "commands": [
-    "Reviewed CI run 49070464511 and failed browser job 150942593078; resource-lock 49070464555, plan 49070464529, contracts 49070464540 passed.",
-    "Merged PR #15 (28fc5bd88baa30564f288984c2bb33016059ee81) and PR #18 (28d0a7d1f0e8d2a9c283557ddad9d74cf6c79299); retargeted PR #19 to main.",
-    "Inspected actual typed client and browser test. No local execution claimed."
+    "npm ci --ignore-scripts",
+    "npm run validate:plan",
+    "npm run verify:reference",
+    "npm run verify:c03-fixtures",
+    "python3 scripts/source_identity.py",
+    "npm run setup -- --skip-install",
+    "npm run doctor",
+    "npm run test:engine",
+    "npm run build",
+    "npm test",
+    "npm run test:browser",
+    "npm run test:clone",
+    "npm run package:web"
   ],
-  "validation_results": "Final exact-head C05 acceptance pending",
-  "final_source_identity": null,
+  "validation_results": "docs/evidence/C05.json",
+  "final_source_identity": "sha256:b0c3d91c627fd8963562888fe7fcedcc6232ee1e7a1a600f1eb5f7d9997f17ca",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C05",
-  "next_command": "npm run test:engine",
-  "continuation": "C01-C04 verified and merged. C05 Go/Node checks passed on previous head; browser readiness failed due to overescaped version pattern. Corrected regex and added client contract tests. C05 remains in progress; C06 requires verified evidence.",
+  "next_task": "C06",
+  "next_command": "npm run plan -- show C06",
+  "continuation": "C05 all four CI workflows pass on bbcf79df; 48 Node, 2 browser, real clean clone durable commit and replay. Record source-bound evidence; C06 may proceed. C05 PR #19 remains open until evidence commit CI and merge. No core readiness.",
   "blockers": [
-    "C05 browser, clean-clone and final exact-head CI not yet confirmed."
+    "C05 evidence commit CI and merge pending.",
+    "C06 implementation and acceptance pending."
   ],
   "changed_paths": [
-    "apps/web/src/lib/engine-client.ts",
-    "tests/web/engine-client.test.mjs",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C05.json"
   ]
 }

@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C05",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Linux local authoritative file storage, immutable snapshot objects, versioned checksummed manifest, bounded writer, durable replay and interruption recovery; no graph projection or multi-user authentication.",
+  "tested_commit": "bbcf79df7390551f747ef7431010aee886449751",
+  "source_tree_sha": "96fac15af49c8117416edf3a49e3c2b7606e30fc",
+  "source_identity": "sha256:b0c3d91c627fd8963562888fe7fcedcc6232ee1e7a1a600f1eb5f7d9997f17ca",
+  "source_identity_method": "web-foundation job 150943374871 ran scripts/source_identity.py before build; clone smoke stagedTree matches head tree.",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "vite": "8.3.4",
+    "browser": "Chromium via Playwright lock",
+    "platform": "Linux Ubuntu runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C05/manifest.json",
+    "count": 4
+  },
+  "fixture_hashes": {
+    "positive": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+    "tenant-mismatch": "sha256:959ee1a077ee4fc8e7394a0500d482083f9d56f9c181f69446dbba3a92585c2d",
+    "invalid-request-id": "sha256:1f46a772aedfb929209f825978e1c60fb924094c567f5fe5af416393f0534499",
+    "unknown-field": "sha256:efaefbe2f2163a1f031df4f98a3fe9bc94dcf47f18cd50df731b3920ee19c735"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "CI step succeeded"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "CI step succeeded"
+    },
+    {
+      "command": "npm run verify:reference",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "CI step succeeded"
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "CI step succeeded"
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "sha256:b0c3d91c627fd8963562888fe7fcedcc6232ee1e7a1a600f1eb5f7d9997f17ca"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Pinned Go 1.27.5; build succeeded"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "CI step succeeded"
+    },
+    {
+      "command": "npm run test:engine",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "go mod verify and go test ./... passed: cmd/privattice, internal/contracts, internal/storage, tests"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Vite 8.3.4 build succeeded"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "48 tests, 48 pass, 0 fail"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "2 passed"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "passed=true; stagedTree=96fac15af49c8117416edf3a49e3c2b7606e30fc; engineReady=true; contractValidation=true; durableSnapshotCommit=true; idempotentReplay=true; domainReady=false; coreReady=false"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "Packaged web-only release; source dirty=true; engineReady=false"
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 49070714110,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49070714110"
+    },
+    {
+      "name": "contracts",
+      "run_id": 49070714084,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49070714084"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49070714153,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49070714153"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49070714166,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49070714166"
+    }
+  ],
+  "results": {
+    "go_tests": "PASS all four packages",
+    "node_tests": "48/48 PASS",
+    "browser_tests": "2/2 PASS",
+    "clone_smoke": "PASS durable commit and replay",
+    "restart_restore": "PASS in Go storage tests",
+    "process_interruption": "PASS in Go subprocess tests",
+    "injected_enospc": "PASS in Go fault-injection tests",
+    "manifest_and_object_corruption": "PASS in Go storage tests",
+    "queue_and_lock": "PASS in Go storage tests",
+    "private_permissions": "PASS in Go storage tests",
+    "domain_ready": false,
+    "core_ready": false
+  },
+  "limitations": [
+    "ENOSPC fault-injected; no physical disk exhaustion or power-loss claim",
+    "Linux local filesystem only",
+    "No cryptographic storage signer, authentication or graph authority",
+    "Web package step succeeded but reported source dirty=true; not clean release evidence"
+  ],
+  "protected_paths_changed": [],
+  "restart_restore_executed": true,
+  "core_ready": false,
+  "market_validation": "NOT_RUN"
+}
