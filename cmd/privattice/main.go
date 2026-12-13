@@ -197,7 +197,7 @@ func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.Handle
 				writeJSON(w, http.StatusInsufficientStorage, commitFailure("STORAGE_NO_SPACE", "The local filesystem reported insufficient space; free space and retry the same request_id.", true), false)
 			case errors.Is(err, storage.ErrCapacity):
 				writeJSON(w, http.StatusInsufficientStorage, commitFailure("STORAGE_CAPACITY_REACHED", "The bounded local storage capacity has been reached.", false), false)
-			case errors.Is(err, storage.ErrClosed), errors.Is(err, storage.ErrCorrupt):
+			case errors.Is(err, retention.ErrPending), errors.Is(err, storage.ErrClosed), errors.Is(err, storage.ErrCorrupt):
 				writeJSON(w, http.StatusServiceUnavailable, commitFailure("STORAGE_UNAVAILABLE", "Authoritative storage is unavailable or failed integrity verification.", true), false)
 			default:
 				writeJSON(w, http.StatusInternalServerError, commitFailure("STORAGE_WRITE_FAILED", "The snapshot could not be committed.", true), false)

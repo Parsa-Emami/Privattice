@@ -52,7 +52,8 @@ func readRetired(root string,state manifestPayload)(map[string]retention.Entry,e
 func(s *FileStore)retentionPlan(ctx context.Context,q retention.Request)(retention.Plan,error){
  cutoff,err:=q.Validate(time.Now());if err!=nil{return retention.Plan{},err}
  if err:=ctx.Err();err!=nil{return retention.Plan{},err}
- s.mu.RLock();state:=cloneManifest(s.state);durable:=s.durableRevision;retired:=sortedRetired(s.retired);s.mu.RUnlock()
+ s.mu.RLock();state:=cloneManifest(s.state);durable:=s.durableRevision;retired:=sortedRetired(s.retired);pending:=s.retentionPending;s.mu.RUnlock()
+ if pending{return retention.Plan{},retention.ErrPending}
  if state.Revision!=durable{return retention.Plan{},retention.ErrPending}
  disk,err:=readManifest(filepath.Join(s.root,"manifest.json"));if err!=nil{return retention.Plan{},err}
  expected,err:=encodeManifest(state);if err!=nil{return retention.Plan{},err}
@@ -103,7 +104,7 @@ func(s *FileStore)ApplyRetention(ctx context.Context,q retention.Request,confirm
  if err:=s.fault("retention.before_publish");err!=nil{return retention.Result{},err}
  if err:=os.Rename(name,filepath.Join(s.root,retentionFile));err!=nil{return retention.Result{},err}
  // Never unlink an object before the expiry record is durable.
- s.mu.Lock();s.retired=next;s.mu.Unlock()
+ s.mu.Lock();s.retired=next;s.retentionPending=true;s.mu.Unlock()
  if err:=s.fault("retention.after_publish");err!=nil{return retention.Result{},retention.ErrPending}
  if err:=syncDirectory(s.root);err!=nil{return retention.Result{},retention.ErrPending}
  if err:=s.fault("retention.after_sync");err!=nil{return retention.Result{},retention.ErrPending}
@@ -122,5 +123,6 @@ func(s *FileStore)ApplyRetention(ctx context.Context,q retention.Request,confirm
   result.ObjectsRemoved++
  }
  if err:=syncDirectory(s.objectsDir);err!=nil{return retention.Result{},retention.ErrPending}
+ s.mu.Lock();s.retentionPending=false;s.mu.Unlock()
  return result,nil
 }

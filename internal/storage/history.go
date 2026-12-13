@@ -5,6 +5,7 @@ import (
  "sort"
  "github.com/Parsa-Emami/Privattice/internal/contracts"
  "github.com/Parsa-Emami/Privattice/internal/inventory"
+ "github.com/Parsa-Emami/Privattice/internal/retention"
 )
 
 // History reads only directory-flushed operation receipts. It resolves the
@@ -17,6 +18,7 @@ func(s *FileStore)History(ctx context.Context,q inventory.HistoryRequest)(invent
  s.gate.RLock()
  if s.closed{s.gate.RUnlock();return inventory.HistoryPage{},ErrClosed}
  s.mu.RLock()
+ if s.retentionPending{s.mu.RUnlock();s.gate.RUnlock();return inventory.HistoryPage{},retention.ErrPending}
  ops:=make([]operationRecord,0)
  for _,op:=range s.state.Operations{
   if _,expired:=s.retired[retiredKey(op.TenantID,op.SnapshotID)];expired{continue}

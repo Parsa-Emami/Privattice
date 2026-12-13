@@ -39,3 +39,17 @@ func TestC24KillRetentionRecovery(t *testing.T){
   if _,err:=inventory.CommitRevision(ctx,store,req);!errors.Is(err,retention.ErrExpired){t.Fatal("replay resurrected")}
  })}
 }
+
+func TestC24UncertainRetirementRequiresReopen(t *testing.T){
+ ctx:=context.Background();root:=filepath.Join(t.TempDir(),"data")
+ store,err:=openFileStore(root,2,func(point string)error{if point=="retention.after_publish"{return syscall.ENOSPC};return nil});if err!=nil{t.Fatal(err)}
+ req:=fixtureCommitRequest(t);if _,err:=inventory.CommitRevision(ctx,store,req);err!=nil{t.Fatal(err)}
+ q:=retention.Request{TenantID:req.Snapshot.TenantID,Before:time.Now().UTC().Format(time.RFC3339Nano)}
+ p,err:=store.PlanRetention(ctx,q);if err!=nil{t.Fatal(err)}
+ if _,err:=store.ApplyRetention(ctx,q,p.PlanSHA256);!errors.Is(err,retention.ErrPending){t.Fatal("missing uncertainty",err)}
+ if _,err:=store.PlanRetention(ctx,q);!errors.Is(err,retention.ErrPending){t.Fatal("uncertain plan accepted",err)}
+ if _,err:=store.Load(ctx,req.Snapshot.TenantID,req.Snapshot.SnapshotID);!errors.Is(err,retention.ErrPending){t.Fatal("uncertain load accepted",err)}
+ if _,err:=inventory.CommitRevision(ctx,store,req);!errors.Is(err,retention.ErrPending){t.Fatal("uncertain commit accepted",err)}
+ if err:=store.Close(ctx);err!=nil{t.Fatal(err)};store,err=OpenFileStore(root);if err!=nil{t.Fatal(err)};defer store.Close(ctx)
+ if _,err:=store.Load(ctx,req.Snapshot.TenantID,req.Snapshot.SnapshotID);!errors.Is(err,ErrNotFound){t.Fatal("expired source visible",err)}
+}

@@ -148,6 +148,7 @@ type faultHook func(string) error
 type FileStore struct {
  maintenance sync.RWMutex
  retired map[string]retention.Entry // guarded by mu
+ retentionPending bool // guarded by maintenance and mu; reopen required after uncertain publication
 	root       string
 	objectsDir string
 	stageDir   string
@@ -475,7 +476,7 @@ func (s *FileStore) run() {
 }
 
 func (s *FileStore) apply(entry command) (CommitResult, error) {
- s.maintenance.Lock();defer s.maintenance.Unlock()
+ s.maintenance.RLock();defer s.maintenance.RUnlock()
 	if err := s.fault("commit.begin"); err != nil {
 		return CommitResult{}, err
 	}
@@ -483,9 +484,11 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 	s.mu.RLock()
 	current := cloneManifest(s.state)
  _,expired:=s.retired[retiredKey(request.Snapshot.TenantID,request.Snapshot.SnapshotID)]
+ pendingRetention:=s.retentionPending
  durableRevision := s.durableRevision
 	s.mu.RUnlock()
-	if expired{return CommitResult{},retention.ErrExpired}
+	if pendingRetention{return CommitResult{},retention.ErrPending}
+ if expired{return CommitResult{},retention.ErrExpired}
  diskState, err := readManifest(filepath.Join(s.root, "manifest.json"))
 	if err != nil {
 		return CommitResult{}, err
@@ -719,7 +722,8 @@ func (s *FileStore) Load(ctx context.Context, tenantID, snapshotID string) (Stor
 	}
  s.maintenance.RLock();defer s.maintenance.RUnlock()
 	s.mu.RLock()
-	record := findSnapshot(s.state, tenantID, snapshotID)
+	if s.retentionPending{s.mu.RUnlock();return StoredSnapshot{},retention.ErrPending}
+ record := findSnapshot(s.state, tenantID, snapshotID)
  _,expired:=s.retired[retiredKey(tenantID,snapshotID)]
 	if expired||record == nil || record.Revision > s.durableRevision {
 		s.mu.RUnlock()
