@@ -119,8 +119,9 @@ func ResolveGrant(ctx context.Context,repo Repository,q ResolutionRequest)(Resol
 	default:out.Status="consistent";out.Reason="ASSERTIONS_AGREE";out.PreferredEffect=effect;out.PreferredSource=top.Assertion.Provenance.SourceID
 	}
 	if err:=ctx.Err();err!=nil{return ResolutionResult{},err}
-	out.ResolutionSHA256,err=digest(out)
+	fingerprint,err:=digest(out)
 	if err!=nil{return ResolutionResult{},errors.New("RESOLUTION_HASH_FAILED")}
+	out.ResolutionSHA256=fingerprint
 	if err:=ctx.Err();err!=nil{return ResolutionResult{},err}
 	return out,nil
 }
