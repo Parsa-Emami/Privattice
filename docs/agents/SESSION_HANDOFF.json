@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "d491b42e5e91e8d30dde58130a6f62a2bb5e643a",
-  "scope": "C16 conflict resolution implementation",
+  "base_commit": "a78fe8739ae84e121c053b1dced60d58d4eca5a8",
+  "scope": "C16 exact-source evidence; C15 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -18,7 +18,8 @@
     "C12",
     "C13",
     "C14",
-    "C15"
+    "C15",
+    "C16"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -35,34 +36,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C15.json",
-  "final_source_identity": "sha256:93be3d19cdc91345a9370529ca100fd1fdf499cd676479a32ce0cea70b1c77b3",
+  "validation_results": "docs/evidence/C16.json",
+  "final_source_identity": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C16",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C15 source verified and evidence committed; C16 explicit source order and read-only resolution on exact durable snapshot references. C15 metadata CI/merge and C16 acceptance pending.",
+  "next_task": "C17",
+  "next_command": "npm run plan -- show C17",
+  "continuation": "C16 compile error fixed, five source CI pass, evidence registered. C17 candidate committed separately; C16 metadata CI/merge and C17 acceptance pending.",
   "blockers": [
-    "C15 metadata CI and merge pending",
-    "C16 exact-head CI and evidence pending",
-    "C19/C27 private identity and C28 hardware pending"
+    "C16 metadata CI/merge pending",
+    "C17 exact-head CI/evidence pending",
+    "C19/C27/C28 pending"
   ],
   "changed_paths": [
-    "internal/inventory/resolve.go",
-    "cmd/privattice/resolve.go",
-    "cmd/privattice/main.go",
-    "scripts/serve-web.mjs",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/main.tsx",
-    "scripts/verify-engine-tests.mjs",
-    "tests/conflict_test.go",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/browser/workspace.spec.ts",
-    "tests/fixtures/privattice/C16/manifest.json",
-    "docs/engineering/SOURCE_PRECEDENCE.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C16/commit-conflicting.json",
-    "tests/fixtures/privattice/C16/commit-missing-provenance.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C16.json"
   ]
 }
