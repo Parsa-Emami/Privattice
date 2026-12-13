@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "95dc58a9ca3754351a7202806390af46e4823ea4",
-  "scope": "C08 normalization and C07 review hardening; exact-head acceptance pending",
+  "base_commit": "e756f5f38ca5107c2b9f876ee1e9f0287ed2f373",
+  "scope": "C08 source-bound verification; C07 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -10,7 +10,8 @@
     "C04",
     "C05",
     "C06",
-    "C07"
+    "C07",
+    "C08"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -28,36 +29,22 @@
     "npm run test:clone",
     "npm run package:web"
   ],
-  "validation_results": "docs/evidence/C07.json",
-  "final_source_identity": "sha256:9d888440d1b00a4d17d11d71c34e91cf5175cdfc6b494ca0095f0de4d3c964bd",
+  "validation_results": "docs/evidence/C08.json",
+  "final_source_identity": "sha256:baef91f48a60a8a851c30ef02d2288aa0074f517a3ba1835cd20b900da5e6dc3",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C08",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C05/C06 merged; C07 verified evidence committed. C08 normalized view retains original authority and exact reference hash; parser review hardening and tests added. No core readiness.",
+  "next_task": "C09",
+  "next_command": "npm run plan -- show C09",
+  "continuation": "C07 merged to main; C08 passes all five CI, proof committed. C09 dependency verified. C08 evidence commit CI and merge pending.",
   "blockers": [
-    "C08 exact-head CI and source-bound evidence pending",
-    "C07 final evidence merge pending"
+    "C08 evidence commit CI pending",
+    "C09 implementation/acceptance pending"
   ],
   "changed_paths": [
-    "internal/inventory/normalize.go",
-    "internal/contracts/domain.go",
-    "internal/importer/parser.go",
-    "internal/storage/adapter.go",
-    "cmd/privattice/main.go",
-    "contracts/result.schema.json",
-    "contracts/storage-result.schema.json",
-    "apps/web/src/main.tsx",
-    "scripts/verify-engine-tests.mjs",
-    "tests/browser/workspace.spec.ts",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/identity_test.go",
-    "tests/fixtures/privattice/C08/manifest.json",
-    "tests/fixtures/privattice/C08/commit-positive.json",
-    "tests/fixtures/privattice/C08/commit-tenant-mismatch.json",
-    "tests/fixtures/privattice/C08/expected-rebuild.json",
-    "docs/engineering/INVENTORY_NORMALIZATION.md",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C08.json"
   ]
 }
