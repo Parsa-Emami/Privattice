@@ -1,8 +1,16 @@
 import {test,expect} from '@playwright/test';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createServer} from 'node:net';
+import {startLocal} from '../../../scripts/start-local.mjs';
+async function freePort(excluded:Set<number>):Promise<number>{const server=createServer();await new Promise<void>((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});const a=server.address();if(!a||typeof a==='string')throw new Error('No port');const port=a.port;await new Promise<void>((ok,fail)=>server.close(e=>e?fail(e):ok()));if(excluded.has(port))return freePort(excluded);excluded.add(port);return port;}
 test('C20 inventory history persists successful import and labels failed attempts separately',async({page})=>{
  test.skip(process.platform!=='linux','Durable Linux runtime required');
- await page.goto('/');
+ test.setTimeout(60000);
+ const dir=await mkdtemp(join(tmpdir(),'privattice-c20-browser-'));let local:Awaited<ReturnType<typeof startLocal>>|undefined;
+ try{const ports=new Set<number>();local=await startLocal({dataDir:join(dir,'data'),webPort:await freePort(ports),enginePort:await freePort(ports),stdio:'ignore'});
+ await page.goto(local.webAddress);
  await expect(page.getByLabel('Engine status')).toContainText('Engine ready');
  const panel=page.getByRole('region',{name:'Inventory and import history'});
  const source=JSON.parse(await readFile(new URL('../../../tests/fixtures/privattice/C20/commit-positive.json',import.meta.url),'utf8')).snapshot;
@@ -31,4 +39,5 @@ test('C20 inventory history persists successful import and labels failed attempt
  await panel.getByRole('button',{name:'Load import history'}).click();
  await expect(panel).toContainText('snapshot-c20-browser');
  await expect(panel).toContainText('No unsuccessful attempts in this tab');
+ }finally{await local?.stop();await rm(dir,{recursive:true,force:true});}
 });
