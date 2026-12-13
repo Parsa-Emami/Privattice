@@ -67,8 +67,7 @@ jobs:
             echo "result=verification-error" >> "$GITHUB_OUTPUT"
             exit "$code"
           fi
-      - name: Run resource-lock regression tests
-        run: npm test
+      - run: npm run verify:c03-fixtures
       - name: Download and verify official Go release
         shell: bash
         run: |
@@ -80,6 +79,14 @@ jobs:
           echo "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779  $RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.src.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/privattice-resource-artifacts/go1.27.5.linux-amd64.tar.gz" -C "$RUNNER_TEMP/privattice-go"
           echo "$RUNNER_TEMP/privattice-go/go/bin" >> "$GITHUB_PATH"
+      - name: Prepare C03 web and Go engine for smoke tests
+        run: npm run setup -- --skip-install
+      - name: Verify C03 bootstrap outputs
+        run: npm run doctor
+      - name: Run C03 Go engine tests
+        run: npm run test:engine
+      - name: Run resource-lock regression tests
+        run: npm test
       - name: Download and verify official Node.js release archive
         shell: bash
         run: |

@@ -1,43 +1,46 @@
 # Resource lock and reproducible source builds
 
-C02 pins the web/runtime toolchain and records source-build routes. It does not claim that the Go product engine exists yet; engine implementation starts at C03.
+C02 pins the web/runtime toolchain and records source-build routes. C03 introduces the local Go health engine using only the Go standard library; it does not add external Go modules, providers or container images.
 
 ## Current pins
 
 | Component | Exact pin | Role | License |
 |---|---:|---|---|
-| Node.js | Exact version in toolchain-lock.json | Current web shell and CI; Node 24 LTS line | MIT |
+| Node.js | Exact version in toolchain-lock.json | Web shell and local supervisor; Node 24 LTS line | MIT |
 | npm | Exact bundled version in toolchain-lock.json | Package manager | Artistic-2.0 |
-| Go | 1.27.5 | Pinned compiler for the planned engine | BSD-3-Clause |
+| Go | 1.27.5 | Local engine compiler | BSD-3-Clause |
 | Go bootstrap | 1.26.12 | Only needed to build Go 1.27.5 from source | BSD-3-Clause |
 | TypeScript | 7.0.2 | Web type checking | Apache-2.0 |
 | Vite | 8.3.4 | Web build | MIT |
 
-The exact binary/source URLs and SHA-256 values are in toolchain-lock.json. The npm package-lock contains exact transitive versions, registry URLs, SHA-512 integrity values and license metadata for all 70 locked packages.
+The exact binary/source URLs and SHA-256 values are in toolchain-lock.json. The npm package-lock contains exact transitive versions, registry URLs, SHA-512 integrity values and license metadata for all 70 locked packages. C03's Go module has no external requirements; go.mod and the intentionally empty go.sum record that boundary.
 
-## Reproduce the web build
+## Reproduce the local setup
 
-Use the exact Node.js version in .nvmrc and its bundled npm:
+Use the exact Node.js/npm and Go versions in .nvmrc, package.json and .go-version:
 
-```sh
+@@FENCE@@sh
 npm ci --ignore-scripts
+npm run setup -- --skip-install
 npm run verify:resources
-npm run build
+npm run verify:c03-fixtures
+go mod verify
+go test ./...
 npm test
-```
+@@FENCE@@
 
-The web shell does not execute the Go engine. Go is pinned now so the upcoming engine work uses a reproducible compiler from its first implementation.
+npm run setup builds the web workspace and cmd/privattice into ignored dist/engine output. npm start supervises the Go process and Node web server. No external provider is required. The engine currently implements health metadata only; domain execution and durable storage are future tasks.
 
 ## Verify official Linux artifacts
 
-CI reads Go and Node.js versions, URLs and SHA-256 values from the resource lock. It downloads and verifies both binary and source archives, extracts Go, then probes:
+CI reads Go and Node.js versions, URLs and SHA-256 values from this resource lock. It downloads and verifies both binary and source archives, extracts Go, then probes:
 
-```sh
+@@FENCE@@sh
 node --version
 npm --version
 go version
 node scripts/verify-resources.mjs --probe --artifacts-dir <artifact-directory>
-```
+@@FENCE@@
 
 The resource validator also checks package-lock consistency, all npm SHA-512 values and SPDX identifiers, C01/C02 fixture hashes, source URLs, source-build instructions and the explicit absence of mandatory external providers/images/grammars/rulesets/datasets.
 
@@ -45,7 +48,7 @@ The resource validator also checks package-lock consistency, all npm SHA-512 val
 
 The upstream source-build rule requires a bootstrap Go compiler at least 1.24.6 and earlier than 1.27. C02 pins Go 1.26.12 as the bootstrap compiler.
 
-```sh
+@@FENCE@@sh
 curl --fail --location --output go1.26.12.linux-amd64.tar.gz https://go.dev/dl/go1.26.12.linux-amd64.tar.gz
 echo '625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  go1.26.12.linux-amd64.tar.gz' | sha256sum --check
 mkdir -p /opt
@@ -56,7 +59,7 @@ echo '72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779  go1.27.5
 tar -xzf go1.27.5.src.tar.gz
 cd go
 GOROOT_BOOTSTRAP=/opt/go ./src/make.bash
-```
+@@FENCE@@
 
 Official source-build documentation: https://go.dev/doc/install/source
 
@@ -80,6 +83,5 @@ Advisory: https://nodejs.org/en/blog/vulnerability/december-2026-security-releas
 - No mandatory container image.
 - No downloaded grammar, rule pack or dataset.
 - The optional report importer is not selected and must never become a required core dependency.
-- No Go module dependency is introduced before the engine exists; later modules must be pinned in go.mod/go.sum and checked with go mod verify.
-
-The 2 vCPU / 2048 MiB RAM / 10 GiB free-disk target remains unmeasured and must be verified at C28. Full product support and restart/restore are not certified by C02.
+- C03 introduces no third-party Go module.
+- The 2 vCPU / 2048 MiB RAM / 10 GiB free-disk target remains unmeasured and must be verified at C28. Full product support and restart/restore are not certified by C03.

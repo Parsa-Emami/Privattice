@@ -26,7 +26,7 @@
       "mandatory": true,
       "planned_commit": "C03",
       "evidence_path": "docs/evidence/C03.json",
-      "status": "in_progress"
+      "status": "verified"
     },
     {
       "id": "N04",
@@ -35,7 +35,7 @@
       "mandatory": true,
       "planned_commit": "C04",
       "evidence_path": "docs/evidence/C04.json",
-      "status": "unimplemented"
+      "status": "in_progress"
     },
     {
       "id": "N05",

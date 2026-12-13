@@ -6,10 +6,47 @@ import { validateRuntimeConfig } from '../apps/web/src/lib/runtime-config.mjs';
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
-export function createWebServer({ root, config, projectId }) {
+const engineRoutes = new Map([
+  ['/api/engine/v1/health', '/healthz'],
+  ['/api/engine/v1/meta', '/api/v1/meta'],
+]);
+
+function checkedEngineUrl(value) {
+  if (!value) return null;
+  const url = new URL(value);
+  const hostname = url.hostname.replace(/^\[|\]$/g, '');
+  if (url.protocol !== 'http:' || !['127.0.0.1', '::1'].includes(hostname) || !url.port || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('Engine upstream must be an explicit HTTP loopback origin.');
+  }
+  return url.origin;
+}
+
+export function createWebServer({ root, config, projectId, engineUrl = null }) {
   const valid = validateRuntimeConfig(config, projectId);
+  const engineBase = checkedEngineUrl(engineUrl);
   const publicRoot = resolve(root);
   const within = path => { const diff = relative(publicRoot, path); return diff !== '..' && !diff.startsWith('../') && !isAbsolute(diff); };
+  const send = (req, res, status, body, type = 'application/json; charset=utf-8') => {
+    const bytes = Buffer.isBuffer(body) ? body : Buffer.from(body);
+    res.writeHead(status, { 'Content-Type': type, 'Content-Length': bytes.length });
+    res.end(req.method === 'HEAD' ? undefined : bytes);
+  };
+  const engineRequest = async (req, res, upstreamPath) => {
+    try {
+      const response = await fetch(engineBase + upstreamPath, {
+        method: req.method,
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error',
+        headers: { accept: 'application/json' },
+        signal: AbortSignal.timeout(1500),
+      });
+      const body = Buffer.from(await response.arrayBuffer());
+      send(req, res, response.status, body);
+    } catch {
+      send(req, res, 503, '{"error":"engine_unavailable"}');
+    }
+  };
   return http.createServer({ requestTimeout: 15000, headersTimeout: 10000, keepAliveTimeout: 5000, maxHeaderSize: 16384 }, async (req, res) => {
     res.setHeader('Content-Security-Policy', csp);
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -17,35 +54,49 @@ export function createWebServer({ root, config, projectId }) {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Cache-Control', 'no-store');
-    const send = (status, body, type = 'application/json; charset=utf-8') => {
-      res.writeHead(status, { 'Content-Type': type, 'Content-Length': Buffer.byteLength(body) });
-      res.end(req.method === 'HEAD' ? undefined : body);
-    };
     const localAuthority = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?$/i.exec(req.headers.host ?? '');
-    if (!localAuthority || (localAuthority[1] && (Number(localAuthority[1]) < 1 || Number(localAuthority[1]) > 65535))) { send(403, '{"error":"invalid_host"}'); return; }
-    if (!['GET', 'HEAD'].includes(req.method ?? '')) { res.setHeader('Allow', 'GET, HEAD'); send(405, '{"error":"method_not_allowed"}'); return; }
+    if (!localAuthority || (localAuthority[1] && (Number(localAuthority[1]) < 1 || Number(localAuthority[1]) > 65535))) { send(req, res, 403, '{"error":"invalid_host"}'); return; }
+    if (!['GET', 'HEAD'].includes(req.method ?? '')) { res.setHeader('Allow', 'GET, HEAD'); send(req, res, 405, '{"error":"method_not_allowed"}'); return; }
     let path;
     try {
       path = decodeURIComponent((req.url ?? '/').split('?')[0]);
       if (!path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').some(part => part.startsWith('.'))) throw new Error();
-    } catch { send(400, '{"error":"invalid_path"}'); return; }
-    if (path === '/healthz') { send(200, '{"status":"ok","scope":"web-shell"}'); return; }
+    } catch { send(req, res, 400, '{"error":"invalid_path"}'); return; }
+    if (path === '/healthz') { send(req, res, 200, '{"status":"ok","scope":"web-shell"}'); return; }
     if (path === '/readyz') {
-      try { await stat(resolve(publicRoot, 'index.html')); send(200, '{"status":"ready","scope":"web-shell","engineReady":false}'); }
-      catch { send(503, '{"status":"not_ready","scope":"web-shell"}'); }
+      try {
+        await stat(resolve(publicRoot, 'index.html'));
+        if (!engineBase) { send(req, res, 200, '{"status":"ready","scope":"web-shell","engineReady":false}'); return; }
+        const response = await fetch(engineBase + '/readyz', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1500) });
+        if (!response.ok) { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); return; }
+        const meta = await response.json();
+        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 1 || meta.capabilities[0] !== 'health' || meta?.domainReady !== false) {
+          send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}');
+          return;
+        }
+        send(req, res, 200, JSON.stringify({ status: 'ready', scope: 'web-and-engine', engineReady: true, engineVersion: meta.version }));
+      } catch { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); }
       return;
     }
-    if (path === '/api' || path.startsWith('/api/')) { send(503, '{"error":"engine_not_integrated"}'); return; }
-    if (path === '/runtime-config.json') { send(200, JSON.stringify(valid)); return; }
+    if (path === '/runtime-config.json') { send(req, res, 200, JSON.stringify(valid)); return; }
+    if (engineRoutes.has(path)) {
+      if (!engineBase) { send(req, res, 503, '{"error":"engine_not_integrated"}'); return; }
+      await engineRequest(req, res, engineRoutes.get(path));
+      return;
+    }
+    if (path === '/api' || path.startsWith('/api/')) {
+      send(req, res, engineBase ? 404 : 503, engineBase ? '{"error":"route_not_implemented"}' : '{"error":"engine_not_integrated"}');
+      return;
+    }
     const asset = path.startsWith('/assets/');
-    if (!(asset || ['/', '/index.html', '/icon.svg', '/manifest.webmanifest', '/robots.txt'].includes(path))) { send(404, '{"error":"not_found"}'); return; }
+    if (!(asset || ['/', '/index.html', '/icon.svg', '/manifest.webmanifest', '/robots.txt'].includes(path))) { send(req, res, 404, '{"error":"not_found"}'); return; }
     try {
       const filename = await realpath(resolve(publicRoot, '.' + (path === '/' ? '/index.html' : path)));
-      if (!within(filename) || !(await stat(filename)).isFile()) { send(404, '{"error":"not_found"}'); return; }
+      if (!within(filename) || !(await stat(filename)).isFile()) { send(req, res, 404, '{"error":"not_found"}'); return; }
       const bytes = await readFile(filename);
       res.writeHead(200, { 'Content-Type': types[extname(filename)] ?? 'application/octet-stream', 'Content-Length': bytes.length, 'Cache-Control': asset ? 'public, max-age=31536000, immutable' : 'no-store' });
       res.end(req.method === 'HEAD' ? undefined : bytes);
-    } catch { send(404, '{"error":"not_found"}'); }
+    } catch { send(req, res, 404, '{"error":"not_found"}'); }
   });
 }
 
@@ -54,7 +105,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const options = { host: '127.0.0.1', port: '4173', root: 'dist/web', config: 'ops/web/runtime-config.json' };
   for (let i = 0; i < args.length; i += 2) {
     const key = args[i].slice(2);
-    if (!args[i].startsWith('--') || !Object.hasOwn(options, key) || !args[i + 1]) throw new Error('Usage: node scripts/serve-web.mjs [--host 127.0.0.1] [--port 4173] [--root dist/web] [--config path]');
+    if (!args[i].startsWith('--') || !Object.hasOwn(options, key) || !args[i + 1]) throw new Error('Usage: node scripts/serve-web.mjs [--host 127.0.0.1] [--port 4173] [--root dist/web] [--config ops/web/runtime-config.json]');
     options[key] = args[i + 1];
   }
   if (!['127.0.0.1', '::1'].includes(options.host)) throw new Error('Bind to loopback and use the documented TLS proxy.');
