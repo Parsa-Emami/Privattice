@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "4e22fe5a5de4b8bab757f386c45fd7780cd30c70",
-  "scope": "C18 semantic diff candidate",
+  "base_commit": "8029b41b4e65d860da9e692a72e334e3fe59f553",
+  "scope": "C18 implementation with verified C17 dependency",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -19,7 +19,8 @@
     "C13",
     "C14",
     "C15",
-    "C16"
+    "C16",
+    "C17"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -36,17 +37,17 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C16.json",
-  "final_source_identity": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
+  "validation_results": "docs/evidence/C17.json",
+  "final_source_identity": "sha256:a85b8f5c2133fba8f871cd9b91a9d3da867641d2fad195da930483981361f404",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C17",
+  "next_task": "C18",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C16 merged; C17 fixture license fixed; C18 independent candidate committed against existing durable inventory contract. Verify C17 before C18 acceptance.",
+  "continuation": "C17 source verified and evidence integrated; C18 implementation committed. Sequential metadata CI/merge and C18 acceptance pending.",
   "blockers": [
-    "C17 exact-head CI/evidence pending",
+    "C17 metadata CI/merge pending",
     "C18 exact-head CI/evidence pending",
-    "C19/C27 private identity and C28 hardware pending"
+    "C19/C27/C28 pending"
   ],
   "changed_paths": [
     "internal/inventory/diff.go",
