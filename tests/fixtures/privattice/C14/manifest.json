@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.graph.budget.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "snapshot-branching",
+      "path": "tests/fixtures/privattice/C14/snapshot-branching.json",
+      "role": "adversarial-input",
+      "description": "Small valid three-branch graph used with max_paths=1 to prove explicit truncation.",
+      "sha256": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C13/snapshot-branching.json"
+    }
+  ],
+  "limits": {
+    "max_depth": 6,
+    "max_paths": 100,
+    "max_expanded_vertices": 10000,
+    "max_examined_edges": 50000,
+    "deadline_ms": 2000,
+    "max_reported_cycle_edges": 256
+  },
+  "negative_scenarios": [
+    "active cancellation at deterministic checkpoint",
+    "expired deadline",
+    "high degree",
+    "exact budget boundary",
+    "cycle evidence cap",
+    "reordered dense inventory"
+  ],
+  "generated_scenarios": [
+    {
+      "fanout": 512,
+      "grants": 1,
+      "effect": "allow",
+      "max_expanded_vertices": 8,
+      "expected": "EXPANSION_LIMIT",
+      "expected_paths": 7
+    },
+    {
+      "fanout": 512,
+      "grants": 1,
+      "effect": "allow",
+      "expected": "PATH_LIMIT"
+    },
+    {
+      "fanout": 100,
+      "grants": 1,
+      "effect": "allow",
+      "expected": "complete",
+      "expected_paths": 100
+    },
+    {
+      "fanout": 100,
+      "grants": 600,
+      "effect": "deny",
+      "expected": "EDGE_LIMIT",
+      "examined_edges": 50000
+    }
+  ]
+}

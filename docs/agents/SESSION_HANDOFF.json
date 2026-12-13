@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "6ac73751d8bf4a950ef6671e5fd3f62f8416c600",
-  "scope": "C13 source-bound acceptance recovery",
+  "base_commit": "a6d944711e74cfeba51f7073617d8a02ed36fcbb",
+  "scope": "C14 exact-source evidence; C13 dependency evidence integrated",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -16,7 +16,8 @@
     "C10",
     "C11",
     "C12",
-    "C13"
+    "C13",
+    "C14"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -33,16 +34,16 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C13.json",
-  "final_source_identity": "sha256:652e42cb2e6224554ae7aa716c47808d27830b7d19468ae0229bb8d08f9fb309",
+  "validation_results": "docs/evidence/C14.json",
+  "final_source_identity": "sha256:0f683c267bd0f2f3ea941cbff7a8af77ed46781df6f56441e58d709fb8ae08a0",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C14",
-  "next_command": "npm run plan -- show C14",
-  "continuation": "C12 merged, C13 source CI verified; register exact proof and rerun metadata CI.",
+  "next_task": "C15",
+  "next_command": "npm run plan -- show C15",
+  "continuation": "C13 evidence re-registered; C14 five CI pass and F08 verified; dependency evidence integrated. Both metadata CI and sequential merge pending.",
   "blockers": [
-    "C13 metadata CI pending",
-    "C14 acceptance pending",
+    "C13/C14 metadata CI and merge pending",
+    "C15 acceptance pending",
     "C19/C27 pending"
   ],
   "changed_paths": [
@@ -50,6 +51,7 @@
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C13.json"
+    "docs/evidence/C13.json",
+    "docs/evidence/C14.json"
   ]
 }

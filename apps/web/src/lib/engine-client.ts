@@ -162,10 +162,10 @@ export async function buildProjection(apiBasePath: string, commit: SnapshotCommi
 }
 
 export type PotentialPath = {entity_ids:string[];relationship_ids:string[];permission:string;confidence:number;provenance_record_refs:string[]};
-export type PathQueryResult = {status:'complete'|'partial';claim:'potential_access_path';authoritative_access_decision:false;truncated:boolean;truncation_reason?:string;paths:PotentialPath[];expanded_vertices:number;examined_edges:number};
-export async function queryPaths(apiBasePath:string,projection:ProjectionSummary,source:string,target:string,maxDepth:number,maxPaths:number,signal?:AbortSignal):Promise<PathQueryResult>{
+export type PathQueryResult = {status:'complete'|'partial';claim:'potential_access_path';authoritative_access_decision:false;truncated:boolean;truncation_reason?:string;paths:PotentialPath[];expanded_vertices:number;examined_edges:number;cycle_report_truncated:boolean};
+export async function queryPaths(apiBasePath:string,projection:ProjectionSummary,source:string,target:string,maxDepth:number,maxPaths:number,signal?:AbortSignal,maxExpanded=10000,deadlineMS=2000):Promise<PathQueryResult>{
   if(apiBasePath!=='/api')throw new Error('Only the same-origin engine API is supported.');
-  const response=await fetch(apiBasePath+'/engine/v1/graph/paths',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,query:{source_entity_id:source,target_entity_id:target,max_depth:maxDepth,max_paths:maxPaths,max_expanded_vertices:10000,deadline_ms:2000}})});
+  const response=await fetch(apiBasePath+'/engine/v1/graph/paths',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal,headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({schema_version:1,tenant_id:projection.tenant_id,snapshot_id:projection.snapshot_id,snapshot_sha256:projection.snapshot_sha256,edge_set_hash:projection.edge_set_hash,query:{source_entity_id:source,target_entity_id:target,max_depth:maxDepth,max_paths:maxPaths,max_expanded_vertices:maxExpanded,deadline_ms:deadlineMS}})});
   const payload:unknown=await response.json();
   if(!response.ok)throw new Error(isRecord(payload)&&typeof payload.error==='string'?payload.error:'Path query failed.');
   if(!isRecord(payload)||payload.schema_version!==1||!isRecord(payload.result))throw new Error('Unsupported path result.');
@@ -174,7 +174,7 @@ export async function queryPaths(apiBasePath:string,projection:ProjectionSummary
   if(v.schema_version!==1||v.snapshot_id!==projection.snapshot_id||v.tenant_id!==projection.tenant_id||v.snapshot_revision!==projection.snapshot_revision||v.snapshot_sha256!==projection.snapshot_sha256||v.edge_set_hash!==projection.edge_set_hash||
     (v.status!=='complete'&&v.status!=='partial')||v.status!==payload.status||v.claim!=='potential_access_path'||v.authoritative_access_decision!==false||
     v.truncated!==(v.status==='partial')||(v.truncated&&typeof v.truncation_reason!=='string')||!Array.isArray(v.paths)||v.paths.length>maxPaths||
-    typeof v.expanded_vertices!=='number'||!Number.isSafeInteger(v.expanded_vertices)||v.expanded_vertices<0||v.expanded_vertices>10000||
+    typeof v.expanded_vertices!=='number'||!Number.isSafeInteger(v.expanded_vertices)||v.expanded_vertices<0||v.expanded_vertices>maxExpanded||typeof v.cycle_report_truncated!=='boolean'||
     typeof v.examined_edges!=='number'||!Number.isSafeInteger(v.examined_edges)||v.examined_edges<0||v.examined_edges>50000||
     !v.paths.every(x=>isRecord(x)&&Array.isArray(x.relationship_ids)&&x.relationship_ids.length>=1&&x.relationship_ids.length<=maxDepth&&strings(x.relationship_ids,x.relationship_ids.length)&&strings(x.entity_ids,x.relationship_ids.length+1)&&strings(x.provenance_record_refs,x.relationship_ids.length)&&typeof x.permission==='string'&&typeof x.confidence==='number'&&Number.isFinite(x.confidence)&&x.confidence>=0&&x.confidence<=1))throw new Error('Invalid path result.');
   return v as PathQueryResult;

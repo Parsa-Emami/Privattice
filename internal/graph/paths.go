@@ -2,7 +2,6 @@ package graph
 
 import (
 	"context"
-	"errors"
 	"sort"
 	"time"
 
@@ -46,6 +45,7 @@ type PathResult struct {
 	EdgeSetHash string `json:"edge_set_hash"`
 	Paths []AccessPath `json:"paths"`
 	CycleEdgesIgnored []string `json:"cycle_edges_ignored_for_revisit"`
+	CycleReportTruncated bool `json:"cycle_report_truncated"`
 	ExpandedVertices int `json:"expanded_vertices"`
 	ExaminedEdges int `json:"examined_edges"`
 }
@@ -76,49 +76,43 @@ func Enumerate(ctx context.Context,stored inventory.StoredSnapshot,expectedEdgeH
 	edges:=make(map[string]*contracts.Relationship,len(stored.Snapshot.Relationships))
 	for i:=range stored.Snapshot.Relationships{if ctx.Err()!=nil{return PathResult{},interrupted(ctx)};e:=&stored.Snapshot.Relationships[i];edges[e.ID]=e}
 	out:=PathResult{SchemaVersion:1,Status:"complete",Claim:"potential_access_path",SnapshotID:s.SnapshotID,TenantID:s.TenantID,SnapshotRevision:s.SnapshotRevision,SnapshotSHA256:s.SnapshotSHA256,EdgeSetHash:s.EdgeSetHash,Paths:make([]AccessPath,0),CycleEdgesIgnored:make([]string,0)}
+	return enumeratePrepared(ctx,p,edges,start,target,q,out),nil
+}
+
+func enumeratePrepared(ctx context.Context,p *Projection,edges map[string]*contracts.Relationship,start,target int,q PathQuery,out PathResult) PathResult {
 	visited:=make([]bool,len(p.vertices));visited[start]=true
 	entityPath:=[]string{q.SourceEntityID}
 	edgePath:=make([]string,0,q.MaxDepth)
 	refs:=make([]string,0,q.MaxDepth)
-	cycles:=make(map[string]bool)
-	stop:=false
-	partial:=func(reason string,halt bool){out.Status="partial";out.Truncated=true;if out.TruncationReason==""||halt{out.TruncationReason=reason};if halt{stop=true}}
-	check:=func()bool{
-		if ctx.Err()!=nil{reason:="CANCELLED";if errors.Is(ctx.Err(),context.DeadlineExceeded){reason="DEADLINE_EXCEEDED"};partial(reason,true)}
-		return !stop
-	}
+	b:=newTraversalBudget(ctx,q,&out)
 	var walk func(int,float64)
 	walk=func(v int,confidence float64){
-		if !check(){return}
-		if out.ExpandedVertices>=q.MaxExpandedVertices{partial("EXPANSION_LIMIT",true);return}
-		out.ExpandedVertices++
+		if !b.expand(){return}
 		for _,arc:=range p.arcs[p.offsets[v]:p.offsets[v+1]]{
-			if !check(){return}
-			if out.ExaminedEdges>=MaxExaminedEdges{partial("EDGE_LIMIT",true);return}
-			out.ExaminedEdges++
+			if !b.examine(){return}
 			e:=edges[arc.RelationshipID]
-			if e==nil{partial("PROVENANCE_UNAVAILABLE",true);return}
+			if e==nil{b.partial("PROVENANCE_UNAVAILABLE",true);return}
 			next:=int(arc.Target)
 			if e.Kind=="grants"&&(e.Effect!="allow"||next!=target){continue}
-			if visited[next]{cycles[e.ID]=true;continue}
-			if len(edgePath)>=q.MaxDepth{partial("DEPTH_LIMIT",false);continue}
+			if visited[next]{b.cycle(e.ID);continue}
+			if !b.depth(len(edgePath)){continue}
 			nextConfidence:=min(confidence,e.Confidence.Score)
 			entityPath=append(entityPath,p.vertices[next]);edgePath=append(edgePath,e.ID);refs=append(refs,e.Provenance.RecordRef)
 			if next==target{
 				// Report PATH_LIMIT only when another valid path actually exists.
-				if len(out.Paths)>=q.MaxPaths{partial("PATH_LIMIT",true)}else{
+				if b.path(){
 					out.Paths=append(out.Paths,AccessPath{append([]string(nil),entityPath...),append([]string(nil),edgePath...),*e.Permission,nextConfidence,append([]string(nil),refs...)})
 				}
 			}else{
 				visited[next]=true;walk(next,nextConfidence);visited[next]=false
 			}
 			entityPath=entityPath[:len(entityPath)-1];edgePath=edgePath[:len(edgePath)-1];refs=refs[:len(refs)-1]
-			if stop{return}
+			if b.stopped{return}
 		}
 	}
 	walk(start,1)
-	check()
-	for id:=range cycles{out.CycleEdgesIgnored=append(out.CycleEdgesIgnored,id)}
+	b.check()
+	for id:=range b.cycles{out.CycleEdgesIgnored=append(out.CycleEdgesIgnored,id)}
 	sort.Strings(out.CycleEdgesIgnored)
-	return out,nil
+	return out
 }

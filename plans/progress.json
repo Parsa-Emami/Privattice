@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "BOUNDED_PATHS_VERIFIED_LOCAL_DEMO",
+  "readiness": "GRAPH_BUDGETS_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -123,10 +123,12 @@
     },
     {
       "id": "C14",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C14.json"
+      ],
+      "source_identity": "sha256:0f683c267bd0f2f3ea941cbff7a8af77ed46781df6f56441e58d709fb8ae08a0",
+      "notes": "VERIFIED F08 on a6d94471: five workflows, 58 Node, 4 browser, Go race, high-degree/edge/expansion/exact boundaries and active engine cancellation. Transport disconnect proof remains a separately documented limitation."
     },
     {
       "id": "C15",

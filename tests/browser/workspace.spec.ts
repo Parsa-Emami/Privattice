@@ -42,6 +42,9 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(panel).toContainText('Complete bounded search · 1 potential paths');
   await expect(panel).toContainText('principal:alice → group:finance → resource:payroll');
   await expect(panel).toContainText('Confidence: 0.98');
+  await panel.getByLabel('Maximum expansions').fill('1');
+  await panel.getByRole('button',{name:'Find potential paths'}).click();
+  await expect(panel).toContainText('Partial result — EXPANSION_LIMIT');
   await page.getByRole('button', { name: 'Clear preview' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
   await page.getByLabel('Choose JSON file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{') });
@@ -52,7 +55,7 @@ test('workspace, local snapshot validation, navigation and roadmap filters work'
   await expect(page.locator('.tasks')).toContainText('C40');
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(nonGetRequests).toHaveLength(5);
+  expect(nonGetRequests).toHaveLength(6);
   expect(new URL(nonGetRequests[4]).pathname).toBe('/api/engine/v1/graph/paths');
   expect(new URL(nonGetRequests[3]).pathname).toBe('/api/engine/v1/graph/rebuild');
   expect(new URL(nonGetRequests[2]).pathname).toBe('/api/engine/v1/graph/projection');

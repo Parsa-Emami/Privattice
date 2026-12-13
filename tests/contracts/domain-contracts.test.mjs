@@ -336,3 +336,22 @@ linuxOnly('C13 real local path endpoint returns deterministic bounded potential 
   assert.equal((await post('paths',{...request,edge_set_hash:'sha256:'+'a'.repeat(64)})).status,409);
   assert.equal((await post('paths',{...request,query:{...request.query,max_depth:7}})).status,422);
 });
+
+linuxOnly('C14 real endpoint enforces expansion limit on 512-degree inventory', async () => {
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C14/snapshot-branching.json'),'utf8'));
+  const [member,grant]=snapshot.relationships;
+  snapshot.snapshot_id='snapshot-c14-http';
+  snapshot.relationships=[...Array.from({length:512},(_,i)=>({...member,id:'membership:stress-'+String(i).padStart(5,'0')})),grant];
+  const commit=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c14-http',snapshot}));
+  assert.equal(commit.status,200);
+  const receipt=(await commit.json()).result;
+  const base={schema_version:1,tenant_id:snapshot.tenant_id,snapshot_id:snapshot.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const post=(path,body)=>fetch(instance.webAddress+'/api/engine/v1/graph/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const projection=await post('projection',base);assert.equal(projection.status,200);
+  const summary=(await projection.json()).result;assert.equal(summary.max_out_degree,512);
+  const request={...base,edge_set_hash:summary.edge_set_hash,query:{source_entity_id:'principal:brancher',target_entity_id:'resource:branch-target',max_depth:6,max_paths:100,max_expanded_vertices:8,deadline_ms:2000}};
+  const response=await post('paths',request);assert.equal(response.status,200);
+  const result=(await response.json()).result;
+  assert.equal(result.truncation_reason,'EXPANSION_LIMIT');assert.equal(result.expanded_vertices,8);assert.equal(result.paths.length,7);
+  assert.equal(result.cycle_report_truncated,false);assert.equal(result.authoritative_access_decision,false);
+});
