@@ -74,6 +74,7 @@
     "tests/fixtures/privattice/C19/snapshot-branching.json",
     "docs/security/LOCAL_PRIVATE_OWNER.md",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "docs/agents/SESSION_HANDOFF.json",
+    "tests/browser/private-owner.spec.ts"
   ]
 }

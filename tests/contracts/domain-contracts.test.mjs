@@ -454,6 +454,19 @@ linuxOnly('C19 private engine and web proxy reject unauthorized access and prese
   assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,tenant_id:'tenant:other'},token)).status,403);
   assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,query:{...q.query,max_depth:7}},token)).status,422);
   const partial=(await (await post(local.webAddress,prefix+'/graph/paths',{...q,query:{...q.query,max_expanded_vertices:1}},token)).json()).result;assert.equal(partial.truncation_reason,'EXPANSION_LIMIT');
+  // Equivalent reordered source yields identical path and ranking evidence.
+  const reordered=structuredClone(request);reordered.request_id='c19-reorder';reordered.snapshot.snapshot_id='snapshot-c19-reordered';reordered.snapshot.entities.reverse();reordered.snapshot.relationships.reverse();
+  const save=async req=>{const response=await post(local.webAddress,prefix+'/snapshots',req,token);assert.equal(response.status,200);return (await response.json()).result;};
+  const pathsFor=async (receipt,query)=>{const scope={schema_version:1,tenant_id:receipt.tenant_id,snapshot_id:receipt.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};const p=await post(local.webAddress,prefix+'/graph/projection',scope,token);assert.equal(p.status,200);const projection=(await p.json()).result;const response=await post(local.webAddress,prefix+'/graph/paths',{...scope,edge_set_hash:projection.edge_set_hash,query},token);assert.equal(response.status,200);return (await response.json()).result;};
+  const reorderResult=await pathsFor(await save(reordered),q.query);assert.deepEqual(reorderResult.paths,found.paths);assert.deepEqual(reorderResult.ranking,found.ranking);
+  const changedSnapshot=structuredClone(request);changedSnapshot.request_id='c19-changed-grant';changedSnapshot.snapshot.snapshot_id='snapshot-c19-changed-grant';changedSnapshot.snapshot.relationships[1].effect='deny';
+  const denied=await pathsFor(await save(changedSnapshot),q.query);assert.equal(denied.paths.length,0);assert.notEqual(denied.edge_set_hash,found.edge_set_hash);
+  const cyclic=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C19/snapshot-cycle.json'),'utf8'));
+  const cycle=await pathsFor(await save({schema_version:1,api_version:'v1',request_id:'c19-cycle',snapshot:cyclic}),{...q.query,source_entity_id:'group:cycle-a',target_entity_id:'resource:cycle-report'});
+  assert.equal(cycle.status,'complete');assert.equal(cycle.paths.length,1);assert.equal(cycle.cycle_edges_ignored_for_revisit.length,1);
+  const branching=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C19/snapshot-branching.json'),'utf8'));
+  const branch=await pathsFor(await save({schema_version:1,api_version:'v1',request_id:'c19-branch',snapshot:branching}),{...q.query,source_entity_id:'principal:brancher',target_entity_id:'resource:branch-target',max_paths:1});
+  assert.equal(branch.status,'partial');assert.equal(branch.truncation_reason,'PATH_LIMIT');assert.equal(branch.ranking.coverage,'partial_returned_paths');
   const other=structuredClone(request);other.request_id='c19-cross';other.snapshot.tenant_id='tenant:other';for(const e of [...other.snapshot.entities,...other.snapshot.relationships])e.tenant_id='tenant:other';
   assert.equal((await post(local.webAddress,prefix+'/snapshots',other,token)).status,403);
   const manifest=await readFile(join(dataDir,'manifest.json'));

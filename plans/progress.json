@@ -171,7 +171,7 @@
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Opt-in local-private single-owner credential gate and tenant-scoped repository, private data-root marker, tab-memory credential, real direct/proxy runtime tests. Exact-head CI and C27 security acceptance pending."
+      "notes": "Opt-in local-private single-owner credential gate and tenant-scoped repository, private data-root marker, tab-memory credential, real direct/proxy runtime tests. Exact-head CI and C27 security acceptance pending. Private real browser unlock/lock and authenticated reorder, changed grant, cyclic and branching coverage added."
     },
     {
       "id": "C20",
