@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "PATH_RISK_VERIFIED_LOCAL_DEMO",
+  "readiness": "SOURCE_PRECEDENCE_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -141,10 +141,12 @@
     },
     {
       "id": "C16",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C16.json"
+      ],
+      "source_identity": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
+      "notes": "VERIFIED F10 on a78fe873: all five CI, 60 Node, 4 browser, uncached Go race, actual restart and unchanged source; explicit precedence preserves opposing original evidence."
     },
     {
       "id": "C17",

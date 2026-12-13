@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C16",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Local-demo explicit source order for exact grant scope across immutable same-tenant snapshots; retains original assertion evidence and reason, reproducible after store reopen.",
+  "tested_commit": "a78fe8739ae84e121c053b1dced60d58d4eca5a8",
+  "ci_checkout_commit": "d6a572ed8077c2bf38780737c082e7944c78d768",
+  "source_tree_sha": "a630d0816ca7a71f8d4457acb3f36e3c554c20d9",
+  "source_identity": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C16/manifest.json"
+  },
+  "fixture_hashes": {
+    "conflicting-assertions": "sha256:5c3393bfe8f237cc5747f30e14afc24323ca852c9ebbca9999723a062cae610e",
+    "missing-provenance": "sha256:bc459d702b8e21f0eacb46fcdf5e0279a594672c88ebc398aea7d13e8db3be62"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:710693201ddf4f439dd2818ec1046e6ec80508132dbf4147382bbf07192af8d6",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached race suite passed; required C16 fixture, explicit precedence/restart and malformed/unavailable tests collected",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "60/60 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "4/4 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true; stagedTree=a630d0816ca7a71f8d4457acb3f36e3c554c20d9; durableSnapshotCommit=true; idempotentReplay=true; domainReady=false; coreReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 49086039589,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49086039589"
+    },
+    {
+      "name": "contracts",
+      "run_id": 49086039611,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49086039611"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49086039619,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49086039619"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49086039567,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49086039567"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49086039663,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49086039663"
+    }
+  ],
+  "results": {
+    "explicit_source_order": "PASS reversed precedence changes preferred effect and hash",
+    "same_source_conflict": "PASS unresolved",
+    "evidence": "PASS original source records retained",
+    "restart": "PASS reproducible result and digest",
+    "reordered_references": "PASS",
+    "authority": "PASS unchanged manifest",
+    "negative": "PASS missing/duplicate/unranked source, wrong digest/tenant, malformed provenance, unavailable/closed store, cancellation",
+    "node": "60/60",
+    "browser": "4/4",
+    "race": "PASS",
+    "clone": "PASS"
+  },
+  "limitations": [
+    "Source order is a caller-supplied analytical policy, not effective authorization or authenticated owner policy. No persistent decision ledger, only reproducible read-only result.",
+    "Local-demo; C19/C27 private identity and C28 hardware acceptance pending.",
+    "C14 disconnected transport independent proof pending."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
