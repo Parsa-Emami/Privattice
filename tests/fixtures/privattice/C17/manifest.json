@@ -77,5 +77,6 @@
     "cancel",
     "source unchanged and restart",
     "unknown apply field"
-  ]
+  ],
+  "license": "Apache-2.0"
 }
