@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "e756f5f38ca5107c2b9f876ee1e9f0287ed2f373",
-  "scope": "C08 source-bound verification; C07 merged",
+  "base_commit": "2298f12cb29fe702100160aa68970e017f6025c0",
+  "scope": "C09 source-bound verification",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -11,7 +11,8 @@
     "C05",
     "C06",
     "C07",
-    "C08"
+    "C08",
+    "C09"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -26,25 +27,24 @@
     "npm run build",
     "npm test",
     "npm run test:browser",
-    "npm run test:clone",
-    "npm run package:web"
+    "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C08.json",
-  "final_source_identity": "sha256:baef91f48a60a8a851c30ef02d2288aa0074f517a3ba1835cd20b900da5e6dc3",
+  "validation_results": "docs/evidence/C09.json",
+  "final_source_identity": "sha256:a98dd2d099e5740bc3a9ca1c51800577ace4503034b003a682eb3d16803c4021",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C09",
-  "next_command": "npm run plan -- show C09",
-  "continuation": "C07 merged to main; C08 passes all five CI, proof committed. C09 dependency verified. C08 evidence commit CI and merge pending.",
+  "next_task": "C10",
+  "next_command": "npm run plan -- show C10",
+  "continuation": "C09 all five workflows pass on 2298f12c; evidence committed; C10 dependency verified. C09 final evidence CI and merge pending.",
   "blockers": [
-    "C08 evidence commit CI pending",
-    "C09 implementation/acceptance pending"
+    "C09 evidence commit CI pending",
+    "C10 implementation/acceptance pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C08.json"
+    "docs/evidence/C09.json"
   ]
 }

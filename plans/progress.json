@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "NORMALIZED_INVENTORY_VERIFIED",
+  "readiness": "PROVENANCE_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -78,10 +78,12 @@
     },
     {
       "id": "C09",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C09.json"
+      ],
+      "source_identity": "sha256:a98dd2d099e5740bc3a9ca1c51800577ace4503034b003a682eb3d16803c4021",
+      "notes": "VERIFIED on 2298f12c: five CI pass, uncached race, 53 Node, 4 browser, restart and replay; opposing source assertions independently inspectable; no authorization decision."
     },
     {
       "id": "C10",

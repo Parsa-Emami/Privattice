@@ -157,12 +157,13 @@ func Process(ctx context.Context, body io.Reader)(contracts.Response,int){
 		if issues[0].Code=="REQUEST_TOO_LARGE"{return response,413}
 		return response,422
 	}
-	normalized,issues:=inventory.Normalize(ctx,snapshot)
+	normalized,inspection,issues:=inventory.NormalizeAndInspect(ctx,snapshot)
 	if len(issues)>0{
 		response.Status="rejected";response.Result=nil;response.Errors=issues
 		if issues[0].Retryable{return response,408}
 		return response,422
 	}
 	response.Result.NormalizedEdgeHash=normalized.EdgeSetHash
+	response.Result.ProvenanceInspection=&inspection
 	return response,status
 }

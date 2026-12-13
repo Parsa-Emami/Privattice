@@ -152,6 +152,32 @@
           "type": "string",
           "pattern": "^sha256:[a-f0-9]{64}$",
           "description": "C08 deterministic edge hash; not a storage digest or authority."
+        },
+        "provenance_inspection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assertions",
+            "conflict_group_count",
+            "authorization_decision"
+          ],
+          "properties": {
+            "assertions": {
+              "type": "array",
+              "maxItems": 50000,
+              "items": {
+                "$ref": "#/$defs/inspected_assertion"
+              }
+            },
+            "conflict_group_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25000
+            },
+            "authorization_decision": {
+              "const": false
+            }
+          }
         }
       }
     },
@@ -253,6 +279,125 @@
         },
         "max_errors": {
           "const": 100
+        }
+      }
+    },
+    "inspected_assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "from",
+        "to",
+        "tenant_id",
+        "effect",
+        "permission",
+        "provenance",
+        "confidence",
+        "conflicting"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "member_of",
+            "grants"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "effect": {
+          "enum": [
+            "allow",
+            "deny",
+            "membership"
+          ]
+        },
+        "permission": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "record_ref",
+            "observed_at"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "record_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "confidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "label",
+            "basis"
+          ],
+          "properties": {
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "label": {
+              "enum": [
+                "observed",
+                "inferred",
+                "derived"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "conflicting": {
+          "type": "boolean"
         }
       }
     }

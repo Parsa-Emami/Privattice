@@ -217,3 +217,31 @@ linuxOnly('C08 normalization through real engine is order-independent and does n
   assert.equal(b.result.persisted,false);
   assert.equal(b.result.graph_projection_created,false);
 });
+
+linuxOnly('C09 real engine exposes conflicting assertions without resolving authorization', async () => {
+  const source = JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C09/commit-conflicting.json'),'utf8'));
+  const body = { ...source, operation:'validate_inventory_snapshot' };
+  const response = await postThroughWeb(JSON.stringify(body));
+  assert.equal(response.status,200);
+  const result = (await response.json()).result;
+  const inspection = result.provenance_inspection;
+  assert.equal(inspection.authorization_decision,false);
+  assert.equal(inspection.conflict_group_count,1);
+  assert.equal(inspection.assertions.length,3);
+  const conflict = inspection.assertions.filter(a=>a.conflicting);
+  assert.deepEqual(conflict.map(a=>a.effect).sort(),['allow','deny']);
+  assert.equal(conflict.find(a=>a.effect==='deny').provenance.record_ref,'acl/acl-002');
+  assert.equal(conflict.find(a=>a.effect==='deny').confidence.score,0.72);
+  assert.equal(result.persisted,false);
+  assert.equal(result.graph_projection_created,false);
+  body.snapshot.relationships.reverse();
+  const reordered = await postThroughWeb(JSON.stringify(body));
+  assert.equal(reordered.status,200);
+  assert.deepEqual((await reordered.json()).result.provenance_inspection,inspection);
+  const bad = JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C09/commit-missing-provenance.json'),'utf8'));
+  const rejected = await postThroughWeb(JSON.stringify({...bad,operation:'validate_inventory_snapshot'}));
+  assert.equal(rejected.status,422);
+  const error = await rejected.json();
+  assert.equal(error.result,null);
+  assert.ok(error.errors.some(e=>e.code==='RELATIONSHIP_PROVENANCE_REQUIRED'));
+});
