@@ -11,7 +11,13 @@ test('C06 rejects missing, skipped and failed engine test collection', () => {
     return [...names.map(Test=>({Package,Test,Action:'pass'})),{Package,Action:'pass'}];
   });
   const encode = rows => rows.map(row=>JSON.stringify(row)).join('\n');
-  assert.equal(Object.keys(collectEngineTests(encode(events))).length,4);
+  assert.deepEqual(Object.keys(collectEngineTests(encode(events))).sort(), Object.keys(required).map(suffix=>'github.com/Parsa-Emami/Privattice/'+suffix).sort());
+  for (const [suffix,names] of Object.entries(required)) {
+    const pkg = 'github.com/Parsa-Emami/Privattice/'+suffix;
+    for (const name of names) {
+      assert.throws(()=>collectEngineTests(encode(events.filter(row=>row.Package!==pkg || row.Test!==name))),/Missing passed engine tests/);
+    }
+  }
   assert.throws(()=>collectEngineTests(encode(events.slice(1))),/Missing passed engine tests/);
   assert.throws(()=>collectEngineTests(encode([{...events[0],Action:'skip'},...events.slice(1)])),/Missing passed engine tests/);
   assert.throws(()=>collectEngineTests(encode([{...events[0],Action:'fail'},...events.slice(1)])),/Go test failed/);
