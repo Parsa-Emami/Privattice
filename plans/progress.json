@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_PRIVATE_API_VERIFIED_C19_SCOPE",
+  "readiness": "INVENTORY_HISTORY_VERIFIED_C20_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -177,17 +177,19 @@
     },
     {
       "id": "C20",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Candidate durable tenant-scoped paged history from verified immutable inventory and operation receipts, source age and missing context, session-only failed/unconfirmed attempts, browser and real storage tests. CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C20.json"
+      ],
+      "source_identity": "sha256:4552832e2bc9381a760a24cf6f363a659bf608ff4ace6e25c0344d7dc5c451d1",
+      "notes": "VERIFIED F14 on d78d2141: five workflows, 64 Node, 6 browser, race/clone, durable history/restart and isolated browser storage; failed/unconfirmed attempts session-only."
     },
     {
       "id": "C21",
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Accessible cards/table path explorer, per-path keyboard evidence/coverage links bound to actual snapshot, paginated results and cycle/partial metadata. C20 dependency and exact-head CI pending."
+      "notes": "Accessible path cards/table, keyboard provenance and coverage links, bounded results, actual browser tests. C20 source verified; C21 exact-head CI pending."
     },
     {
       "id": "C22",
