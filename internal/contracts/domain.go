@@ -89,6 +89,25 @@ type Confidence struct {
 	Basis  string  `json:"basis"`
 }
 
+// InspectedAssertion retains source evidence, not an authorization decision.
+type InspectedAssertion struct {
+	ID string `json:"id"`
+	Kind string `json:"kind"`
+	From string `json:"from"`
+	To string `json:"to"`
+	TenantID string `json:"tenant_id"`
+	Effect string `json:"effect"`
+	Permission *string `json:"permission"`
+	Provenance Provenance `json:"provenance"`
+	Confidence Confidence `json:"confidence"`
+	Conflicting bool `json:"conflicting"`
+}
+type ProvenanceInspection struct {
+	Assertions []InspectedAssertion `json:"assertions"`
+	ConflictGroupCount int `json:"conflict_group_count"`
+	AuthorizationDecision bool `json:"authorization_decision"`
+}
+
 type ValidationSummary struct {
 	SnapshotID             string `json:"snapshot_id"`
 	TenantID               string `json:"tenant_id"`
@@ -98,6 +117,7 @@ type ValidationSummary struct {
 	Persisted               bool   `json:"persisted"`
 	GraphProjectionCreated bool   `json:"graph_projection_created"`
 	NormalizedEdgeHash string `json:"normalized_edge_hash,omitempty"`
+	ProvenanceInspection *ProvenanceInspection `json:"provenance_inspection,omitempty"`
 }
 
 type ValidationError struct {

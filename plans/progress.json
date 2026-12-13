@@ -78,10 +78,10 @@
     },
     {
       "id": "C09",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Implemented deterministic individually inspectable source assertions, exact grant conflict grouping without authorization decisions, typed validation/browser integration, hash-pinned fixtures, real restart/replay and negative regressions; CI pending."
     },
     {
       "id": "C10",

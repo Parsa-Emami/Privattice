@@ -56,6 +56,23 @@ test('C07 preserves uploaded duplicate keys and rejects them before save', async
   await expect(page.locator('.validation-result')).toContainText('DUPLICATE_JSON_KEY');
   await expect(page.getByRole('button', { name: 'Save validated snapshot locally' })).toHaveCount(0);
 });
+test('C09 browser preserves both conflicting assertions and shows source evidence', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByLabel('Engine status')).toContainText('Engine ready');
+  const source = JSON.parse(await readFile(new URL('../fixtures/privattice/C09/commit-conflicting.json', import.meta.url), 'utf8'));
+  await page.getByLabel('Choose JSON file').setInputFiles({name:'conflict.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(source.snapshot))});
+  await page.getByRole('button',{name:'Validate snapshot with local engine'}).click();
+  const panel=page.getByRole('region',{name:'Assertion provenance'});
+  await expect(panel).toContainText('1 conflicting grant groups');
+  await expect(panel).toContainText('not an authorization decision');
+  await expect(panel).toContainText('acl/acl-001');
+  await expect(panel).toContainText('acl/acl-002');
+  await expect(panel).toContainText('2026-12-01T11:55:00Z');
+  await expect(panel).toContainText('0.72');
+  await panel.getByLabel('Show conflicting assertions only').check();
+  await expect(panel.locator('article')).toHaveCount(2);
+  await expect(panel).not.toContainText('membership:alice-finance');
+});
 test('configuration failure blocks workspace startup', async ({ page }) => {
   await page.route('**/runtime-config.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"engineEnabled":true}' }));
   await page.goto('/');
