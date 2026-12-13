@@ -377,3 +377,74 @@ func TestExistingPublicStorageRootFailsClosed(t *testing.T) {
 		t.Fatalf("rejected root must not publish a manifest: %v", err)
 	}
 }
+
+func TestCloneManifestPreservesCanonicalBytesAndIsolation(t *testing.T) {
+	for _, original := range []manifestPayload{
+		emptyManifest(),
+		{SchemaVersion: SchemaVersion},
+		{SchemaVersion: SchemaVersion, Snapshots: []snapshotRecord{{SnapshotID: "snapshot:one"}}, Operations: []operationRecord{{OperationID: "op-one"}}},
+	} {
+		before, err := encodeManifest(original)
+		if err != nil { t.Fatal(err) }
+		cloned := cloneManifest(original)
+		after, err := encodeManifest(cloned)
+		if err != nil { t.Fatal(err) }
+		if !bytes.Equal(before, after) {
+			t.Fatalf("clone changed canonical manifest: before=%s after=%s", before, after)
+		}
+		if len(cloned.Snapshots) != 0 {
+			cloned.Snapshots[0].SnapshotID = "snapshot:changed"
+			cloned.Operations[0].OperationID = "op-changed"
+			if original.Snapshots[0].SnapshotID != "snapshot:one" || original.Operations[0].OperationID != "op-one" {
+				t.Fatal("manifest clone aliases mutable records")
+			}
+		}
+	}
+}
+
+func TestRetryAfterObjectPublishFailureWithoutRestart(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "data")
+	failed := false
+	store, err := openFileStore(root, 2, func(point string) error {
+		if point == "after_object_publish" && !failed {
+			failed = true
+			return syscall.ENOSPC
+		}
+		return nil
+	})
+	if err != nil { t.Fatal(err) }
+	defer store.Close(context.Background())
+	request := fixtureCommitRequest(t)
+	if _, err := store.Commit(context.Background(), request); !errors.Is(err, syscall.ENOSPC) {
+		t.Fatalf("expected interrupted publication: %v", err)
+	}
+	if _, err := store.Load(context.Background(), request.Snapshot.TenantID, request.Snapshot.SnapshotID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("unpublished object became authoritative: %v", err)
+	}
+	result, err := store.Commit(context.Background(), request)
+	if err != nil || !result.Persisted || result.Replayed || result.Revision != 1 {
+		t.Fatalf("retry must publish exactly one revision: %#v %v", result, err)
+	}
+}
+
+func TestRetryAfterUncertainManifestPublishWithoutRestart(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "data")
+	failed := false
+	store, err := openFileStore(root, 2, func(point string) error {
+		if point == "after_manifest_publish" && !failed {
+			failed = true
+			return syscall.ENOSPC
+		}
+		return nil
+	})
+	if err != nil { t.Fatal(err) }
+	defer store.Close(context.Background())
+	request := fixtureCommitRequest(t)
+	if _, err := store.Commit(context.Background(), request); !errors.Is(err, ErrCommitUncertain) {
+		t.Fatalf("expected uncertain publication: %v", err)
+	}
+	result, err := store.Commit(context.Background(), request)
+	if err != nil || !result.Persisted || !result.Replayed || result.Revision != 1 {
+		t.Fatalf("retry must acknowledge the original revision: %#v %v", result, err)
+	}
+}

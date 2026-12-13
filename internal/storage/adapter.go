@@ -501,6 +501,11 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 			if err := verifyObjectBytes(context.Background(), filepath.Join(s.objectsDir, record.SHA256+".json"), record.SHA256, record.Bytes); err != nil {
 				return CommitResult{}, err
 			}
+			// A previous attempt may have renamed the manifest but failed to
+			// flush its directory. Never acknowledge a retry before durability.
+			if err := syncDirectory(s.root); err != nil {
+				return CommitResult{}, &CommitUncertainError{OperationID: request.RequestID, Cause: err}
+			}
 			return resultFromRecords(operation, *record, true, false), nil
 		}
 	}
@@ -575,9 +580,11 @@ func (s *FileStore) apply(entry command) (CommitResult, error) {
 		if err := s.fault("after_object_publish"); err != nil {
 			return CommitResult{}, err
 		}
-		if err := syncDirectory(s.objectsDir); err != nil {
-			return CommitResult{}, fmt.Errorf("sync snapshot object directory: %w", err)
-		}
+	}
+	// An existing object may be an orphan from an interrupted publication.
+	// Flush its directory on both paths before referencing it in a manifest.
+	if err := syncDirectory(s.objectsDir); err != nil {
+		return CommitResult{}, fmt.Errorf("sync snapshot object directory: %w", err)
 	}
 
 	now := time.Now().UTC().Format(time.RFC3339Nano)
@@ -1049,8 +1056,14 @@ func emptyManifest() manifestPayload {
 
 func cloneManifest(value manifestPayload) manifestPayload {
 	copyValue := value
-	copyValue.Snapshots = append([]snapshotRecord(nil), value.Snapshots...)
-	copyValue.Operations = append([]operationRecord(nil), value.Operations...)
+	// Preserve nil versus non-nil empty slices: JSON null and [] are distinct
+	// canonical manifest bytes and must not change during an in-memory clone.
+	if value.Snapshots != nil {
+		copyValue.Snapshots = append(make([]snapshotRecord, 0, len(value.Snapshots)), value.Snapshots...)
+	}
+	if value.Operations != nil {
+		copyValue.Operations = append(make([]operationRecord, 0, len(value.Operations)), value.Operations...)
+	}
 	return copyValue
 }
 

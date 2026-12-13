@@ -45,7 +45,7 @@
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Implemented on stacked PR #19; CI runs 48490476820 and 48490476857 failed in Go tests. Remediation corrects test compilation and creates private store roots without weakening mode 0700 enforcement. Final exact-head CI and evidence remain pending; C06 is dependency-blocked."
+      "notes": "C05 remains in progress. Exact-head CI on f4e44b9674a92b85a9dc8bf5fc6bffc622adc5fc: contracts and plan pass; web-foundation/resource-lock fail because cloneManifest changed empty arrays to null. Remediation preserves canonical bytes and ensures directory flush before retry acknowledgement; regression tests added. Final CI evidence pending."
     },
     {
       "id": "C06",
