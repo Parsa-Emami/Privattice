@@ -96,10 +96,10 @@
     },
     {
       "id": "C11",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Bounded CSR adjacency projection from durable snapshot identity, source hash and revision; one concurrent build, explicit limits, actual storage/restart and route/browser integration; CI pending."
     },
     {
       "id": "C12",

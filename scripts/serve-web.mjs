@@ -12,6 +12,7 @@ const engineRoutes = new Map([
   ['/api/engine/v1/meta', '/api/v1/meta'],
   ['/api/engine/v1/contracts/validate', '/api/v1/contracts/validate'],
   ['/api/engine/v1/snapshots', '/api/v1/snapshots'],
+  ['/api/engine/v1/graph/projection', '/api/v1/graph/projection'],
 ]);
 
 function checkedEngineUrl(value) {
@@ -74,7 +75,8 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     } catch { send(req, res, 400, '{"error":"invalid_path"}'); return; }
     const contractValidationRoute = path === '/api/engine/v1/contracts/validate';
     const snapshotCommitRoute = path === '/api/engine/v1/snapshots';
-    const postEngineRoute = contractValidationRoute || snapshotCommitRoute;
+    const projectionRoute = path === '/api/engine/v1/graph/projection';
+    const postEngineRoute = contractValidationRoute || snapshotCommitRoute || projectionRoute;
     if (!['GET', 'HEAD'].includes(req.method ?? '') && !(postEngineRoute && req.method === 'POST')) {
       res.setHeader('Allow', postEngineRoute ? 'GET, HEAD, POST' : 'GET, HEAD');
       send(req, res, 405, '{"error":"method_not_allowed"}');
@@ -120,8 +122,9 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
             send(req, res, 415, JSON.stringify({ error: 'CONTENT_TYPE_UNSUPPORTED' }));
             return;
           }
+          const requestLimit = projectionRoute ? 4096 : MAX_ENGINE_REQUEST_BYTES;
           const declaredLength = Number(req.headers['content-length'] ?? 0);
-          if (Number.isFinite(declaredLength) && declaredLength > MAX_ENGINE_REQUEST_BYTES) {
+          if (Number.isFinite(declaredLength) && declaredLength > requestLimit) {
             req.resume();
             send(req, res, 413, JSON.stringify({ error: 'REQUEST_TOO_LARGE' }));
             return;
@@ -132,7 +135,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
           try {
             for await (const chunk of req) {
               size += chunk.length;
-              if (size > MAX_ENGINE_REQUEST_BYTES) {
+              if (size > requestLimit) {
                 tooLarge = true;
                 chunks.length = 0;
               } else if (!tooLarge) {
