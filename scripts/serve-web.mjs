@@ -18,6 +18,7 @@ const engineRoutes = new Map([
   ['/api/engine/v1/inventory/resolve', '/api/v1/inventory/resolve'],
   ['/api/engine/v1/graph/simulate', '/api/v1/graph/simulate'],
   ['/api/engine/v1/inventory/diff', '/api/v1/inventory/diff'],
+  ['/api/engine/v1/auth/session', '/api/v1/auth/session'],
 ]);
 
 function checkedEngineUrl(value) {
@@ -49,6 +50,9 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     if (cancellable) { res.once('close', disconnected); if (res.destroyed) abort.abort(); }
     try {
       const headers = { accept: 'application/json' };
+      const authValues=req.rawHeaders.filter((_,i)=>i%2===0&&req.rawHeaders[i].toLowerCase()==='authorization');
+      if(authValues.length>1){send(req,res,401,JSON.stringify({error:'PRIVATE_AUTH_REQUIRED'}));return;}
+      if(typeof req.headers.authorization==='string')headers.authorization=req.headers.authorization;
       const options = {
         method: req.method,
         cache: 'no-store',
@@ -87,7 +91,7 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     const contractValidationRoute = path === '/api/engine/v1/contracts/validate';
     const snapshotCommitRoute = path === '/api/engine/v1/snapshots';
     const projectionRoute = path === '/api/engine/v1/graph/projection' || path === '/api/engine/v1/graph/rebuild' || path === '/api/engine/v1/graph/paths' || path === '/api/engine/v1/inventory/resolve' || path === '/api/engine/v1/graph/simulate' || path === '/api/engine/v1/inventory/diff';
-    if (projectionRoute && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) { send(req,res,403,JSON.stringify({error:'GRAPH_ORIGIN_INVALID'})); return; }
+    if ((projectionRoute || contractValidationRoute || snapshotCommitRoute || path === '/api/engine/v1/auth/session') && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) { send(req,res,403,JSON.stringify({error:'GRAPH_ORIGIN_INVALID'})); return; }
     const postEngineRoute = contractValidationRoute || snapshotCommitRoute || projectionRoute;
     if (!['GET', 'HEAD'].includes(req.method ?? '') && !(postEngineRoute && req.method === 'POST')) {
       res.setHeader('Allow', postEngineRoute ? 'GET, HEAD, POST' : 'GET, HEAD');

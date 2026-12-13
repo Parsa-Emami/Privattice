@@ -12,6 +12,7 @@ import (
 	"github.com/Parsa-Emami/Privattice/internal/contracts"
 	"github.com/Parsa-Emami/Privattice/internal/graph"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+ privateapi "github.com/Parsa-Emami/Privattice/internal/http"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
 
@@ -50,6 +51,7 @@ func projectionHandler(store storage.Store,slots chan struct{},tickets *graph.Ti
 			reject(400,issue.Code);return
 		}
 		if err:=json.Unmarshal(raw,&request);err!=nil||request.SchemaVersion!=1||!projectionID.MatchString(request.TenantID)||!projectionID.MatchString(request.SnapshotID)||!projectionDigest.MatchString(request.SnapshotSHA256){reject(400,"GRAPH_INVALID_REQUEST");return}
+		if !privateapi.Allowed(r.Context(),request.TenantID){reject(403,"PRIVATE_TENANT_FORBIDDEN");return}
 		stored,err:=store.Load(ctx,request.TenantID,request.SnapshotID)
 		if err!=nil{
 			switch{case errors.Is(err,storage.ErrNotFound):reject(404,"SNAPSHOT_NOT_FOUND");case errors.Is(err,context.DeadlineExceeded)||errors.Is(err,context.Canceled):reject(408,"GRAPH_DEADLINE_OR_CANCELLED");default:reject(503,"STORAGE_UNAVAILABLE")}
@@ -97,6 +99,7 @@ func rebuildHandler(store storage.Store,slots chan struct{},tickets *graph.Ticke
 			reject(400,issue.Code);return
 		}
 		if err:=json.Unmarshal(raw,&request);err!=nil||request.SchemaVersion!=1||!projectionID.MatchString(request.TenantID)||!projectionID.MatchString(request.SnapshotID)||!projectionDigest.MatchString(request.SnapshotSHA256)||!projectionDigest.MatchString(request.EdgeSetHash){reject(400,"GRAPH_INVALID_REQUEST");return}
+		if !privateapi.Allowed(r.Context(),request.TenantID){reject(403,"PRIVATE_TENANT_FORBIDDEN");return}
 		scope:=graph.RebuildScope{TenantID:request.TenantID,SnapshotID:request.SnapshotID,SnapshotSHA256:request.SnapshotSHA256,EdgeSetHash:request.EdgeSetHash}
 		if err:=tickets.Consume(request.Ticket,scope);err!=nil{
 			if errors.Is(err,graph.ErrRebuildUnavailable){reject(503,err.Error());return}

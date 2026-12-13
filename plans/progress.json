@@ -168,10 +168,10 @@
     },
     {
       "id": "C19",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Opt-in local-private single-owner credential gate and tenant-scoped repository, private data-root marker, tab-memory credential, real direct/proxy runtime tests. Exact-head CI and C27 security acceptance pending."
     },
     {
       "id": "C20",

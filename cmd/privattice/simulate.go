@@ -11,6 +11,7 @@ import (
 
 	"github.com/Parsa-Emami/Privattice/internal/graph"
 	"github.com/Parsa-Emami/Privattice/internal/importer"
+ privateapi "github.com/Parsa-Emami/Privattice/internal/http"
 	"github.com/Parsa-Emami/Privattice/internal/remediation"
 	"github.com/Parsa-Emami/Privattice/internal/storage"
 )
@@ -28,6 +29,7 @@ func simulationHandler(store storage.Store,slots chan struct{})http.HandlerFunc{
 		if issue:=importer.CheckJSON(ctx,raw,q);issue!=nil{if ctx.Err()!=nil{reject(408,"SIMULATION_DEADLINE_OR_CANCELLED");return};reject(400,issue.Code);return}
 		if err:=json.Unmarshal(raw,&q);err!=nil{reject(400,"SIMULATION_INVALID_REQUEST");return}
 		if err:=q.Validate();err!=nil{reject(422,err.Error());return}
+		if !privateapi.Allowed(r.Context(),q.TenantID){reject(403,"PRIVATE_TENANT_FORBIDDEN");return}
 		queryCtx,stop:=context.WithTimeout(ctx,time.Duration(q.DeadlineMS)*time.Millisecond);defer stop()
 		stored,err:=store.Load(queryCtx,q.TenantID,q.SnapshotID)
 		if err!=nil{switch{case errors.Is(err,storage.ErrNotFound):reject(404,"SNAPSHOT_NOT_FOUND");case errors.Is(err,context.DeadlineExceeded)||errors.Is(err,context.Canceled):reject(408,"SIMULATION_DEADLINE_OR_CANCELLED");default:reject(503,"STORAGE_UNAVAILABLE")};return}

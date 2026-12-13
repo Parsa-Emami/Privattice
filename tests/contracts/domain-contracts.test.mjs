@@ -1,7 +1,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile, rename } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -426,4 +426,42 @@ linuxOnly('C18 actual local diff distinguishes semantic and evidence changes', a
  assert.equal((await post({...q,tenant_id:'tenant:other'})).status,404);
  assert.equal((await post({...q,after:{...q.after,snapshot_sha256:'sha256:'+'a'.repeat(64)}})).status,409);
  assert.equal((await post({...q,apply:true})).status,400);
+});
+
+linuxOnly('C19 private engine and web proxy reject unauthorized access and preserve tenant scope', async () => {
+ const dir=await mkdtemp(join(tmpdir(),'privattice-private-'));const dataDir=join(dir,'data');const policy=join(dir,'owner.json');
+ const token=randomBytes(32).toString('hex');const policyValue={schema_version:1,tenant_id:'tenant:demo',token_sha256:createHash('sha256').update(token).digest('hex'),expires_at:new Date(Date.now()+3600000).toISOString()};
+ await writeFile(policy,JSON.stringify(policyValue),{mode:0o600});
+ const ports=new Set();let local;
+ try{
+  local=await startLocal({root,webPort:await freePort(ports),enginePort:await freePort(ports),dataDir,privateAuthFile:policy,stdio:'ignore'});
+  assert.equal(local.engineMeta.privateProfile,true);
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C19/snapshot-positive.json'),'utf8'));
+  const post=(base,path,body,credential)=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json',...(credential?{authorization:'Bearer '+credential}:{'x-owner':'owner','x-tenant-id':'tenant:demo'})},body:JSON.stringify(body)});
+  const request={schema_version:1,api_version:'v1',request_id:'c19-http',snapshot};
+  for(const [base,prefix] of [[local.webAddress,'/api/engine/v1'],[local.engineAddress,'/api/v1']]){
+   for(const route of ['/snapshots','/contracts/validate','/graph/projection','/graph/rebuild','/graph/paths','/graph/simulate','/inventory/resolve','/inventory/diff'])assert.equal((await post(base,prefix+route,request)).status,401,route);
+   assert.equal((await post(base,prefix+'/snapshots',request,'0'.repeat(64))).status,401);
+  }
+  const prefix='/api/engine/v1';
+  const session=await fetch(local.webAddress+prefix+'/auth/session',{headers:{authorization:'Bearer '+token}});
+  assert.equal(session.status,200);assert.equal((await session.json()).authenticated,true);
+  const commit=await post(local.webAddress,prefix+'/snapshots',request,token);assert.equal(commit.status,200);const receipt=(await commit.json()).result;
+  const base={schema_version:1,tenant_id:receipt.tenant_id,snapshot_id:receipt.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const projection=await post(local.webAddress,prefix+'/graph/projection',base,token);assert.equal(projection.status,200);const summary=(await projection.json()).result;
+  const q={...base,edge_set_hash:summary.edge_set_hash,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+  const paths=await post(local.webAddress,prefix+'/graph/paths',q,token);assert.equal(paths.status,200);const found=(await paths.json()).result;assert.equal(found.paths.length,1);assert.equal(found.authoritative_access_decision,false);
+  assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,tenant_id:'tenant:other'},token)).status,403);
+  assert.equal((await post(local.webAddress,prefix+'/graph/paths',{...q,query:{...q.query,max_depth:7}},token)).status,422);
+  const partial=(await (await post(local.webAddress,prefix+'/graph/paths',{...q,query:{...q.query,max_expanded_vertices:1}},token)).json()).result;assert.equal(partial.truncation_reason,'EXPANSION_LIMIT');
+  const other=structuredClone(request);other.request_id='c19-cross';other.snapshot.tenant_id='tenant:other';for(const e of [...other.snapshot.entities,...other.snapshot.relationships])e.tenant_id='tenant:other';
+  assert.equal((await post(local.webAddress,prefix+'/snapshots',other,token)).status,403);
+  const manifest=await readFile(join(dataDir,'manifest.json'));
+  const changed={...policyValue,token_sha256:createHash('sha256').update(randomBytes(32).toString('hex')).digest('hex')};
+  const replacement=policy+'.new';await writeFile(replacement,JSON.stringify(changed),{mode:0o600});await rename(replacement,policy);
+  assert.equal((await post(local.webAddress,prefix+'/graph/paths',q,token)).status,401);
+  assert.deepEqual(await readFile(join(dataDir,'manifest.json')),manifest);
+  await local.stop();local=undefined;
+  await assert.rejects(startLocal({root,webPort:await freePort(ports),enginePort:await freePort(ports),dataDir,stdio:'ignore'}),/exited|private/i);
+ }finally{await local?.stop();await rm(dir,{recursive:true,force:true});}
 });
