@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "25f0fcae5dfe6bb54b4b0990a17f5fbe3bd6bbd6",
-  "scope": "C11 source-bound verification; C10 merged",
+  "base_commit": "8d829575f57ae3864efb98a89f9bbb0441c0c722",
+  "scope": "C12 source-bound local-demo verification",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -14,7 +14,8 @@
     "C08",
     "C09",
     "C10",
-    "C11"
+    "C11",
+    "C12"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -31,22 +32,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C11.json",
-  "final_source_identity": "sha256:812c1385f2daf5c58735d0bbd2b3fec9e7e4e2b3aefadc8e662403abba6116dd",
+  "validation_results": "docs/evidence/C12.json",
+  "final_source_identity": "sha256:f4f8df6a497b636763dbcf4b30ec4ada299c4343e93ef8df52b316905c82f159",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C12",
-  "next_command": "npm run plan -- show C12",
-  "continuation": "C10 merged; C11 all five workflows pass on 25f0fcae; proof committed. C12 dependency verified. C11 metadata CI and merge pending.",
+  "next_task": "C13",
+  "next_command": "npm run plan -- show C13",
+  "continuation": "C12 source CI five pass on 8d829575; F06 accepted for local-demo only, not human-owner authentication. C13 candidate committed separately. C12 metadata CI and merge pending.",
   "blockers": [
-    "C11 evidence commit CI pending",
-    "C12 implementation/acceptance pending"
+    "C12 evidence commit CI pending",
+    "C13 implementation CI/acceptance pending",
+    "C19/C27 private identity/authorization acceptance pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C11.json"
+    "docs/evidence/C12.json"
   ]
 }

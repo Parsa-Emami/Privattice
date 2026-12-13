@@ -13,6 +13,7 @@ const engineRoutes = new Map([
   ['/api/engine/v1/contracts/validate', '/api/v1/contracts/validate'],
   ['/api/engine/v1/snapshots', '/api/v1/snapshots'],
   ['/api/engine/v1/graph/projection', '/api/v1/graph/projection'],
+  ['/api/engine/v1/graph/rebuild', '/api/v1/graph/rebuild'],
 ]);
 
 function checkedEngineUrl(value) {
@@ -75,7 +76,8 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
     } catch { send(req, res, 400, '{"error":"invalid_path"}'); return; }
     const contractValidationRoute = path === '/api/engine/v1/contracts/validate';
     const snapshotCommitRoute = path === '/api/engine/v1/snapshots';
-    const projectionRoute = path === '/api/engine/v1/graph/projection';
+    const projectionRoute = path === '/api/engine/v1/graph/projection' || path === '/api/engine/v1/graph/rebuild';
+    if (projectionRoute && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) { send(req,res,403,JSON.stringify({error:'GRAPH_ORIGIN_INVALID'})); return; }
     const postEngineRoute = contractValidationRoute || snapshotCommitRoute || projectionRoute;
     if (!['GET', 'HEAD'].includes(req.method ?? '') && !(postEngineRoute && req.method === 'POST')) {
       res.setHeader('Allow', postEngineRoute ? 'GET, HEAD, POST' : 'GET, HEAD');

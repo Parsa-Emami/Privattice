@@ -287,7 +287,31 @@ linuxOnly('C11 graph projection reads durable source only and binds exact digest
   assert.equal(a.result.authoritative,false);
   assert.equal(a.result.authorization_decision,false);
   assert.ok(a.result.projection_bytes<=a.result.memory_budget_bytes);
-  assert.deepEqual(await (await post(query)).json(),a);
+  assert.deepEqual((await (await post(query)).json()).result,a.result);
   assert.equal((await post({...query,tenant_id:'tenant:other'})).status,404);
   assert.equal((await post({...query,extra:'unexpected'})).status,400);
+});
+
+linuxOnly('C12 local rebuild requires a fresh object-scoped ticket and rebuilds identical semantic hash', async () => {
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C12/snapshot-positive.json'),'utf8'));
+  const response=await postCommitThroughWeb(JSON.stringify({schema_version:1,api_version:'v1',request_id:'c12-http',snapshot}));
+  assert.equal(response.status,200);
+  const receipt=(await response.json()).result;
+  const base={schema_version:1,tenant_id:snapshot.tenant_id,snapshot_id:snapshot.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const post=(path,body,headers={})=>fetch(instance.webAddress+'/api/engine/v1/graph/'+path,{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(body)});
+  const initial=await post('projection',base);
+  assert.equal(initial.status,200);
+  const a=await initial.json();
+  const request={...base,edge_set_hash:a.result.edge_set_hash,rebuild_ticket:a.rebuild_ticket};
+  assert.equal((await post('rebuild',{...request,rebuild_ticket:''},{'x-user-id':'admin','x-tenant-id':base.tenant_id})).status,403);
+  assert.equal((await post('rebuild',{...request,tenant_id:'tenant:other'})).status,403);
+  assert.equal((await post('rebuild',{...request,provider_path:'/etc/passwd'})).status,400);
+  assert.equal((await post('rebuild',request,{origin:'https://unrelated.example'})).status,403);
+  const rebuilt=await post('rebuild',request);
+  assert.equal(rebuilt.status,200);
+  const b=await rebuilt.json();
+  assert.deepEqual(b.result,a.result);
+  assert.notEqual(b.rebuild_ticket,a.rebuild_ticket);
+  assert.equal((await post('rebuild',request)).status,403);
+  assert.equal((await post('rebuild',{...request,rebuild_ticket:b.rebuild_ticket,edge_set_hash:'sha256:'+'a'.repeat(64)})).status,403);
 });

@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "BOUNDED_GRAPH_VERIFIED",
+  "readiness": "GRAPH_REBUILD_VERIFIED_LOCAL_DEMO",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -105,10 +105,12 @@
     },
     {
       "id": "C12",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C12.json"
+      ],
+      "source_identity": "sha256:f4f8df6a497b636763dbcf4b30ec4ada299c4343e93ef8df52b316905c82f159",
+      "notes": "VERIFIED F06 in ADR-0003 local-demo on 8d829575: all five CI pass, 56 Node, 4 browser, Go race, clean clone; actual rebuild and scoped local ticket negative cases. Human-owner identity and private/production authorization remain C19/C27 gates."
     },
     {
       "id": "C13",
