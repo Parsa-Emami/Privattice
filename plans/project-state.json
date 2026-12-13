@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "2d37f19ad81d4042a5e198ab6bac3a6adf3e0ae3",
-  "readiness": "SEMANTIC_DIFF_VERIFIED_LOCAL_DEMO",
+  "reviewed_commit": "1eaeeb128f2c4fd4e33ccf3dbfa56bf6dcfb3e54",
+  "readiness": "LOCAL_PRIVATE_API_VERIFIED_C19_SCOPE",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -24,14 +24,15 @@
     "C15 VERIFIED: explainable versioned priority ranking and separate missing-fact confidence, typed API and browser, durable fixtures.",
     "C16 VERIFIED: explicit same-tenant source precedence, reason and original evidence, real restart, read-only typed API/browser.",
     "C17 VERIFIED: read-only bounded hypothetical removal, before/after reachable targets, projected hash and unchanged authority after restart.",
-    "C18 VERIFIED: deterministic semantic snapshot comparison, evidence-only deltas, real restart and unchanged authority."
+    "C18 VERIFIED: deterministic semantic snapshot comparison, evidence-only deltas, real restart and unchanged authority.",
+    "C19 VERIFIED: local-private single-owner API scope, expiry/revocation, tenant isolation, authenticated bounded queries and browser unlock/lock."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
-  "next_task": "C19",
-  "next_command": "npm run plan -- show C19",
+  "next_task": "C20",
+  "next_command": "npm run plan -- show C20",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C19+ remain; C30 core gate",
-    "C19/C27 private identity and C28 hardware acceptance pending"
+    "C20+ remain; C30 core gate",
+    "C27 broader private security and C28 hardware acceptance pending"
   ]
 }

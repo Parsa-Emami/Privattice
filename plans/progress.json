@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "SEMANTIC_DIFF_VERIFIED_LOCAL_DEMO",
+  "readiness": "LOCAL_PRIVATE_API_VERIFIED_C19_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -168,10 +168,12 @@
     },
     {
       "id": "C19",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Opt-in local-private single-owner credential gate and tenant-scoped repository, private data-root marker, tab-memory credential, real direct/proxy runtime tests. Exact-head CI and C27 security acceptance pending. Private real browser unlock/lock and authenticated reorder, changed grant, cyclic and branching coverage added."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C19.json"
+      ],
+      "source_identity": "sha256:7e1f75f0931d224968e3c0552d24a345bd7184d31f6e627e922d3e74d9893c63",
+      "notes": "VERIFIED F13 for opt-in local-private owner credential and bounded queries: exact five workflows, 63 Node, 5 browser, uncached Go race; C27 broader acceptance remains pending."
     },
     {
       "id": "C20",

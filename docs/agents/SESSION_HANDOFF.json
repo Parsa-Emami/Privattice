@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "88423d3b7583ac09c663cdbe40797fc5c2bc7d48",
-  "scope": "C19 local-private bounded API candidate",
+  "base_commit": "1eaeeb128f2c4fd4e33ccf3dbfa56bf6dcfb3e54",
+  "scope": "C19 exact-source evidence; C18 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -21,7 +21,8 @@
     "C15",
     "C16",
     "C17",
-    "C18"
+    "C18",
+    "C19"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -38,43 +39,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C18.json",
-  "final_source_identity": "sha256:a5f4942c9f5caa69312121bee9db8c22245f88eb0138e5c5657287343962939f",
+  "validation_results": "docs/evidence/C19.json",
+  "final_source_identity": "sha256:7e1f75f0931d224968e3c0552d24a345bd7184d31f6e627e922d3e74d9893c63",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C19",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C18 exact-source verified and evidence recorded. C19 opt-in owner credential boundary implemented; C18 metadata CI/merge and C19 acceptance pending.",
+  "next_task": "C20",
+  "next_command": "npm run plan -- show C20",
+  "continuation": "C19 exact-source CI passed and evidence registered; metadata CI and merge pending.",
   "blockers": [
-    "C18 metadata CI/merge pending",
-    "C19 exact-head CI/evidence pending",
-    "C27 broader private security/identity/replay acceptance and C28 hardware pending"
+    "C19 metadata CI/merge pending",
+    "C20 acceptance pending",
+    "C27/C28 pending"
   ],
   "changed_paths": [
-    "internal/http/api.go",
-    "internal/http/owner_linux.go",
-    "internal/http/owner_other.go",
-    "cmd/privattice/main.go",
-    "cmd/privattice/projection.go",
-    "cmd/privattice/paths.go",
-    "cmd/privattice/resolve.go",
-    "cmd/privattice/simulate.go",
-    "cmd/privattice/diff.go",
-    "scripts/start-local.mjs",
-    "scripts/serve-web.mjs",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/main.tsx",
-    "scripts/private-owner.mjs",
-    "tests/api_test.go",
-    "scripts/verify-engine-tests.mjs",
-    "tests/contracts/domain-contracts.test.mjs",
-    "tests/fixtures/privattice/C19/manifest.json",
-    "tests/fixtures/privattice/C19/snapshot-positive.json",
-    "tests/fixtures/privattice/C19/snapshot-cycle.json",
-    "tests/fixtures/privattice/C19/snapshot-branching.json",
-    "docs/security/LOCAL_PRIVATE_OWNER.md",
     "plans/progress.json",
+    "plans/project-state.json",
+    "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "tests/browser/private-owner.spec.ts"
+    "docs/evidence/C19.json"
   ]
 }
