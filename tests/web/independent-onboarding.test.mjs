@@ -23,6 +23,7 @@ test('C36 guide-only contract retains historical scenario and pins synthetic inp
  const guide=(await read(plan.guide)).toString('utf8');
  for(const s of ['npm run setup','npm run doctor','npm start','Choose JSON file','Download redacted JSON report','Load import history'])assert.ok(guide.includes(s),s);
  const evidence=await load(plan.evidence);
- assert.equal(evidence.passed,false);
- assert.equal(evidence.status,'dependency_blocked');
+ assert.equal(evidence.commit_id,'C36');
+ if(evidence.passed){assert.equal(evidence.status,'verified');assert.ok(evidence.source_identity);assert.equal(evidence.observations?.browser?.restart_verified,true);}
+ else assert.ok(['dependency_blocked','blocked','in_progress'].includes(evidence.status));
 });

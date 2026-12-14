@@ -70,6 +70,9 @@ try{
   report.commands.push({command:stage,exit_code:testResult.status,expected_exit_code:0,passed:testResult.status===0&&!testResult.error});
   try{report.browser=JSON.parse(await readFile(browserReport,'utf8'));}catch{report.failures.push({stage,code:'MISSING_BROWSER_OBSERVATION'});}
   assert.equal(testResult.status,0);assert.equal(report.browser?.passed,true);assert.equal(report.browser?.restart_verified,true);assert.equal(report.browser?.authority_unchanged,true);
+  assert.deepEqual(report.browser.steps.map(s=>s.id),['demo','owner','invalid','import','paths','provenance','simulation','reports','rebuild','outage','restart']);
+  assert.deepEqual(report.browser.negative_cases,['unavailable required provider','invalid inventory','malformed JSON','actual runtime outage']);
+  assert.equal(report.browser.failures.length,0);
   report.passed=true;
 }catch{
   report.failures.push({stage,code:'ONBOARDING_STAGE_FAILED'});
