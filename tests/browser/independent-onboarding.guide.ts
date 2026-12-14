@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {once} from 'node:events';
+import {waitForRuntimePortsClosed} from '../helpers/runtime-closure.mjs';
 const root=process.cwd(),base='http://127.0.0.1:4303';
 const hash=(b:Buffer|string)=>'sha256:'+createHash('sha256').update(b).digest('hex');
 const sleep=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -47,11 +48,7 @@ test('C36 guide-only user workflow on a separately cloned runtime',async({page})
      catch(e){try{process.kill(-c.pid!,'SIGKILL');}catch{}throw e;}
      finally{if(timer)clearTimeout(timer);}
    }
-   for(const port of [4303,4304]){
-     let closed=false;
-     for(let i=0;i<30;i++){try{await fetch('http://127.0.0.1:'+port+'/healthz',{signal:AbortSignal.timeout(150)});}catch{closed=true;break;}await sleep(100);}
-     expect(closed).toBe(true);
-   }
+   await waitForRuntimePortsClosed([4303,4304]);
  }
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const file=()=>page.getByLabel('Choose JSON file');

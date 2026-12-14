@@ -23,3 +23,7 @@ Status: targeted remediation candidate; C36 dependency and exact-source rerun re
 C34 private reporting and C35 production signing identity are external acceptance blockers, not resolved by this code. C37 cannot be verified until C36 is verified. Keep unresolved blockers visible and do not claim independent customer feedback, release readiness or publication.
 
 See [C36 observed failure](../evidence/C36.json), [C37 evidence](../evidence/C37.json) and [public guide](../release/USER_GUIDE.md).
+
+## C37-02 — intermittent shutdown observation
+
+Web run 49247819038 job 151510079208 passed 14/15 browser tests; the 360px C33 workflow observed a valid degraded diagnostic response (web ready, engine/storage/identity not ready) where the test required an unavailable diagnostics endpoint after both listeners stopped. The existing shutdown helper incorrectly treated any HTTP error or timeout as proof of listener closure. The new shared probe requires three consecutive ECONNREFUSED observations on both loopback TCP ports; timeouts and resets are inconclusive. The real listener regression accepts no mocked health response, and the original browser outage, lock, restart and manifest assertions remain unchanged. The exact historical timing cause is not proven. Full rerun required.
