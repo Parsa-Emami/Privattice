@@ -310,10 +310,10 @@
     },
     {
       "id": "C35",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Candidate: external pinned Ed25519 release verification, fixed signed artifact set, revision and expiry checks, real packaged N-1 upgrade/executable rollback/forward recovery tests. C34 dependency blocked on confirmed private reporting; C35 CI and production trust provisioning pending."
     },
     {
       "id": "C36",

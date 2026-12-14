@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "commit_id": "C35",
+  "status": "measurement_pending",
+  "planning_template": true,
+  "passed": false,
+  "scope": "signed candidate package verification and executable-only rollback",
+  "production_signer_confirmed": false,
+  "observations": null
+}
