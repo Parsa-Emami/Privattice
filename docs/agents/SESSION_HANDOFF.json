@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "8ee6e1cde24bff4e636469fd4e62b52ba42c0aae",
-  "scope": "C30 core clean-host acceptance candidate",
+  "base_commit": "fd18d3e2d921ccd4005f5c85b284d2301871b153",
+  "scope": "C30 candidate with verified C29 dependency",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -31,7 +31,8 @@
     "C25",
     "C26",
     "C27",
-    "C28"
+    "C28",
+    "C29"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -50,17 +51,17 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C28.json",
-  "final_source_identity": "sha256:61027ffbb136d5cdc076008e308364d3af77eecc38429b2d0253643d7cacef60",
+  "validation_results": "docs/evidence/C29.json",
+  "final_source_identity": "sha256:8f0ea6986c1d64a1ce849b1429347db76f1ac29230fd2ac1e5a601be5387f352",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C29",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C29 empty-store readiness regression corrected; C30 candidate implemented, no core release assertion. Verify C29 before accepting C30.",
+  "next_task": "C30",
+  "next_command": "npm run test:clone",
+  "continuation": "C29 corrected source verified, evidence integrated. C30 candidate committed; sequential metadata CI/merge and actual C30 acceptance pending.",
   "blockers": [
-    "C29 corrected exact-head CI/evidence pending",
-    "C30 actual clone/browser acceptance pending",
-    "Unsupported public/multi-user profiles blocked; OSS C39/C40 pending"
+    "C29 metadata CI/merge pending",
+    "C30 exact-head clone/browser acceptance pending",
+    "Unsupported profiles blocked; OSS C39/C40 pending"
   ],
   "changed_paths": [
     "scripts/clone-smoke.mjs",
