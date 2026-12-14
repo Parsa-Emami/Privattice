@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "OFFLINE_RETENTION_VERIFIED_C24_SCOPE",
+  "readiness": "REDACTED_REPORT_VERIFIED_C25_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -222,10 +222,12 @@
     },
     {
       "id": "C25",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Engine-side pseudonymized report, fresh HMAC aliases and no mapping, strict browser validation and real storage/HTTP/browser tests. C24 source verified; C25 CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C25.json"
+      ],
+      "source_identity": "sha256:6acc64459e2b263e4d7a4cd149d73835d6c17290633908a602e6873b13719204",
+      "notes": "VERIFIED F19 on d53d2967: five workflows, 66 Node, 10 browser, uncached race/clone; relation consistency without mapping and private scoped export."
     },
     {
       "id": "C26",

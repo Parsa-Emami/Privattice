@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "8ccebf216d079895235b8b3e3b75cf6e3644c708",
-  "scope": "C25 candidate with verified C24 dependency",
+  "base_commit": "d53d2967d42cc18575f742b6cac45dcc5b33c892",
+  "scope": "C25 exact-source evidence; C24 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -27,7 +27,8 @@
     "C21",
     "C22",
     "C23",
-    "C24"
+    "C24",
+    "C25"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -44,37 +45,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C24.json",
-  "final_source_identity": "sha256:f56c7b864d78c1a0e51973cea56460c96ba7e4fdd6368ccd3676a2b431cde565",
+  "validation_results": "docs/evidence/C25.json",
+  "final_source_identity": "sha256:6acc64459e2b263e4d7a4cd149d73835d6c17290633908a602e6873b13719204",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C25",
-  "next_command": "npm run test:engine:ci",
-  "continuation": "C24 source verified, evidence integrated. C25 candidate committed; sequential C24 metadata CI/merge and C25 acceptance pending.",
+  "next_task": "C26",
+  "next_command": "npm run plan -- show C26",
+  "continuation": "C25 source passed; evidence recorded. Metadata CI/merge pending.",
   "blockers": [
-    "C24 metadata CI/merge pending",
-    "C25 exact-head CI/evidence pending",
+    "C25 metadata CI/merge pending",
+    "C26 acceptance pending",
     "C27/C28 pending"
   ],
   "changed_paths": [
-    "internal/export/redact.go",
-    "cmd/privattice/export.go",
-    "cmd/privattice/main.go",
-    "scripts/serve-web.mjs",
-    "apps/web/src/lib/engine-client.ts",
-    "apps/web/src/pages/RedactedReport.tsx",
-    "apps/web/src/pages/Paths.tsx",
-    "tests/redact_test.go",
-    "apps/web/tests/redact.spec.ts",
-    "tests/browser/redact.spec.ts",
-    "tests/contracts/domain-contracts.test.mjs",
-    "scripts/verify-engine-tests.mjs",
-    "tests/fixtures/privattice/C25/manifest.json",
-    "docs/engineering/REDACTED_REPORT.md",
     "plans/progress.json",
-    "tests/fixtures/privattice/C25/snapshot-positive.json",
-    "tests/fixtures/privattice/C25/snapshot-cycle.json",
-    "tests/fixtures/privattice/C25/snapshot-branching.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C25.json"
   ]
 }
