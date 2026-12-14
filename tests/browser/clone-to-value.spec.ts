@@ -44,7 +44,8 @@ test('C30 clean local-private reference workflow and durable restart restore',as
   const request=(snapshot:any,id:string)=>({schema_version:1,api_version:'v1',request_id:id,snapshot});
   const snapshot=await load('snapshot-positive'),invalid=await load('snapshot-invalid'),expected=(await load('expected-analysis')).expected;
   expect((await post('/snapshots',request(snapshot,'c30-no-auth'),'' )).status).toBe(401);
-  expect((await post('/snapshots',request(invalid,'c30-invalid'))).status).toBe(422);
+  const missing=await post('/snapshots',request(invalid,'c30-invalid'));expect(missing.status).toBe(400);expect(missing.body.errors[0].code).toBe('IMPORT_REQUIRED_COLUMN');
+  const dangling=structuredClone(snapshot);dangling.snapshot_id='c30-dangling';dangling.relationships[1].to='resource:missing';const rejected=await post('/snapshots',request(dangling,'c30-dangling'));expect(rejected.status).toBe(422);expect(rejected.body.errors.map((e:any)=>e.code)).toContain('SNAPSHOT_ENDPOINT_MISSING');
   expect([400,422]).toContain((await post('/snapshots','{')).status);
   const foreign=structuredClone(snapshot);foreign.tenant_id='tenant:other';for(const e of [...foreign.entities,...foreign.relationships])e.tenant_id='tenant:other';
   expect((await post('/snapshots',request(foreign,'c30-foreign'))).status).toBe(403);

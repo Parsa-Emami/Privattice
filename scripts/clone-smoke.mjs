@@ -122,7 +122,8 @@ try {
   const browserOutput = run(process.execPath, [resolve(checkout,'node_modules/@playwright/test/cli.js'),'test','--config','playwright.c30.config.ts','--reporter=json'], checkout, {timeout:180000});
   const browserReport=JSON.parse(browserOutput);
   if(browserReport.stats?.expected!==1||browserReport.stats?.unexpected!==0||browserReport.stats?.skipped!==0)throw Error('C30 cloned browser acceptance did not pass exactly one test');
-  const result=browserReport.suites.flatMap(s=>s.specs??[]).flatMap(s=>s.tests??[]).flatMap(t=>t.results??[]).find(x=>x.status==='passed');
+  const specs=suites=>suites.flatMap(s=>[...(s.specs??[]),...specs(s.suites??[])]);
+  const result=specs(browserReport.suites).flatMap(s=>s.tests??[]).flatMap(t=>t.results??[]).find(x=>x.status==='passed');
   const observed=result?.attachments?.find(x=>x.name==='c30-observed.json');
   if(!observed?.body&&!observed?.path)throw Error('Missing C30 observed evidence');
   const core=JSON.parse(observed.body?Buffer.from(observed.body,'base64').toString('utf8'):await readFile(resolve(checkout,observed.path),'utf8'));
