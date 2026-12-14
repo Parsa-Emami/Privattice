@@ -407,6 +407,18 @@ func ensurePrivateDirectory(path string) error {
 	return nil
 }
 
+// Readiness is a bounded operational probe, not a full integrity audit.
+// Health stays compatible with commit recovery and idempotent retry.
+func (s *FileStore) Readiness() error {
+ s.gate.RLock();defer s.gate.RUnlock()
+ if s.closed{return ErrClosed}
+ s.mu.RLock();pending:=s.retentionPending||s.state.Revision!=s.durableRevision;s.mu.RUnlock()
+ if pending{return ErrCorrupt}
+ info,err:=os.Lstat(filepath.Join(s.root,"manifest.json"))
+ if err!=nil||!info.Mode().IsRegular()||info.Mode().Perm()&0077!=0||info.Size()<1||info.Size()>MaxManifestBytes{return ErrCorrupt}
+ return nil
+}
+
 func (s *FileStore) Health() error {
 	s.gate.RLock()
 	defer s.gate.RUnlock()

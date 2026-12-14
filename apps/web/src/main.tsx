@@ -8,8 +8,9 @@ import './styles.css';
 import {SimulationPanel} from './pages/Remediation';
 import {PathPanel} from './pages/Paths';
 import {Inventory,type ImportAttempt} from './pages/Inventory';
+import {Diagnostics} from './pages/Diagnostics';
 
-type Runtime = { projectId: string; apiBasePath: string; engineEnabled: false; maxPreviewBytes: number };
+type Runtime = { projectId: string; apiBasePath: string; engineEnabled: false; maxPreviewBytes: number; diagnosticsPath?: string };
 type EngineState = { state: 'checking' | 'ready' | 'unavailable'; meta?: EngineMeta };
 type Route = 'workspace' | 'roadmap';
 type Assertion = {
@@ -252,6 +253,7 @@ function App({ config }: { config: Runtime }) {
       {page === 'workspace' ? <>
         <section className="notice" aria-label="Availability"><span className="dot"/>The workspace is available.</section>
         <section className="notice" aria-label="Engine status"><span className="dot"/>{engine.state === 'ready' && engine.meta ? `Engine ready · v${engine.meta.version} · health, validation and durable local snapshot storage; bounded adjacency projection is available after saving; bounded potential path analysis and hypothetical simulation are available.` : engine.state === 'checking' ? 'Checking the local engine…' : engine.state === 'unavailable' ? 'The local engine is unavailable. Restart the workspace with npm start.' : 'The local engine is unavailable in this web-only serving mode.'}</section>
+        <Diagnostics path={config.diagnosticsPath}/>
         {privateMode?<section aria-label="Local owner authentication" className="panel"><h2>Local-private workspace</h2>{unlocked?<><p>Owner credential accepted for this tab. The engine checks every protected request.</p><button disabled={validationBusy||commitBusy||projectionBusy} onClick={lock}>Lock workspace</button></>:<><label>Local owner credential <input ref={credential} type="password" autoComplete="off" maxLength={64} disabled={authBusy}/></label><button disabled={authBusy} onClick={()=>void unlock()}>Unlock workspace</button></>}{authError&&<p role="alert">{authError}</p>}</section>:<p className="muted">Local-demo profile: synthetic data only. Do not import private inventory in this unauthenticated demo.</p>}
         <div className="grid"><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON inventory snapshot to inspect its top-level fields. It stays in this tab until you explicitly validate or save it through the local loopback engine; no remote service receives it.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" disabled={validationBusy || commitBusy || projectionBusy || (privateMode&&!unlocked)} accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · local validation and explicit local save</p>
           {error && <p role="alert" className="error">{error}</p>}

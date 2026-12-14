@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "1c31a376237b1f3c62d7e2fe844680dcb1ca45b2",
-  "scope": "C28 observed constrained runtime evidence",
+  "base_commit": "b84e821775d3d289ba877895edc35a33eb69c89b",
+  "scope": "C29 readiness and diagnostics candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -55,19 +55,33 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C29",
-  "next_command": "npm run plan -- show C29",
-  "continuation": "C28 exact source passed; actual report recorded. Metadata CI/merge pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C28 observed constrained benchmark verified; C29 candidate committed. Metadata CI/merge and exact C29 acceptance pending.",
   "blockers": [
     "C28 metadata CI/merge pending",
-    "C29 acceptance pending",
-    "Unsupported profiles blocked"
+    "C29 exact-head CI/evidence pending",
+    "C30 core gate; unsupported profiles blocked"
   ],
   "changed_paths": [
+    "cmd/privattice/main.go",
+    "cmd/privattice/main_test.go",
+    "internal/storage/adapter.go",
+    "internal/http/api.go",
+    "scripts/serve-web.mjs",
+    "scripts/start-local.mjs",
+    "apps/web/src/lib/runtime-config.mjs",
+    "ops/web/runtime-config.json",
+    "apps/web/public/runtime-config.json",
+    "apps/web/src/main.tsx",
+    "apps/web/src/pages/Diagnostics.tsx",
+    "tests/web/engine-readiness.test.mjs",
+    "ops/diagnostics.md",
+    "scripts/verify-engine-tests.mjs",
+    "tests/fixtures/privattice/C29/manifest.json",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C28.json",
-    "docs/evidence/performance.json"
+    "tests/fixtures/privattice/C29/snapshot-positive.json",
+    "tests/fixtures/privattice/C29/snapshot-cycle.json",
+    "tests/fixtures/privattice/C29/snapshot-branching.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

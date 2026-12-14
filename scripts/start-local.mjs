@@ -331,7 +331,7 @@ async function main() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => {
     if (error.code !== 'STARTUP_CANCELLED') {
-      console.error((error.code ? error.code + ': ' : '') + error.message);
+      console.error(typeof error.code==='string'&&/^[A-Z][A-Z0-9_]{0,63}$/.test(error.code)?error.code:'LOCAL_RUNTIME_FAILED');
       process.exitCode = 1;
     }
   });

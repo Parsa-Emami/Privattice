@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const modulePath = 'github.com/Parsa-Emami/Privattice';
 export const required = Object.freeze({
-  'cmd/privattice': ['TestEngineMetadataAdvertisesContractValidation','TestSnapshotStorageMetadataAndCommitRoute','TestGracefulShutdownClosesTheListener'],
+  'cmd/privattice': ['TestEngineMetadataAdvertisesContractValidation','TestSnapshotStorageMetadataAndCommitRoute','TestGracefulShutdownClosesTheListener','TestC29RealStorageReadiness'],
   'internal/graph': ['TestC12TicketExpiryReplayScopeAndUnavailable','TestC14ActiveTraversalCancellationAndDeadline','TestC14CycleEvidenceBound'],
   'internal/contracts': ['TestPositiveSnapshotFixtureIsAcceptedForValidationOnly','TestCompatibilityAndSemanticFixtures','TestCancellationAndDeadlineAreTypedAndRetryable'],
   'internal/storage': ['TestFileStoreCommitReplayConflictsAndTenantIsolation','TestDiskFullDoesNotPublishVisibleStateAndRetrySucceeds','TestRecoveryAfterAbruptProcessInterruption','TestCorruptManifestAndObjectsFailClosed','TestC10KillWriterPreservesCompletePriorOrNewRevision','TestC10VisibilityWaitsForDurableManifestAndResolvesLostAck','TestC10DiskAndQuotaFailurePreservePriorRevision','TestC24KillRetentionRecovery','TestC24UncertainRetirementRequiresReopen'],

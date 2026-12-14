@@ -40,8 +40,32 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
   const publicRoot = resolve(root);
   const MAX_CONCURRENT_ENGINE_POSTS = 5;
   let activeEnginePosts = 0;
+  // Finite, enum-only operational events; never retain request URL, body,
+  // headers, tenant, token, raw exception, stack, or inventory data.
+  const events=[];const codes=new Set(['ENGINE_UNAVAILABLE','ENGINE_PROTOCOL_INVALID','STORAGE_NOT_READY','IDENTITY_NOT_READY','WEB_ASSETS_MISSING','ENGINE_BUSY','REQUEST_REJECTED']);
+  const record=code=>{if(!codes.has(code))return;events.push(code);if(events.length>32)events.shift();};
+  const readiness=async()=>{
+    let webReady=false;
+    try{const file=await realpath(resolve(publicRoot,'index.html'));webReady=within(file)&&(await stat(file)).isFile();}catch{}
+    if(!webReady)record('WEB_ASSETS_MISSING');
+    const out={schema_version:1,webReady,engineReady:false,storageReady:false,identityReady:false,providers:'not_required',engineState:engineBase?'unavailable':'not_configured',domainReady:false};
+    if(engineBase){
+      try{
+        const response=await fetch(engineBase+'/api/v1/diagnostics',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(1500)});
+        // Bound even a malformed local upstream response.
+        const reader=response.body?.getReader();let size=0;const chunks=[];
+        if(!reader)throw Error('missing body');
+        try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();throw Error('oversized diagnostic');}chunks.push(Buffer.from(value));}}finally{reader.releaseLock();}
+        const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if(![200,503].includes(response.status)||value?.schema_version!==1||value.engine!=='ready'||typeof value.storage_ready!=='boolean'||typeof value.identity_ready!=='boolean'||value.providers!=='not_required'||value.domain_ready!==false||((response.status===200)!==(value.storage_ready&&value.identity_ready))){record('ENGINE_PROTOCOL_INVALID');out.engineState='invalid_response';}
+        else{out.engineReady=true;out.engineState='ready';out.storageReady=value.storage_ready;out.identityReady=value.identity_ready;if(!out.storageReady)record('STORAGE_NOT_READY');if(!out.identityReady)record('IDENTITY_NOT_READY');}
+      }catch{record('ENGINE_UNAVAILABLE');}
+    }
+    return out;
+  };
   const within = path => { const diff = relative(publicRoot, path); return diff !== '..' && !diff.startsWith('../') && !isAbsolute(diff); };
   const send = (req, res, status, body, type = 'application/json; charset=utf-8') => {
+    if(status===429)record('ENGINE_BUSY');else if(status>=400&&status<500)record('REQUEST_REJECTED');
     const bytes = Buffer.isBuffer(body) ? body : Buffer.from(body);
     res.writeHead(status, { 'Content-Type': type, 'Content-Length': bytes.length });
     res.end(req.method === 'HEAD' ? undefined : bytes);
@@ -102,19 +126,14 @@ export function createWebServer({ root, config, projectId, engineUrl = null }) {
       return;
     }
     if (path === '/healthz') { send(req, res, 200, '{"status":"ok","scope":"web-shell"}'); return; }
-    if (path === '/readyz') {
-      try {
-        await stat(resolve(publicRoot, 'index.html'));
-        if (!engineBase) { send(req, res, 200, '{"status":"ready","scope":"web-shell","engineReady":false}'); return; }
-        const response = await fetch(engineBase + '/readyz', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1500) });
-        if (!response.ok) { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); return; }
-        const meta = await response.json();
-        if (meta?.schemaVersion !== 1 || meta?.apiVersion !== 'v1' || meta?.service !== 'privattice-engine' || meta?.status !== 'ready' || typeof meta?.version !== 'string' || !Array.isArray(meta?.capabilities) || meta.capabilities.length !== 3 || meta.capabilities[0] !== 'health' || meta.capabilities[1] !== 'contract-validation' || meta.capabilities[2] !== 'snapshot-storage' || meta?.storageReady !== true || meta?.domainReady !== false) {
-          send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}');
-          return;
-        }
-        send(req, res, 200, JSON.stringify({ status: 'ready', scope: 'web-and-engine', engineReady: true, storageReady: true, engineVersion: meta.version }));
-      } catch { send(req, res, 503, '{"status":"not_ready","scope":"web-and-engine","engineReady":false}'); }
+    if (path === '/readyz' || path === '/api/diagnostics') {
+      const result=await readiness();
+      const ready=result.webReady&&(!engineBase||result.engineReady&&result.storageReady&&result.identityReady);
+      if(path==='/api/diagnostics'){
+        send(req,res,ready?200:503,JSON.stringify({...result,status:ready?'ready':'not_ready',recentEvents:[...events]}));
+      }else{
+        send(req,res,ready?200:503,JSON.stringify({...result,status:ready?'ready':'not_ready',scope:engineBase?'web-and-engine':'web-shell'}));
+      }
       return;
     }
     if (path === '/runtime-config.json') { send(req, res, 200, JSON.stringify(valid)); return; }
@@ -214,7 +233,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   await stat(resolve(options.root, 'index.html'));
   const server = createWebServer({ root: options.root, config, projectId: product.slug });
   server.maxRequestsPerSocket = 1000;
-  server.on('error', error => { console.error(error.message); process.exitCode = 1; });
+  server.on('error', () => { console.error('WEB_SERVER_FAILED'); process.exitCode = 1; });
   server.listen(+options.port, options.host, () => console.log(JSON.stringify({ service: product.slug + '-web', host: options.host, port: +options.port, engineReady: false })));
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
     server.close(() => process.exit(0));

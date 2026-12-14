@@ -258,10 +258,10 @@
     },
     {
       "id": "C29",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Typed engine/web/storage/identity/provider readiness, bounded enum-only redacted diagnostics, manual browser panel and real recovery/secret regression tests; exact-head CI pending."
     },
     {
       "id": "C30",

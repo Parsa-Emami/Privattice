@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+ "io"
 	"mime"
 	"net"
 	"net/http"
@@ -222,20 +223,34 @@ func engineHandler() http.Handler {
 
 func engineHandlerWithStore(store storage.Store) http.Handler {return engineHandlerWithGate(store,nil)}
 func engineHandlerWithGate(store storage.Store,gate *privateapi.Gate) http.Handler {
+ rawStore:=store
  store=gate.Scope(store)
-	mux := http.NewServeMux()
+ storageReady:=func()bool{
+  if rawStore==nil||rawStore.Health()!=nil{return false}
+  if probe,ok:=rawStore.(interface{Readiness()error});ok{return probe.Readiness()==nil}
+  return false
+ }
+ mux := http.NewServeMux()
 	metaHandler := func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
 			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method_not_allowed"}, r.Method == http.MethodHead)
 			return
 		}
-		meta:=metadata(store != nil && store.Health() == nil);meta.PrivateProfile=gate!=nil
-		writeJSON(w, http.StatusOK, meta, r.Method == http.MethodHead)
+		meta:=metadata(storageReady());meta.PrivateProfile=gate!=nil
+  status:=http.StatusOK
+  if r.URL.Path=="/readyz"&&(!meta.StorageReady||!gate.IdentityReady()){status=http.StatusServiceUnavailable;meta.Status="not_ready"}
+  writeJSON(w,status,meta,r.Method==http.MethodHead)
 	}
 	mux.HandleFunc("/healthz", metaHandler)
 	mux.HandleFunc("/readyz", metaHandler)
-	mux.HandleFunc("/api/v1/meta", metaHandler)
+ mux.HandleFunc("/api/v1/meta", metaHandler)
+ mux.HandleFunc("/api/v1/diagnostics",func(w http.ResponseWriter,r *http.Request){
+  if r.Method!=http.MethodGet&&r.Method!=http.MethodHead{w.Header().Set("Allow","GET, HEAD");writeJSON(w,405,map[string]string{"error":"METHOD_NOT_ALLOWED"},false);return}
+  storageOK,identityOK:=storageReady(),gate.IdentityReady()
+  status:=200;if !storageOK||!identityOK{status=503}
+  writeJSON(w,status,map[string]any{"schema_version":1,"engine":"ready","storage_ready":storageOK,"identity_ready":identityOK,"providers":"not_required","domain_ready":false},r.Method==http.MethodHead)
+ })
 	mux.HandleFunc("/api/v1/contracts/validate", contractValidationHandler)
 	storageRequestSlots := make(chan struct{}, storage.DefaultQueueCapacity+1)
 	mux.HandleFunc("/api/v1/snapshots", snapshotCommitHandler(store, storageRequestSlots))
@@ -281,6 +296,7 @@ func runWithGate(host string, port int, store storage.Store,gate *privateapi.Gat
 
 	server := &http.Server{
 		Handler:           engineHandlerWithGate(store,gate),
+  ErrorLog: log.New(io.Discard,"",0), // Never log raw HTTP request/panic details.
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -296,7 +312,7 @@ func runWithGate(host string, port int, store storage.Store,gate *privateapi.Gat
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		if err := server.Shutdown(shutdownCtx); err != nil {
-			log.Printf("graceful shutdown failed: %v", err)
+			log.Print("ENGINE_SHUTDOWN_FAILED")
 		}
 	}()
 	log.Printf("privattice-engine listening on %s", listener.Addr().String())
@@ -331,7 +347,7 @@ func main() {
 		var err error
 		root, err = storage.DefaultDataDir()
 		if err != nil {
-			log.Printf("storage configuration failed: %v", err)
+			log.Print("STORAGE_CONFIGURATION_FAILED")
 			os.Exit(1)
 		}
 	}
@@ -344,14 +360,14 @@ func main() {
  if *retentionMode!=""&&!gate.AllowsMaintenanceTenant(*retentionTenant){log.Print("retention tenant forbidden");os.Exit(1)}
  store, err := storage.OpenFileStore(root)
 	if err != nil {
-		log.Printf("authoritative storage failed to open: %v", err)
+		log.Print("STORAGE_OPEN_FAILED")
 		os.Exit(1)
 	}
 	defer func() {
 		closeContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := store.Close(closeContext); err != nil {
-			log.Printf("storage shutdown failed: %v", err)
+			log.Print("STORAGE_SHUTDOWN_FAILED")
 		}
 	}()
 	if err:=privateapi.BindRoot(root,gate);err!=nil{_=store.Close(context.Background());log.Print("private profile storage binding failed");os.Exit(1)}
@@ -360,12 +376,12 @@ func main() {
  q:=retention.Request{TenantID:*retentionTenant,Before:*retentionBefore}
  var output any;var err error
  if *retentionMode=="plan"{output,err=store.PlanRetention(ctx,q)}else{output,err=store.ApplyRetention(ctx,q,*retentionConfirm)}
- if err!=nil{_=store.Close(context.Background());log.Printf("retention failed: %v",err);os.Exit(1)}
+ if err!=nil{_=store.Close(context.Background());log.Print("RETENTION_FAILED: reopen and inspect a new plan before retrying");os.Exit(1)}
  if err:=json.NewEncoder(os.Stdout).Encode(output);err!=nil{_=store.Close(context.Background());log.Print("retention output failed");os.Exit(1)}
  return
  }
  if err := runWithGate(*host, *port, store,gate); err != nil {
-		log.Printf("engine startup failed: %v", err)
+		log.Print("ENGINE_STARTUP_FAILED")
 		os.Exit(1)
 	}
 }
