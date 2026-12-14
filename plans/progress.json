@@ -325,8 +325,8 @@
       "evidence": [
         "docs/evidence/C36.json"
       ],
-      "source_identity": "sha256:0d283a579f5cbba69e46e6ec95f10afa619e5e8920a148a1e1389ac3d495312b",
-      "notes": "Initial 4/5 workflows; existing web verify PASS, independent-onboarding FAIL at invalid input. Observed evidence recorded; validation vs commit error-code correction awaits rerun. C34/C35 remain blocked."
+      "source_identity": "sha256:5a5eabf4067954dcd18ee6510394dd9b2776a8430ef7613add8db48dc77b4d96",
+      "notes": "5/5 CI technical pass; clean guide all 11 steps, explicit validation/commit rejection, actual outage/restart and unchanged authority observed. C34/C35 dependencies remain blocked; not verified."
     },
     {
       "id": "C37",
