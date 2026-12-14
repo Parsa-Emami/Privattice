@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-14",
+  "commit_id": "C32",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Local-private loopback, Host/Origin, fixed routes, no-store and static asset boundary; real runtime restart/replay and immutable authority.",
+  "tested_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
+  "ci_checkout_commit": "4b6ce93e972879131549f55b76fbbe6d6ba729e0",
+  "source_tree_sha": "9282a3b909ce0018bcbe35a882b3883418095fd5",
+  "source_identity": "sha256:3f5f94924ac2b8f3ab18597a4d8fab829c050e6d07f0f7185a47dd7219e4c6a2",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C32/manifest.json"
+  },
+  "fixture_hashes": {
+    "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+    "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+    "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run verify:reference",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run test:engine",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "C26 benchmark",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "C28 constrained benchmark",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "72/72; both C32 network tests passed"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "12/12"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run package:full",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    },
+    {
+      "command": "npm run test:package",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "output": "PASS"
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "contracts",
+      "run_id": 49228314419,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49228314419"
+    },
+    {
+      "name": "plan-consistency",
+      "run_id": 49228314363,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49228314363"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49228314370,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49228314370"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49228314423,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49228314423"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49228314360,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49228314360"
+    }
+  ],
+  "results": {
+    "network": "PASS real loopback local-private Host/Origin, spoofed headers, ambiguous API paths, missing binary/provider, invalid snapshot, cache and restart",
+    "static": "PASS asset allowlist, immutable versioned assets, symlink and JSON leakage rejection",
+    "node": "72/72",
+    "browser": "12/12",
+    "race": "PASS",
+    "clone": "PASS",
+    "package": "PASS reproducible payload/archive and extracted smoke"
+  },
+  "limitations": [
+    "No external domain, TLS ingress, remote/public deployment or multi-user profile certified. Actual non-loopback connection not exercised by a remote host; loopback bind and host/origin tests observed.",
+    "No independent penetration test; C33 compatibility/accessibility and C39/C40 publication pending."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}

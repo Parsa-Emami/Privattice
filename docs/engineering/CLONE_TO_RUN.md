@@ -61,3 +61,7 @@ The supported product profile and full clone-to-value workflow remain gated by C
 ## Full-product contract
 
 C30 proves the complete reference workflow, negative cases, restart and restore on a clean supported host. C40 proves the full published OSS v1. C03 is the runtime foundation; C04 adds typed validation; C05 adds durable local snapshot commits. Graph analysis and full product readiness remain gated by later phases. No paid account, cloud service, public domain, sibling clone, customer pilot count or app-store launch is required.
+
+## C32 network boundary
+
+No public domain is needed for the local runtime. Keep both listeners on numeric loopback and private storage/policy outside the web root. See [deployment boundary](../../infra/deployment.md); optional remote TLS ingress remains unsupported and unverified.
