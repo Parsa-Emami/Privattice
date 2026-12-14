@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-14",
-  "base_commit": "1c237213eb768ea5da793d8b81a890fa7ee47c0c",
-  "scope": "C37 exact-source technical acceptance evidence only",
+  "base_commit": "760b929f50e2e11c90b6b87e7b5e372f34eb1dc2",
+  "scope": "C37 ordered synchronization of C34-C36 acceptance evidence",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -53,18 +53,22 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
-  "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
-  "continuation": "Do not mark verified or merge until C34 reporting and C35 independent production signer trust are actually confirmed; sequentially verify and merge with exact head CI.",
+  "next_command": "Obtain independent non-owner form confirmation; refresh exact-source candidate and independently verify production signing.",
+  "continuation": "Fresh exact-head CI required. Candidate 16733479196 superseded for signing; no verified promotion or merge until external acceptance.",
   "blockers": [
-    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
     "C36-C37 technical acceptance passed, dependency verification pending."
   ],
   "changed_paths": [
-    "docs/evidence/C37.json",
+    "docs/evidence/C34.json",
+    "docs/evidence/C35.json",
+    "docs/evidence/release-verification.json",
+    "docs/evidence/C36.json",
     "plans/progress.json",
     "plans/project-state.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C37.json"
   ]
 }

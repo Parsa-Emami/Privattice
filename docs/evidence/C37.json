@@ -332,7 +332,7 @@
     "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e"
   },
   "blockers": [
-    "C34 private vulnerability reporting activation not independently confirmed",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production signer and independent trust not confirmed",
     "C36 dependency not verified on main"
   ],

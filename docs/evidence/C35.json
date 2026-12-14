@@ -276,7 +276,7 @@
     }
   },
   "blockers": [
-    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C36 entry requires verified C35; independent onboarding has not been performed."
   ],
@@ -288,11 +288,15 @@
   "protected_paths_changed": [],
   "core_ready": false,
   "owner_preparation_candidate": {
-    "status": "implemented_not_executed_with_real_signer",
+    "status": "technical_test_passed_on_previous_head_fresh_ci_required",
     "runbook": "docs/release/OWNER_ACCEPTANCE.md",
     "script": "scripts/prepare-release-signing.mjs",
     "test": "tests/web/release-signing-preparation.test.mjs",
     "production_signer_confirmed": false,
-    "private_reporting_confirmed": false
+    "private_reporting_confirmed": false,
+    "prior_candidate_artifact": 16733479196,
+    "prior_candidate_signing_authorized": false,
+    "private_reporting_activation_reported": true,
+    "independent_form_confirmation_pending": true
   }
 }
