@@ -56,29 +56,7 @@ jobs:
             lscpu
             free -b
             df -B1 "$RUNNER_TEMP"
-            GOMAXPROCS=2 go test ./tests -run '^      - run: npm test
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: npm run test:browser
-      - run: npm run test:clone
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: runtime-${{ github.sha }}
-          path: |
-            ${{ runner.temp }}/runtime-evidence.json
-            ${{ runner.temp }}/graph-benchmark.txt
-          retention-days: 14
-          if-no-files-found: error
- -bench '^BenchmarkC26Target      - run: npm test
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: npm run test:browser
-      - run: npm run test:clone
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: runtime-${{ github.sha }}
-          path: ${{ runner.temp }}/runtime-evidence.json
-          retention-days: 14
-          if-no-files-found: error
- -benchtime=3x -count=1 -benchmem -timeout=90s
+            GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s
           } | tee "$RUNNER_TEMP/graph-benchmark.txt"
       - run: npm run build
       - run: npm test
@@ -88,6 +66,8 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: runtime-${{ github.sha }}
-          path: ${{ runner.temp }}/runtime-evidence.json
+          path: |
+            ${{ runner.temp }}/runtime-evidence.json
+            ${{ runner.temp }}/graph-benchmark.txt
           retention-days: 14
           if-no-files-found: error
