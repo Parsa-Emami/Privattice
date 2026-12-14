@@ -33,7 +33,8 @@
     "test:engine:ci": "node scripts/verify-engine-tests.mjs",
     "package:full": "node scripts/package-product.mjs",
     "package:source": "node scripts/package-source.mjs",
-    "test:package": "node scripts/package-smoke.mjs"
+    "test:package": "node scripts/package-smoke.mjs",
+    "test:compatibility": "node scripts/verify-compatible-update.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

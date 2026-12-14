@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "commit_id": "C33",
+  "status": "measurement_pending",
+  "planning_template": true,
+  "passed": false,
+  "viewports": [
+    360,
+    1440
+  ],
+  "previous_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
+  "observations": null,
+  "note": "No observed C33 acceptance until exact CI; keyboard regression not full accessibility certification."
+}

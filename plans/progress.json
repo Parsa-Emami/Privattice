@@ -294,10 +294,10 @@
     },
     {
       "id": "C33",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Full reference keyboard browser at 360/1440, invalid/empty/transport interruption/actual outage, previous exact C32 source produces data and export for current reopening, signed synthetic evidence and stale replay negative checks. CI pending."
     },
     {
       "id": "C34",
