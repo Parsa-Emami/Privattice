@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-13",
-  "base_commit": "4176713f99ccd17d0152ef66b50d38f82db3e0db",
-  "scope": "C35 signed distribution candidate with C34 technical evidence and unresolved dependency",
+  "date": "2026-12-14",
+  "base_commit": "ff122dd2f9773a9e9bc21f89c42c4ca144090e41",
+  "scope": "C35 observed technical CI closure and C36 dependency preflight",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -33,7 +33,10 @@
     "C27",
     "C28",
     "C29",
-    "C30"
+    "C30",
+    "C31",
+    "C32",
+    "C33"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -50,35 +53,29 @@
     "C28 constrained benchmark",
     "npm test",
     "npm run test:browser",
+    "C33 compatibility",
     "npm run test:clone",
     "npm run package:full",
-    "npm run test:package"
+    "npm run test:package",
+    "npm run test:upgrade"
   ],
-  "validation_results": "docs/evidence/C34.json",
-  "final_source_identity": "sha256:c670e00f7a24a630781c02fe5832ce21ab7cd2900c8b81c84b8c88303c027c3c",
+  "validation_results": "docs/evidence/C35.json",
+  "final_source_identity": "sha256:fe50243a42043a2af37ff46dbce8204c5e15fc6137dfd05bea879fadd0cde55c",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
-  "next_command": "Confirm repository private vulnerability reporting via GitHub settings or verified independent private contact",
-  "continuation": "C33 merged; C34 technical tests passed but blocked on reporting channel. C35 independently committed; no verified/merge until all dependencies and tests pass.",
+  "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
+  "continuation": "C35 CI 5/5 PASS on recorded source; production trust and C34 blocked. C36 not executed or certified. Preserve ordered PR merges and exact head checks.",
   "blockers": [
-    "C34 confirmed private security reporting route pending",
-    "C35 dependency and production trust/CI pending",
-    "C39/C40 publication pending"
+    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
+    "C36 entry requires verified C35; independent onboarding has not been performed."
   ],
   "changed_paths": [
-    "scripts/verify-release.mjs",
-    "tests/release/upgrade-recovery.mjs",
-    "tests/web/release-verification.test.mjs",
+    "docs/evidence/C35.json",
     "docs/evidence/release-verification.json",
-    "docs/release/ARTIFACTS.md",
-    "package.json",
-    ".github/workflows/runtime.yml",
-    "tests/fixtures/privattice/C35/manifest.json",
     "plans/progress.json",
-    "tests/fixtures/privattice/C35/snapshot-positive.json",
-    "tests/fixtures/privattice/C35/snapshot-invalid.json",
-    "tests/fixtures/privattice/C35/expected-analysis.json",
+    "plans/project-state.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]
 }

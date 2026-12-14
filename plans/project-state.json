@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
-  "readiness": "C34_TECHNICAL_PASS_PRIVATE_REPORTING_BLOCKED",
+  "reviewed_commit": "ff122dd2f9773a9e9bc21f89c42c4ca144090e41",
+  "readiness": "C34_C35_TECHNICAL_PASS_ACCEPTANCE_BLOCKED",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -39,15 +39,18 @@
     "Actual clean clone local-private reference workflow and restart",
     "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime",
     "C32 VERIFIED: actual local-private network/cache boundaries and restart acceptance.",
-    "C33 VERIFIED: full keyboard reference workflow at both viewports, prior implementation durable data and byte-identical report compatibility."
+    "C33 VERIFIED: full keyboard reference workflow at both viewports, prior implementation durable data and byte-identical report compatibility.",
+    "C34 technical public guide and local-private walkthrough PASS; reporting route unconfirmed.",
+    "C35 technical candidate verification: independent ephemeral Ed25519 test trust, signed artifacts, upgrade and binary-only rollback preserve latest inventory; production trust not confirmed."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
   "next_task": "C34",
   "next_command": "Confirm repository private vulnerability reporting via GitHub settings or verified independent private contact",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C34 confirmed private security reporting route pending",
-    "C35 dependency and production trust/CI pending",
+    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
+    "C36 entry requires verified C35; independent onboarding has not been performed.",
     "C39/C40 publication pending"
   ]
 }
