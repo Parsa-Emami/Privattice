@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "95d7bd1aa74cfd86e2f70bfe0246924279b9caaf",
-  "scope": "C27 supported local security evidence; C26 source verified",
+  "base_commit": "0175239baa6802cd8e37efa99aad00b4ce3279ec",
+  "scope": "C28 constrained local runtime candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -53,18 +53,25 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C28",
-  "next_command": "npm run plan -- show C28",
-  "continuation": "C27 exact-source supported local scope passed. C26/C27 metadata merge and C28 hardware pending.",
+  "next_command": "node scripts/benchmark-local.mjs /absolute/new-evidence.json (inside verified target cgroup)",
+  "continuation": "C27 exact-source local scope verified; C28 candidate implemented. Sequential metadata merge and actual constrained measurement pending.",
   "blockers": [
     "C26/C27 metadata CI/merge pending",
-    "C28 target hardware pending",
+    "C28 actual constrained measurement and exact-head CI pending",
     "Unsupported public/multi-user/active-token replay-resistant profiles blocked"
   ],
   "changed_paths": [
+    "scripts/benchmark-local.mjs",
+    "tests/scenarios/target-workload.json",
+    "docs/evidence/performance.json",
+    "docs/engineering/LOCAL_RUNTIME_PERFORMANCE.md",
+    "tests/contracts/benchmark-local.test.mjs",
+    "tests/fixtures/privattice/C28/manifest.json",
+    ".github/workflows/runtime.yml",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C27.json"
+    "tests/fixtures/privattice/C28/snapshot-positive.json",
+    "tests/fixtures/privattice/C28/snapshot-cycle.json",
+    "tests/fixtures/privattice/C28/snapshot-branching.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

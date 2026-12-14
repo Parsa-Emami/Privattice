@@ -249,10 +249,10 @@
     },
     {
       "id": "C28",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Real private runtime benchmark constrained by Linux cgroup v2 CPU/memory/swap, disk/CPU/RSS/latency measurements, overload and cancellation, restart and immutable inventory; actual exact-head CI pending."
     },
     {
       "id": "C29",

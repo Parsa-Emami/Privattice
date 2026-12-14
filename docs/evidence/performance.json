@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "commit_id": "C28",
+  "status": "measurement_pending",
+  "passed": false,
+  "planning_template": true,
+  "scenario": "tests/scenarios/target-workload.json",
+  "command": "node scripts/benchmark-local.mjs /absolute/new-evidence.json (inside dedicated Linux cgroup v2)",
+  "artifact": "local-performance.json",
+  "observations": null,
+  "scope": "Full local-private Go engine and Node same-origin proxy under 2 CPU quota / 2 GiB memory / no swap; at least 10 GiB free disk. Not Chromium or public service.",
+  "note": "No measurements asserted here. Record actual exact-source run in docs/evidence/C28.json and replace this template only after acceptance."
+}
