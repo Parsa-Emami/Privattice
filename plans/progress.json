@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_UX_COMPATIBILITY_VERIFIED_C33_SCOPE",
+  "readiness": "C34_TECHNICAL_PASS_PRIVATE_REPORTING_BLOCKED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -303,10 +303,12 @@
     },
     {
       "id": "C34",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Public local-first installation, usage, licensing, recovery, support and security guidance; C34 synthetic guide walkthrough at 360px, owner CLI, keyboard/XSS/negative cases and docs regression. Private reporting route activation could not be confirmed; C33 and C34 exact CI pending."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C34.json"
+      ],
+      "source_identity": "sha256:c670e00f7a24a630781c02fe5832ce21ab7cd2900c8b81c84b8c88303c027c3c",
+      "notes": "Technical exact-source CI 5/5, 73 Node, 15 browser, race/clone/package PASS. Required confirmed private vulnerability reporting route remains unconfirmed; not verified."
     },
     {
       "id": "C35",
