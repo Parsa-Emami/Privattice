@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "da6d4112049427a655433969d71143329189e5de",
-  "readiness": "GRAPH_CAPACITY_VERIFIED_C26_SCOPE",
+  "reviewed_commit": "95d7bd1aa74cfd86e2f70bfe0246924279b9caaf",
+  "readiness": "LOCAL_SECURITY_VERIFIED_C27_SCOPE",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -32,14 +32,15 @@
     "C23 VERIFIED: portable report binds exact saved snapshot, rules, query bounds, source evidence and checksum.",
     "C24 VERIFIED: exact-plan offline retirement, no expired source resurrection, real restart and SIGKILL recovery; prior concurrent storage guarantees preserved.",
     "C25 VERIFIED: pseudonymized reports preserve relation consistency without exporting raw identifiers or mapping.",
-    "C26 VERIFIED: actual compact 10k/50k bounded query benchmark under 2s and 8 MiB CSR estimate, overload and deterministic restart acceptance."
+    "C26 VERIFIED: actual compact 10k/50k bounded query benchmark under 2s and 8 MiB CSR estimate, overload and deterministic restart acceptance.",
+    "C27 scoped VERIFIED: direct/proxied owner/tenant boundary, negative UAT and browser revocation. Active stolen bearer replay resistance unsupported."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
-  "next_task": "C27",
-  "next_command": "npm run plan -- show C27",
+  "next_task": "C28",
+  "next_command": "npm run plan -- show C28",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C27+ remain; C30 core gate",
-    "C28 whole-system target hardware pending"
+    "C28+ remain; C30 core gate",
+    "Unsupported replay-resistant/public/multi-user profiles blocked; C28 hardware pending"
   ]
 }
