@@ -67,7 +67,7 @@ try{
   const browserReport=join(temp,'browser-observed.json');
   const testResult=spawnSync(process.execPath,[join(checkout,'node_modules/@playwright/test/cli.js'),'test','--config','playwright.c36.config.ts'],{cwd:checkout,env:{...cleanEnv,npm_execpath:npm,C36_BROWSER_EVIDENCE:browserReport},encoding:'utf8',timeout:240000,maxBuffer:8*1024*1024});
   stage='browser guide workflow';
-  report.commands.push({command:stage,exit_code:testResult.status,expected_exit_code:0,passed:testResult.status===0&&!testResult.error});
+  report.commands.push({command:stage,exit_code:testResult.status,expected_exit_code:0,signal:testResult.signal??null,spawn_error:testResult.error?.code??null,passed:testResult.status===0&&!testResult.error});
   try{report.browser=JSON.parse(await readFile(browserReport,'utf8'));}catch{report.failures.push({stage,code:'MISSING_BROWSER_OBSERVATION'});}
   assert.equal(testResult.status,0);assert.equal(report.browser?.passed,true);assert.equal(report.browser?.restart_verified,true);assert.equal(report.browser?.authority_unchanged,true);
   assert.equal(report.browser?.rejected_after_restart,true);
