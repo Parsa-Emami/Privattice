@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,type Locator} from '@playwright/test';
 import {spawn,type ChildProcess} from 'node:child_process';
 import {createHash,randomBytes} from 'node:crypto';
 import {mkdtemp,readFile,writeFile,rm,access} from 'node:fs/promises';
@@ -12,6 +12,7 @@ import {validateLaunchConfig} from '../../scripts/start-local.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const fixtureDir=join(root,'tests/fixtures/privattice/C33');
 const sleep=(ms:number)=>new Promise(done=>setTimeout(done,ms));
+async function activate(button:Locator){await expect(button).toBeEnabled();await button.focus();await expect(button).toBeFocused();await button.press('Enter');}
 async function port(){const s=createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const a=s.address();if(!a||typeof a==='string')throw Error('port');const n=a.port;await new Promise<void>(done=>s.close(()=>done()));return n;}
 for(const width of [360,1440])test('C33 keyboard reference workflow at '+width+'px with failures and restart',async({page},info)=>{
  test.skip(process.platform!=='linux','Supported Linux profile required');test.setTimeout(120000);
@@ -51,33 +52,33 @@ for(const width of [360,1440])test('C33 keyboard reference workflow at '+width+'
   expect((await post('/snapshots',request(foreign,'c33-foreign'))).status).toBe(403);
   const historyReq={schema_version:1,tenant_id:'tenant:demo',before_revision:0,limit:5};
   const empty=await post('/inventory/history',historyReq);expect(empty.status).toBe(200);expect(empty.body.result.entries).toEqual([]);
-  const unlock=async()=>{await page.goto(base);const auth=page.getByRole('region',{name:'Local owner authentication'});await expect(page.getByLabel('Choose JSON file')).toBeDisabled();await auth.getByLabel('Local owner credential').fill(token);await auth.getByRole('button',{name:'Unlock workspace'}).press('Enter');await expect(page.getByLabel('Choose JSON file')).toBeEnabled();};
+  const unlock=async()=>{await page.goto(base);const auth=page.getByRole('region',{name:'Local owner authentication'});await expect(page.getByLabel('Choose JSON file')).toBeDisabled();await auth.getByLabel('Local owner credential').fill(token);await activate(auth.getByRole('button',{name:'Unlock workspace'}));await expect(page.getByLabel('Choose JSON file')).toBeEnabled();};
   await unlock();await page.setViewportSize({width,height:812});
   const diag=page.getByRole('region',{name:'Runtime diagnostics'});await expect(diag).toContainText('Runtime ready');
   const file=page.getByLabel('Choose JSON file');await file.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
-  await page.getByRole('button',{name:'Validate snapshot with local engine'}).press('Enter');await expect(page.locator('.validation-result')).toContainText('Snapshot rejected');await expect(page.getByRole('button',{name:'Save validated snapshot locally'})).toHaveCount(0);
+  await activate(page.getByRole('button',{name:'Validate snapshot with local engine'}));await expect(page.locator('.validation-result')).toContainText('Snapshot rejected');await expect(page.getByRole('button',{name:'Save validated snapshot locally'})).toHaveCount(0);
   await file.setInputFiles({name:'positive.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(snapshot))});
-  await page.getByRole('button',{name:'Validate snapshot with local engine'}).press('Enter');await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
-  await page.getByRole('button',{name:'Save validated snapshot locally'}).press('Enter');await expect(page.locator('.validation-result').last()).toContainText('Snapshot saved locally');
+  await activate(page.getByRole('button',{name:'Validate snapshot with local engine'}));await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
+  await activate(page.getByRole('button',{name:'Save validated snapshot locally'}));await expect(page.locator('.validation-result').last()).toContainText('Snapshot saved locally');
   const history=await post('/inventory/history',historyReq);expect(history.status).toBe(200);expect(history.body.result.entries).toHaveLength(1);const receipt=history.body.result.entries[0];expect(receipt.snapshot_id).toBe(snapshot.snapshot_id);
   const scope={schema_version:1,tenant_id:snapshot.tenant_id,snapshot_id:snapshot.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
   const original=await readFile(join(data,'manifest.json'));
-  await page.getByRole('button',{name:'Build graph projection'}).press('Enter');const graph=page.getByRole('region',{name:'Graph projection'});await expect(graph).toContainText(expected.edge_set_hash);
-  const paths=page.getByRole('region',{name:'Potential access paths'});await paths.getByLabel('Source entity ID').fill('principal:alice');await paths.getByLabel('Target resource ID').fill('resource:payroll');await paths.getByRole('button',{name:'Find potential paths'}).press('Enter');await expect(paths).toContainText('Complete bounded search · 1 potential paths');
+  await activate(page.getByRole('button',{name:'Build graph projection'}));const graph=page.getByRole('region',{name:'Graph projection'});await expect(graph).toContainText(expected.edge_set_hash);
+  const paths=page.getByRole('region',{name:'Potential access paths'});await paths.getByLabel('Source entity ID').fill('principal:alice');await paths.getByLabel('Target resource ID').fill('resource:payroll');await activate(paths.getByRole('button',{name:'Find potential paths'}));await expect(paths).toContainText('Complete bounded search · 1 potential paths');
   await expect(paths.getByRole('button',{name:'Path cards'})).toHaveAttribute('aria-pressed','true');
   const toggle=paths.getByRole('button',{name:'Keyboard table'});await toggle.focus();await expect(toggle).toBeFocused();await page.keyboard.press('Enter');await expect(toggle).toHaveAttribute('aria-pressed','true');const table=paths.getByRole('table');await expect(table).toContainText('principal:alice → group:finance → resource:payroll');await table.getByRole('link',{name:'Path 1 provenance'}).focus();await page.keyboard.press('Enter');await expect(paths.getByRole('region',{name:'Path provenance records'})).toContainText('acl/acl-001');
   await expect(paths.getByRole('region',{name:'Path provenance records'}).locator('article').first()).toBeFocused();
-  await paths.getByRole('link',{name:'Review search coverage'}).first().press('Enter');await expect(paths.getByRole('region',{name:'Path search coverage'})).toBeFocused();
+  await activate(paths.getByRole('link',{name:'Review search coverage'}).first());await expect(paths.getByRole('region',{name:'Path search coverage'})).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const q={...scope,edge_set_hash:expected.edge_set_hash,query:{... (await load('expected-analysis')).query,max_expanded_vertices:10000}};
   const query=await post('/graph/paths',q);expect(query.status).toBe(200);expect(query.body.result.paths).toEqual(expected.paths);expect(query.body.result.authoritative_access_decision).toBe(false);
   expect((await post('/graph/paths',{...q,query:{...q.query,max_paths:101}})).status).toBe(422);
-  const report=paths.getByRole('region',{name:'Portable analysis report'});await report.getByRole('button',{name:'Generate analysis report'}).press('Enter');await expect(report).toContainText('Complete bounded report');
-  const downloading=page.waitForEvent('download');await report.getByRole('button',{name:'Download JSON report'}).press('Enter');const downloaded=await downloading;const reportFile=join(dir,'analysis.json');await downloaded.saveAs(reportFile);const bundle=JSON.parse(await readFile(reportFile,'utf8'));expect(digest(bundle.payload_json)).toBe(bundle.payload_sha256);expect(JSON.parse(bundle.payload_json).analysis.paths).toEqual(expected.paths);
-  const redacted=paths.getByRole('region',{name:'Redacted sharing report'});await redacted.getByRole('button',{name:'Generate redacted report'}).press('Enter');await expect(redacted).toContainText('Complete bounded redacted report');
-  const panel=page.getByRole('region',{name:'Non-destructive simulation'});await panel.getByLabel('Simulation source ID').fill('principal:alice');await panel.getByLabel('Relationships to remove (comma-separated)').fill('grant:finance-payroll-read');await panel.getByRole('button',{name:'Simulate removal'}).press('Enter');await expect(panel.getByRole('region',{name:'Hypothetical impact'})).toContainText('Lost reachable targets: 1');
+  const report=paths.getByRole('region',{name:'Portable analysis report'});await activate(report.getByRole('button',{name:'Generate analysis report'}));await expect(report).toContainText('Complete bounded report');
+  const downloading=page.waitForEvent('download');await activate(report.getByRole('button',{name:'Download JSON report'}));const downloaded=await downloading;const reportFile=join(dir,'analysis.json');await downloaded.saveAs(reportFile);const bundle=JSON.parse(await readFile(reportFile,'utf8'));expect(digest(bundle.payload_json)).toBe(bundle.payload_sha256);expect(JSON.parse(bundle.payload_json).analysis.paths).toEqual(expected.paths);
+  const redacted=paths.getByRole('region',{name:'Redacted sharing report'});await activate(redacted.getByRole('button',{name:'Generate redacted report'}));await expect(redacted).toContainText('Complete bounded redacted report');
+  const panel=page.getByRole('region',{name:'Non-destructive simulation'});await panel.getByLabel('Simulation source ID').fill('principal:alice');await panel.getByLabel('Relationships to remove (comma-separated)').fill('grant:finance-payroll-read');await activate(panel.getByRole('button',{name:'Simulate removal'}));await expect(panel.getByRole('region',{name:'Hypothetical impact'})).toContainText('Lost reachable targets: 1');
   expect(await readFile(join(data,'manifest.json'))).toEqual(original);
-  await graph.getByRole('button',{name:'Discard and rebuild projection'}).press('Enter');await expect(graph).toContainText(expected.edge_set_hash);
+  await activate(graph.getByRole('button',{name:'Discard and rebuild projection'}));await expect(graph).toContainText(expected.edge_set_hash);
   const p=await post('/graph/projection',scope);expect(p.status).toBe(200);const ticket={...scope,edge_set_hash:expected.edge_set_hash,rebuild_ticket:p.body.rebuild_ticket};const rebuilt=await post('/graph/rebuild',ticket);expect(rebuilt.status).toBe(200);expect(rebuilt.body.result.edge_set_hash).toBe(expected.edge_set_hash);expect((await post('/graph/rebuild',ticket)).status).toBe(403);
   expect(await readFile(join(data,'manifest.json'))).toEqual(original);
   // Interrupt an actual browser request at the transport boundary, not a fake successful result.
@@ -85,16 +86,16 @@ for(const width of [360,1440])test('C33 keyboard reference workflow at '+width+'
   let release!:()=>void;const wait=new Promise<void>(done=>{release=done;});
   const routePattern='**/api/engine/v1/graph/paths';
   await page.route(routePattern,async route=>{arrived();await wait;await route.abort().catch(()=>{});});
-  await paths.getByRole('button',{name:'Find potential paths'}).press('Enter');await seen;
-  await paths.getByRole('button',{name:'Cancel path query'}).press('Enter');release();await page.unroute(routePattern,{behavior:'wait'});await expect(paths.getByRole('alert')).toContainText('Query cancelled');
+  await activate(paths.getByRole('button',{name:'Find potential paths'}));await seen;
+  await activate(paths.getByRole('button',{name:'Cancel path query'}));release();await page.unrouteAll({behavior:'wait'});await expect(paths.getByRole('alert')).toContainText('Query cancelled');
   await expect(paths.getByRole('region',{name:'Portable analysis report'})).toHaveCount(0);
-  await paths.getByRole('button',{name:'Find potential paths'}).press('Enter');await expect(paths).toContainText('Complete bounded search · 1 potential paths');
+  await activate(paths.getByRole('button',{name:'Find potential paths'}));await expect(paths).toContainText('Complete bounded search · 1 potential paths');
   // Stop both real listeners: this is an actual runtime outage, not a mock provider.
-  await stop();await paths.getByRole('button',{name:'Find potential paths'}).press('Enter');
+  await stop();await activate(paths.getByRole('button',{name:'Find potential paths'}));
   const auth=page.getByRole('region',{name:'Local owner authentication'});await expect(auth.getByRole('alert')).toContainText('Workspace locked');await expect(page.getByLabel('Choose JSON file')).toBeDisabled();await expect(paths).toHaveCount(0);
-  await diag.getByRole('button',{name:'Refresh diagnostics'}).press('Enter');await expect(diag).toContainText('Diagnostics unavailable');
+  await activate(diag.getByRole('button',{name:'Refresh diagnostics'}));await expect(diag).toContainText('Diagnostics unavailable');
   await start();await unlock();
-  const inventory=page.getByRole('region',{name:'Inventory and import history'});await inventory.getByLabel('Inventory tenant ID').fill('tenant:demo');await inventory.getByRole('button',{name:'Load import history'}).press('Enter');await expect(inventory).toContainText(receipt.snapshot_sha256);
+  const inventory=page.getByRole('region',{name:'Inventory and import history'});await inventory.getByLabel('Inventory tenant ID').fill('tenant:demo');await activate(inventory.getByRole('button',{name:'Load import history'}));await expect(inventory).toContainText(receipt.snapshot_sha256);
   const restored=await post('/graph/projection',scope);expect(restored.status).toBe(200);expect(restored.body.result.edge_set_hash).toBe(expected.edge_set_hash);const after=await post('/graph/paths',q);expect(after.body.result.paths).toEqual(expected.paths);expect(await readFile(join(data,'manifest.json'))).toEqual(original);
   for(const [name,src,target,max,status] of [['snapshot-cycle','group:cycle-a','resource:cycle-report',100,'complete'],['snapshot-branching','principal:brancher','resource:branch-target',1,'partial']] as const){
    const s=await load(name),c=await post('/snapshots',request(s,'c33-'+name));expect(c.status).toBe(200);const sc={schema_version:1,tenant_id:s.tenant_id,snapshot_id:s.snapshot_id,snapshot_sha256:c.body.result.snapshot_sha256};const pr=await post('/graph/projection',sc);expect(pr.status).toBe(200);const out=await post('/graph/paths',{...sc,edge_set_hash:pr.body.result.edge_set_hash,query:{source_entity_id:src,target_entity_id:target,max_depth:6,max_paths:max,max_expanded_vertices:10000,deadline_ms:2000}});expect(out.status).toBe(200);expect(out.body.result.status).toBe(status);expect(out.body.result.paths).toHaveLength(1);if(status==='partial')expect(out.body.result.truncation_reason).toBe('PATH_LIMIT');else expect(out.body.result.cycle_edges_ignored_for_revisit.length).toBeGreaterThan(0);
@@ -102,11 +103,11 @@ for(const width of [360,1440])test('C33 keyboard reference workflow at '+width+'
   // Empty graph result is not absence of access; use actual denied assertions.
   const denied=structuredClone(snapshot);denied.snapshot_id='c33-empty';for(const e of denied.relationships)if(e.kind==='grants')e.effect='deny';
   await page.getByLabel('Choose JSON file').setInputFiles({name:'empty-path.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(denied))});
-  await page.getByRole('button',{name:'Validate snapshot with local engine'}).press('Enter');await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
-  await page.getByRole('button',{name:'Save validated snapshot locally'}).press('Enter');await expect(page.locator('.validation-result').last()).toContainText('Snapshot saved locally');
-  await page.getByRole('button',{name:'Build graph projection'}).press('Enter');
-  await paths.getByLabel('Source entity ID').fill('principal:alice');await paths.getByLabel('Target resource ID').fill('resource:payroll');await paths.getByRole('button',{name:'Find potential paths'}).press('Enter');await expect(paths).toContainText('No potential paths returned by this search.');
-  await paths.getByRole('button',{name:'Keyboard table'}).press('Enter');await expect(paths).toContainText('No potential paths returned by this search.');
+  await activate(page.getByRole('button',{name:'Validate snapshot with local engine'}));await expect(page.locator('.validation-result')).toContainText('Snapshot valid');
+  await activate(page.getByRole('button',{name:'Save validated snapshot locally'}));await expect(page.locator('.validation-result').last()).toContainText('Snapshot saved locally');
+  await activate(page.getByRole('button',{name:'Build graph projection'}));
+  await paths.getByLabel('Source entity ID').fill('principal:alice');await paths.getByLabel('Target resource ID').fill('resource:payroll');await activate(paths.getByRole('button',{name:'Find potential paths'}));await expect(paths).toContainText('No potential paths returned by this search.');
+  await activate(paths.getByRole('button',{name:'Keyboard table'}));await expect(paths).toContainText('No potential paths returned by this search.');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await stop();await info.attach('c33-observed.json',{body:JSON.stringify({schema_version:1,passed:true,viewport_width:width,keyboard:true,transport_cancel:true,runtime_outage:true,empty_paths:true,steps:scenario.c30_acceptance.steps,negative_cases:scenario.c30_acceptance.negative_cases,snapshot_sha256:receipt.snapshot_sha256,edge_set_hash:expected.edge_set_hash,report_sha256:bundle.payload_sha256,restart_verified:true,authority_unchanged:true,fixture_hashes:Object.fromEntries(manifest.fixtures.map((x:any)=>[x.id,x.sha256]))}),contentType:'application/json'});
  }finally{try{await stop();}finally{await rm(dir,{recursive:true,force:true});}}
