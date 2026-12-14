@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-14",
-  "base_commit": "0288a223c4d4fbc71f1b3542c461247318100bf3",
-  "scope": "C36 observed failure and targeted C37 remediation on dependency branch",
+  "base_commit": "db4409fa69ab4346dd3cdaa27b8712ca6c3bea9e",
+  "scope": "C37 acceptance remediation candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -39,31 +39,40 @@
     "C33"
   ],
   "commands": [
-    "npm run test:clone -- --guide-only --output /tmp/c36-onboarding.json"
+    "npm run validate:plan",
+    "go test ./...",
+    "npm run test:engine:ci",
+    "npm run test:browser",
+    "npm run test:clone",
+    "npm run test:clone -- --guide-only --output /tmp/c36-onboarding.json",
+    "npm run test:compatibility",
+    "npm run test:upgrade"
   ],
-  "validation_results": "docs/evidence/C36.json",
+  "validation_results": "docs/evidence/C37.json",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
   "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
-  "continuation": "Corrected validation vs commit expected codes; repeated negative browser validation after restart. Await CI before C36 acceptance; C34/C35 remain blocked.",
+  "continuation": "C36 targeted correction committed to dependency branch to avoid circular acceptance; C37 mandatory regressions and evidence candidate stacked above. CI pending; retain C34/C35 gates.",
   "blockers": [
     "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
-    "C36 initial independent guide run failed at invalid input; corrected candidate requires exact-source CI. C35 not verified."
+    "C36 initial independent guide run failed at invalid input; corrected candidate requires exact-source CI. C35 not verified.",
+    "C37 depends on verified C36 and exact-source regression/compatibility/upgrade reruns."
   ],
   "changed_paths": [
-    "tests/browser/independent-onboarding.guide.ts",
-    "tests/fixtures/privattice/C36/manifest.json",
-    "docs/release/USER_GUIDE.md",
-    "scripts/guide-onboarding.mjs",
-    ".github/workflows/web.yml",
-    "docs/evidence/C36.json",
-    "docs/product/ONBOARDING_RESULTS.md",
+    "tests/fixtures/privattice/C37/snapshot-invalid.json",
+    "tests/fixtures/privattice/C37/snapshot-positive.json",
+    "tests/fixtures/privattice/C37/expected-analysis.json",
+    "tests/fixtures/privattice/C37/manifest.json",
+    "tests/acceptance_remediation_test.go",
+    "scripts/verify-engine-tests.mjs",
+    "docs/product/BETA_FIXES.md",
+    "docs/evidence/C37.json",
     "plans/progress.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "plans/project-state.json"
+    "plans/project-state.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }

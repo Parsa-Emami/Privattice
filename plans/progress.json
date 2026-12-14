@@ -330,10 +330,12 @@
     },
     {
       "id": "C37",
-      "status": "planned",
-      "evidence": [],
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C37.json"
+      ],
       "source_identity": null,
-      "notes": ""
+      "notes": "Candidate targeted remediation of observed C36 invalid input failure, mandatory engine regressions with synthetic fixture pins and real store reopen. C36 and exact-source reruns pending."
     },
     {
       "id": "C38",

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "commit_id": "C37",
+  "status": "dependency_blocked",
+  "planning_template": false,
+  "passed": false,
+  "scope": "Targeted remediation and mandatory regression candidate; no new runtime execution claimed.",
+  "base_commit": "db4409fa69ab4346dd3cdaa27b8712ca6c3bea9e",
+  "source_identity": null,
+  "commands": [],
+  "observations": null,
+  "observed_prior_failure": {
+    "task": "C36",
+    "tested_head": "0288a223c4d4fbc71f1b3542c461247318100bf3",
+    "run_id": 49237297150,
+    "job_id": 151475122379,
+    "artifact_id": 16727962830,
+    "stage": "invalid",
+    "evidence": "docs/evidence/C36.json",
+    "diagnosis": "Source inspection indicates semantic vs strict commit error-code mismatch; failing assertion was not logged."
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "manifest": "tests/fixtures/privattice/C37/manifest.json",
+    "contains_real_customer_data": false
+  },
+  "fixture_hashes": {
+    "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+    "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+    "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e"
+  },
+  "blockers": [
+    "C34 private reporting unconfirmed",
+    "C35 production trust unconfirmed",
+    "C36 independent workflow previously failed; corrected source CI pending",
+    "C37 exact-source engine and affected workflow reruns pending"
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
