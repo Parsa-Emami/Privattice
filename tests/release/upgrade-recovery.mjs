@@ -19,7 +19,7 @@ const dir=await mkdtemp(join(tmpdir(),'privattice-c35-'));let local,worktree;
 try{
  assert.equal(process.platform,'linux');assert.equal(process.arch,'x64');
  const manifest=await readJSON(join(root,'tests/fixtures/privattice/C35/manifest.json'));
- assert.equal(manifest.provenance.contains_real_customer_data,false);assert.equal(manifest.license,'Apache-2.0');
+ assert.equal(manifest.provenance.contains_real_customer_data,false);assert.equal(manifest.provenance.license,'Apache-2.0');
  for(const f of manifest.fixtures)assert.equal('sha256:'+hash(await readFile(join(root,f.path))),f.sha256);
  const previous=manifest.previous.commit,previousTree=manifest.previous.tree;
  assert.equal(git(['rev-parse',previous+'^{tree}']),previousTree);git(['merge-base','--is-ancestor',previous,'HEAD']);
