@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
-  "scope": "Local-private loopback, Host/Origin, fixed routes, no-store and static asset boundary; real runtime restart/replay and immutable authority.",
+  "base_commit": "d8c14554200954a43ada58e132c81ff164d0c2b5",
+  "scope": "Actual local-private keyboard reference workflows at 360/1440 CSS px, invalid/empty/interrupted/unavailable states; actual previous verified implementation build, durable data and v1 report compatibility; synthetic signed evidence tamper/replay rejection.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -50,19 +50,20 @@
     "C28 constrained benchmark",
     "npm test",
     "npm run test:browser",
+    "node scripts/verify-compatible-update.mjs \"$RUNNER_TEMP/compatibility-evidence.json\"",
     "npm run test:clone",
     "npm run package:full",
     "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C32.json",
-  "final_source_identity": "sha256:3f5f94924ac2b8f3ab18597a4d8fab829c050e6d07f0f7185a47dd7219e4c6a2",
+  "validation_results": "docs/evidence/C33.json",
+  "final_source_identity": "sha256:a81c7abd919e678c7681bdb23e33d505cb3ba3d2be0d1549b77599b05408903f",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C33",
-  "next_command": "npm run plan -- show C33",
-  "continuation": "C32 source passed; evidence recorded. Metadata CI/merge and C33 acceptance pending.",
+  "next_task": "C34",
+  "next_command": "npm run plan -- show C34",
+  "continuation": "C33 corrected source passed. Metadata CI/merge and C34 guide acceptance pending.",
   "blockers": [
-    "C33+ and C39/C40 publication pending",
+    "C34+ and C39/C40 publication pending",
     "Unsupported remote/public/multi-user/active-token replay-resistant profiles blocked"
   ],
   "changed_paths": [
@@ -70,7 +71,7 @@
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C32.json",
-    "docs/evidence/domain.json"
+    "docs/evidence/C33.json",
+    "docs/evidence/ux.json"
   ]
 }
