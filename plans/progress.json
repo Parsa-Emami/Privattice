@@ -301,10 +301,10 @@
     },
     {
       "id": "C34",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Public local-first installation, usage, licensing, recovery, support and security guidance; C34 synthetic guide walkthrough at 360px, owner CLI, keyboard/XSS/negative cases and docs regression. Private reporting route activation could not be confirmed; C33 and C34 exact CI pending."
     },
     {
       "id": "C35",
