@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_RUNTIME_PERFORMANCE_VERIFIED_C28_SCOPE",
+  "readiness": "LOCAL_RUNTIME_DIAGNOSTICS_VERIFIED_C29_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -258,10 +258,12 @@
     },
     {
       "id": "C29",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Typed engine/web/storage/identity/provider readiness, bounded enum-only redacted diagnostics, manual browser panel and real recovery/secret regression tests; exact-head CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C29.json"
+      ],
+      "source_identity": "sha256:8f0ea6986c1d64a1ce849b1429347db76f1ac29230fd2ac1e5a601be5387f352",
+      "notes": "VERIFIED N29 on 8ee6e1cd: all 5 workflows, 70 Node, 11 browser regressions, uncached race, constrained benchmark, demo clone; empty-store regression corrected, real readiness and bounded diagnostics pass."
     },
     {
       "id": "C30",
