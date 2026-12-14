@@ -232,5 +232,33 @@
     "rebuildable_projection": "in_memory_graph",
     "restart_restore_required": true,
     "rollback": "retain last valid snapshot; never overwrite newer accepted state with an old backup"
+  },
+  "c30_acceptance": {
+    "schema_version": 1,
+    "profile": "local-private",
+    "fixture_manifest": "tests/fixtures/privattice/C30/manifest.json",
+    "required_providers": [],
+    "steps": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06"
+    ],
+    "negative_cases": [
+      "invalid snapshot",
+      "malformed JSON",
+      "foreign tenant",
+      "missing prerequisite",
+      "unavailable provider",
+      "over-budget query",
+      "cycle",
+      "partial path",
+      "rebuild replay"
+    ],
+    "execution": "actual isolated npm start and Chromium; stop and restart same durable root; historical receipts and source invariant",
+    "status": "not_executed_in_plan",
+    "evidence": "docs/evidence/private-install.json"
   }
 }

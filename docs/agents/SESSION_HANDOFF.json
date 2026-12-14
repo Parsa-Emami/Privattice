@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "8ee6e1cde24bff4e636469fd4e62b52ba42c0aae",
-  "scope": "C29 exact-source readiness evidence; C28 merged",
+  "base_commit": "4d13c9714baf2ac9dcce494c540ca676ba0f547d",
+  "scope": "Actual clean clone local-private reference workflow and restart",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -32,7 +32,8 @@
     "C26",
     "C27",
     "C28",
-    "C29"
+    "C29",
+    "C30"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -44,30 +45,31 @@
     "npm run doctor",
     "npm run test:engine",
     "npm run test:engine:ci",
-    "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
+    "C26 benchmark",
     "npm run build",
-    "node scripts/benchmark-local.mjs $RUNNER_TEMP/local-performance.json (constrained systemd-run)",
+    "C28 constrained benchmark",
     "npm test",
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C29.json",
-  "final_source_identity": "sha256:8f0ea6986c1d64a1ce849b1429347db76f1ac29230fd2ac1e5a601be5387f352",
+  "validation_results": "docs/evidence/C30.json",
+  "final_source_identity": "sha256:7dd3f8daf12a28d265aa73f4ec7ffc009c275d38ba4f97d20891f7016849ca94",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C30",
-  "next_command": "npm run plan -- show C30",
-  "continuation": "C29 corrected source passed; evidence recorded. C30 candidate independently committed. Metadata CI/merge and C30 acceptance pending.",
+  "next_task": "C31",
+  "next_command": "npm run plan -- show C31",
+  "continuation": "Observed exact-source evidence recorded; sequential metadata CI/merge pending.",
   "blockers": [
-    "C29 metadata CI/merge pending",
-    "C30 exact-head clone/browser acceptance pending",
-    "Unsupported profiles blocked"
+    "Sequential metadata CI/merge pending",
+    "C31 acceptance pending",
+    "Public/multi-user/active-token replay-resistant profiles unsupported; C39/C40 publication pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C29.json"
+    "docs/evidence/C30.json",
+    "docs/evidence/private-install.json"
   ]
 }

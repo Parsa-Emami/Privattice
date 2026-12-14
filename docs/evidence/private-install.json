@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "commit_id": "C30",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "stagedTree": "cf5e5516e9d76a72077830a447ca7260ed58904f",
+  "privateCoreWorkflow": {
+    "schema_version": 1,
+    "passed": true,
+    "steps": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06"
+    ],
+    "negative_cases": [
+      "invalid snapshot",
+      "malformed JSON",
+      "foreign tenant",
+      "missing prerequisite",
+      "unavailable provider",
+      "over-budget query",
+      "cycle",
+      "partial path",
+      "rebuild replay"
+    ],
+    "snapshot_sha256": "sha256:2205de3e42a0a4caa984b80538efd99f1ae841cbb29e045e2d6624941df76a83",
+    "edge_set_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d",
+    "report_sha256": "sha256:0eb335a341df7e10584643600560c844b83ca9877501665e05bd99bc038a6a9e",
+    "restart_verified": true,
+    "authority_unchanged": true,
+    "fixture_hashes": {
+      "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+      "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+      "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+      "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+      "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+      "expected-simulation": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+      "expected-rebuild": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+      "expected-cycle-query": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+      "expected-branching-query": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea"
+    }
+  },
+  "proof": "real git clone -> npm run setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown",
+  "engineReady": true,
+  "contractValidation": true,
+  "durableSnapshotCommit": true,
+  "idempotentReplay": true,
+  "domainReady": false,
+  "coreReady": false
+}
