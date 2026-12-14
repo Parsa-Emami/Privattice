@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-14",
-  "base_commit": "2f4e845aeeb244c773af9e3bc3642d13cfad224d",
-  "scope": "C37 shutdown observation remediation and C36 technical evidence",
+  "base_commit": "1c237213eb768ea5da793d8b81a890fa7ee47c0c",
+  "scope": "C37 exact-source technical acceptance evidence only",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -49,29 +49,21 @@
     "npm run test:upgrade"
   ],
   "validation_results": "docs/evidence/C37.json",
-  "final_source_identity": null,
+  "final_source_identity": "sha256:d31045ecb3f86965338de921369ad2d7b6c451296b417a76491850e31b0383ea",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
   "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
-  "continuation": "Preserve C34/C35 gates; exact-source CI on shared shutdown test repair pending.",
+  "continuation": "Do not mark verified or merge until C34 reporting and C35 independent production signer trust are actually confirmed; sequentially verify and merge with exact head CI.",
   "blockers": [
     "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
-    "C36 technical clean-guide acceptance passed on 62d4b8d; dependency gates remain.",
-    "C37 shutdown probe regression candidate awaiting exact-source CI."
+    "C36-C37 technical acceptance passed, dependency verification pending."
   ],
   "changed_paths": [
-    "tests/helpers/runtime-closure.mjs",
-    "tests/web/runtime-closure.test.mjs",
-    "tests/browser/full-workflow-accessibility.spec.ts",
-    "tests/browser/user-guide.spec.ts",
-    "tests/browser/independent-onboarding.guide.ts",
-    "docs/evidence/C36.json",
     "docs/evidence/C37.json",
     "plans/progress.json",
-    "docs/product/BETA_FIXES.md",
     "plans/project-state.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]

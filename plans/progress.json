@@ -334,8 +334,8 @@
       "evidence": [
         "docs/evidence/C37.json"
       ],
-      "source_identity": "sha256:9ef256a18023fead39cd01f8cc66cd90ad43288ead27da96d7a3d8f39ed9ac7c",
-      "notes": "Historical 4/5 CI; independent and runtime passed, one C33 mobile web assertion failed. Shared TCP shutdown probe and real listener regression committed, rerun pending."
+      "source_identity": "sha256:d31045ecb3f86965338de921369ad2d7b6c451296b417a76491850e31b0383ea",
+      "notes": "Exact tested source: all 5 workflows pass; 76 Node tests, 15 browser tests, independent guide, mandatory real storage and signed test upgrade pass. Dependencies and owner trust gates still blocked; not verified."
     },
     {
       "id": "C38",

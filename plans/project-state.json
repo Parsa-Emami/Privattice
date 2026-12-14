@@ -53,7 +53,6 @@
     "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
-    "C36 technical clean-guide acceptance passed on 62d4b8d; dependency gates remain.",
-    "C37 shutdown probe regression candidate awaiting exact-source CI."
+    "C36-C37 technical acceptance passed, dependency verification pending."
   ]
 }
