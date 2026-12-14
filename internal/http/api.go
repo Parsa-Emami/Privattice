@@ -98,7 +98,7 @@ func reject(w http.ResponseWriter,status int,code string){
 func(g *Gate)Wrap(next http.Handler)http.Handler{
  if g==nil{return next}
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
-  switch r.URL.Path{case "/healthz","/readyz","/api/v1/meta":next.ServeHTTP(w,r);return}
+  switch r.URL.Path{case "/healthz","/readyz","/api/v1/meta","/api/v1/diagnostics":next.ServeHTTP(w,r);return}
   if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{reject(w,403,"PRIVATE_ORIGIN_FORBIDDEN");return}
   values:=r.Header.Values("Authorization")
   if len(values)!=1||!strings.HasPrefix(values[0],"Bearer "){reject(w,401,"PRIVATE_AUTH_REQUIRED");return}
@@ -140,3 +140,6 @@ func(s *Scoped)History(ctx context.Context,q inventory.HistoryRequest)(inventory
 
 // Offline maintenance runs under the trusted local OS account, never HTTP.
 func(g *Gate)AllowsMaintenanceTenant(tenant string)bool{return g==nil||g.tenant==tenant}
+
+// IdentityReady reports only whether the configured policy is usable. No identity or token is returned.
+func(g *Gate)IdentityReady()bool{if g==nil{return true};p,expires,err:=loadPolicy(g.path);return err==nil&&p.TenantID==g.tenant&&time.Now().Before(expires)}

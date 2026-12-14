@@ -1,4 +1,4 @@
-const allowed = new Set(['projectId', 'apiBasePath', 'engineEnabled', 'maxPreviewBytes']);
+const allowed = new Set(['projectId', 'apiBasePath', 'engineEnabled', 'maxPreviewBytes', 'diagnosticsPath']);
 
 export function validateRuntimeConfig(value, expectedProjectId) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Configuration must be an object.');
@@ -7,5 +7,6 @@ export function validateRuntimeConfig(value, expectedProjectId) {
   if (value.apiBasePath !== '/api') throw new Error('Only the same-origin /api path is supported.');
   if (value.engineEnabled !== false) throw new Error('Engine integration has not been enabled in this release.');
   if (!Number.isSafeInteger(value.maxPreviewBytes) || value.maxPreviewBytes < 1 || value.maxPreviewBytes > 1048576) throw new Error('Preview limit must be 1 to 1048576 bytes.');
-  return Object.freeze({ ...value });
+  if(value.diagnosticsPath!==undefined&&value.diagnosticsPath!=='/api/diagnostics')throw new Error('Only the same-origin diagnostics path is supported.');
+  return Object.freeze({ ...value, diagnosticsPath:'/api/diagnostics' });
 }

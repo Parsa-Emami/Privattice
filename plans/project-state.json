@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "1c31a376237b1f3c62d7e2fe844680dcb1ca45b2",
-  "readiness": "LOCAL_RUNTIME_PERFORMANCE_VERIFIED_C28_SCOPE",
+  "reviewed_commit": "8ee6e1cde24bff4e636469fd4e62b52ba42c0aae",
+  "readiness": "LOCAL_RUNTIME_DIAGNOSTICS_VERIFIED_C29_SCOPE",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -34,14 +34,15 @@
     "C25 VERIFIED: pseudonymized reports preserve relation consistency without exporting raw identifiers or mapping.",
     "C26 VERIFIED: actual compact 10k/50k bounded query benchmark under 2s and 8 MiB CSR estimate, overload and deterministic restart acceptance.",
     "C27 scoped VERIFIED: direct/proxied owner/tenant boundary, negative UAT and browser revocation. Active stolen bearer replay resistance unsupported.",
-    "C28 VERIFIED: constrained local-private engine/proxy workload measurements, overload and restart invariants."
+    "C28 VERIFIED: constrained local-private engine/proxy workload measurements, overload and restart invariants.",
+    "C29 VERIFIED: separate runtime readiness and bounded redacted operational diagnostics; real storage/identity/engine failures and restart recovery."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
-  "next_task": "C29",
-  "next_command": "npm run plan -- show C29",
+  "next_task": "C30",
+  "next_command": "npm run plan -- show C30",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C29+ remain; C30 core gate",
+    "C30 full core workflow acceptance pending",
     "Unsupported public/multi-user/active-token replay-resistant profiles blocked"
   ]
 }

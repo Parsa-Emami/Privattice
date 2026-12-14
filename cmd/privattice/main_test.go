@@ -23,14 +23,13 @@ func TestEngineMetadataAdvertisesContractValidation(t *testing.T) {
 			request.Host = "127.0.0.1:4304"
 			response := httptest.NewRecorder()
 			engineHandler().ServeHTTP(response, request)
-			if response.Code != http.StatusOK {
-				t.Fatalf("status = %d, want 200", response.Code)
-			}
+			want:=http.StatusOK;if path=="/readyz"{want=http.StatusServiceUnavailable}
+   if response.Code!=want{t.Fatalf("status = %d, want %d",response.Code,want)}
 			var value engineMeta
 			if err := json.Unmarshal(response.Body.Bytes(), &value); err != nil {
 				t.Fatalf("decode metadata: %v", err)
 			}
-			if value.SchemaVersion != 1 || value.APIVersion != "v1" || value.Service != "privattice-engine" || value.Status != "ready" || value.Version != version {
+			if value.SchemaVersion != 1 || value.APIVersion != "v1" || value.Service != "privattice-engine" || value.Status != map[bool]string{true:"not_ready",false:"ready"}[path=="/readyz"] || value.Version != version {
 				t.Fatalf("unexpected metadata: %#v", value)
 			}
 			if value.DomainReady || len(value.Capabilities) != 2 || value.Capabilities[0] != "health" || value.Capabilities[1] != "contract-validation" {
@@ -248,4 +247,20 @@ func TestGracefulShutdownClosesTheListener(t *testing.T) {
 	if _, err := client.Get(base + "/readyz"); err == nil {
 		t.Fatal("listener remained available after shutdown")
 	}
+}
+
+func TestC29RealStorageReadiness(t *testing.T){
+ if runtime.GOOS!="linux"{t.Skip("Linux storage")}
+ ctx:=context.Background();root:=filepath.Join(t.TempDir(),"data");store,err:=storage.OpenFileStore(root);if err!=nil{t.Fatal(err)};defer store.Close(ctx)
+ h:=engineHandlerWithStore(store)
+ check:=func(path string,want int){r:=httptest.NewRequest(http.MethodGet,path,nil);r.Host="127.0.0.1:4304";w:=httptest.NewRecorder();h.ServeHTTP(w,r);if w.Code!=want{t.Fatalf("%s: %d want %d",path,w.Code,want)}}
+ check("/healthz",200);check("/readyz",200);check("/api/v1/diagnostics",200)
+ fixture,err:=os.ReadFile("../../tests/fixtures/privattice/C05/commit-positive.json");if err!=nil{t.Fatal(err)}
+ req:=httptest.NewRequest(http.MethodPost,"/api/v1/snapshots",strings.NewReader(string(fixture)));req.Host="127.0.0.1:4304";req.Header.Set("Content-Type","application/json");w:=httptest.NewRecorder();h.ServeHTTP(w,req);if w.Code!=200{t.Fatal(w.Body.String())}
+ if err:=os.Rename(filepath.Join(root,"manifest.json"),filepath.Join(root,"manifest.saved"));err!=nil{t.Fatal(err)}
+ check("/healthz",200);check("/readyz",503);check("/api/v1/diagnostics",503)
+ if err:=os.Rename(filepath.Join(root,"manifest.saved"),filepath.Join(root,"manifest.json"));err!=nil{t.Fatal(err)}
+ check("/readyz",200)
+ if err:=store.Close(ctx);err!=nil{t.Fatal(err)}
+ check("/healthz",200);check("/readyz",503)
 }
