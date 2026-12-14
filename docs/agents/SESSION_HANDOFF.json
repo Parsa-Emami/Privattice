@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "0ec3d7487cfc2e7419d508cbdc8b704a7f17248a",
-  "scope": "C24 exact-source evidence; C23 merged",
+  "base_commit": "d53d2967d42cc18575f742b6cac45dcc5b33c892",
+  "scope": "C25 exact-source evidence; C24 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -27,7 +27,8 @@
     "C21",
     "C22",
     "C23",
-    "C24"
+    "C24",
+    "C25"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -44,16 +45,16 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C24.json",
-  "final_source_identity": "sha256:f56c7b864d78c1a0e51973cea56460c96ba7e4fdd6368ccd3676a2b431cde565",
+  "validation_results": "docs/evidence/C25.json",
+  "final_source_identity": "sha256:6acc64459e2b263e4d7a4cd149d73835d6c17290633908a602e6873b13719204",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C25",
-  "next_command": "npm run plan -- show C25",
-  "continuation": "C24 corrected exact source verified; evidence recorded. C25 candidate independently committed. C24 metadata CI/merge and C25 acceptance pending.",
+  "next_task": "C26",
+  "next_command": "npm run plan -- show C26",
+  "continuation": "C25 source passed; evidence recorded. Metadata CI/merge pending.",
   "blockers": [
-    "C24 metadata CI/merge pending",
-    "C25 exact-head CI/evidence pending",
+    "C25 metadata CI/merge pending",
+    "C26 acceptance pending",
     "C27/C28 pending"
   ],
   "changed_paths": [
@@ -61,6 +62,6 @@
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C24.json"
+    "docs/evidence/C25.json"
   ]
 }
