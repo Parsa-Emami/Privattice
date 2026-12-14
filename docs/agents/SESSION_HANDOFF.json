@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-14",
-  "base_commit": "ff122dd2f9773a9e9bc21f89c42c4ca144090e41",
-  "scope": "C35 observed technical CI closure and C36 dependency preflight",
+  "base_commit": "192674418568af1c5e4d1438c69275a4d7555477",
+  "scope": "C35 ordered branch synchronization; owner-reported C34 activation evidence",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -64,18 +64,19 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
-  "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
-  "continuation": "C35 CI 5/5 PASS on recorded source; production trust and C34 blocked. C36 not executed or certified. Preserve ordered PR merges and exact head checks.",
+  "next_command": "Obtain independent non-owner private form confirmation in PR #48, then independently authorize the refreshed exact-source signed candidate in PR #49.",
+  "continuation": "Fresh exact-head CI is required after synchronization. Previous candidate artifact 16733479196 is superseded for signing. No signing, verification promotion, publication or merge before required external acceptance. Preserve earlier technical evidence as historical.",
   "blockers": [
-    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C36 entry requires verified C35; independent onboarding has not been performed."
   ],
   "changed_paths": [
-    "docs/evidence/C35.json",
-    "docs/evidence/release-verification.json",
+    "docs/evidence/C34.json",
     "plans/progress.json",
     "plans/project-state.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C35.json",
+    "docs/evidence/release-verification.json"
   ]
 }
