@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-14",
-  "base_commit": "92b9fc25f96c58120df642dbd27045323b65fd10",
-  "scope": "C38 historical technical evidence and inherited shutdown observation remediation",
+  "base_commit": "2b9ff3ed1fb6b674db4405802825f51e99688694",
+  "scope": "C38 exact-source technical acceptance evidence only",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -45,32 +45,24 @@
     "npm test"
   ],
   "validation_results": "docs/evidence/C38.json",
-  "final_source_identity": null,
+  "final_source_identity": "sha256:8f81b97aa78c76bcf664882977ccd8f51d1e38f1e172c9a481833528f742e848",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
   "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
-  "continuation": "Exact-source rerun for new inherited changes; C34/C35 owner acceptance remains required; no merge authorized until gates are satisfied.",
+  "continuation": "Do not mark verified or merge until C34 reporting and C35 independent production signer trust are actually confirmed; sequentially verify and merge with exact head CI.",
   "blockers": [
     "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
-    "C36 technical clean-guide acceptance passed; dependency gates remain.",
-    "C37 shutdown probe remediation exact-source CI pending.",
-    "C38 historical 5/5 CI passed; inherited shutdown probe rerun required."
+    "C36-C38 technical acceptance passed, ordered acceptance blocked by C34/C35 owner trust gates."
   ],
   "changed_paths": [
-    "tests/helpers/runtime-closure.mjs",
-    "tests/web/runtime-closure.test.mjs",
-    "tests/browser/full-workflow-accessibility.spec.ts",
-    "tests/browser/user-guide.spec.ts",
-    "tests/browser/independent-onboarding.guide.ts",
-    "docs/evidence/C36.json",
-    "docs/evidence/C37.json",
-    "docs/product/BETA_FIXES.md",
     "docs/evidence/C38.json",
+    "docs/evidence/C37.json",
     "plans/progress.json",
     "plans/project-state.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C34-C38-CLOSURE.json"
   ]
 }

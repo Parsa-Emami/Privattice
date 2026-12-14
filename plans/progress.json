@@ -334,8 +334,8 @@
       "evidence": [
         "docs/evidence/C37.json"
       ],
-      "source_identity": "sha256:9ef256a18023fead39cd01f8cc66cd90ad43288ead27da96d7a3d8f39ed9ac7c",
-      "notes": "Historical 4/5 CI; independent and runtime passed, one C33 mobile web assertion failed. Shared TCP shutdown probe and real listener regression committed, rerun pending."
+      "source_identity": "sha256:d31045ecb3f86965338de921369ad2d7b6c451296b417a76491850e31b0383ea",
+      "notes": "Exact tested source: all 5 workflows pass; 76 Node tests, 15 browser tests, independent guide, mandatory real storage and signed test upgrade pass. Dependencies and owner trust gates still blocked; not verified."
     },
     {
       "id": "C38",
@@ -343,8 +343,8 @@
       "evidence": [
         "docs/evidence/C38.json"
       ],
-      "source_identity": "sha256:2d0f0c0a079da8797bfbca5e95a1aa716e0dbc4590386b29e57d610d68ab826a",
-      "notes": "Historical exact-source 5/5 pass, 76 Node/15 browser, mandatory storage/retention/restart and guide pass. Inherited shutdown probe change requires rerun; C34-C37 dependencies blocked."
+      "source_identity": "sha256:8f81b97aa78c76bcf664882977ccd8f51d1e38f1e172c9a481833528f742e848",
+      "notes": "Exact tested source: all 5 workflows pass; 77 Node tests, 15 browser tests, independent guide, mandatory real storage and signed test upgrade pass. Dependencies and owner trust gates still blocked; not verified."
     },
     {
       "id": "C39",
