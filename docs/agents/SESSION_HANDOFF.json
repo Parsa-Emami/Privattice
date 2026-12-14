@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "d8c14554200954a43ada58e132c81ff164d0c2b5",
-  "scope": "C34 public documentation and guide walkthrough candidate",
+  "base_commit": "889cbaaf1b223875fe458ca4163b8d8faf6b7371",
+  "scope": "C34 guide candidate with verified C33 dependency",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -54,18 +54,17 @@
     "npm run package:full",
     "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C32.json",
-  "final_source_identity": "sha256:3f5f94924ac2b8f3ab18597a4d8fab829c050e6d07f0f7185a47dd7219e4c6a2",
+  "validation_results": "docs/evidence/C33.json",
+  "final_source_identity": "sha256:a81c7abd919e678c7681bdb23e33d505cb3ba3d2be0d1549b77599b05408903f",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C33",
-  "next_command": "npm run test:browser && npm run test:compatibility",
-  "continuation": "C32 merged; C33 rebuild query regression corrected, C34 candidate independently committed. Verify C33 first. Confirm actual private vulnerability reporting channel before C34 acceptance.",
+  "next_task": "C34",
+  "next_command": "npm test && npm run test:browser",
+  "continuation": "C33 source passed and evidence integrated; C34 candidate committed. Confirm actual private vulnerability reporting before acceptance.",
   "blockers": [
-    "C33 exact-head runtime compatibility CI/evidence pending",
-    "C34 exact-head guide tests pending",
-    "Private vulnerability reporting activation unconfirmed: maintainer must enable/confirm or provide a verified private alternative",
-    "C39/C40 release pending"
+    "C33 metadata CI/merge pending",
+    "C34 exact-head guide CI pending",
+    "Private reporting route not confirmed; maintainer must enable/confirm or provide verified private alternative"
   ],
   "changed_paths": [
     "README.md",
