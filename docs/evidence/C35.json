@@ -286,5 +286,13 @@
     "No local rerun performed in this session."
   ],
   "protected_paths_changed": [],
-  "core_ready": false
+  "core_ready": false,
+  "owner_preparation_candidate": {
+    "status": "implemented_not_executed_with_real_signer",
+    "runbook": "docs/release/OWNER_ACCEPTANCE.md",
+    "script": "scripts/prepare-release-signing.mjs",
+    "test": "tests/web/release-signing-preparation.test.mjs",
+    "production_signer_confirmed": false,
+    "private_reporting_confirmed": false
+  }
 }
