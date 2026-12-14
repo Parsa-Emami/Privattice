@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-14",
+  "commit_id": "C26",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Measured compact synthetic graph workload; real durable load, receipt validation, CSR projection, bounded traversal and ranking; overload, cancellation and deterministic semantics.",
+  "tested_commit": "da6d4112049427a655433969d71143329189e5de",
+  "ci_checkout_commit": "fbcecb9d0aa87d3c39a789518d50615eb678d918",
+  "source_tree_sha": "7fb0be82699ea4fce1d45275d077075f77c86892",
+  "source_identity": "sha256:37b7702ae722b9d42fbe3fd11b1571985d49b9e95e9a1c0f24ba0c2d291f9a85",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "hardware": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "logical_cpus": 4,
+    "gomaxprocs": 2,
+    "ram_bytes": 16759431168,
+    "available_disk_bytes": 91745046528
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C26/manifest.json",
+    "generator": "tests/benchmark_test.go c26-v1"
+  },
+  "fixture_hashes": {
+    "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+    "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+    "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:37b7702ae722b9d42fbe3fd11b1571985d49b9e95e9a1c0f24ba0c2d291f9a85",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached race suite passed including C26 fixture, deterministic/restart and overload/cycle/cancel tests",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
+      "output": "PASS: lower 85819979 ns/op max 87383188; target 436032660 ns/op max 481261915; both below 2s; CSR 346130/1778130 B",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "66/66 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "10/10 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true; stagedTree=7fb0be82699ea4fce1d45275d077075f77c86892; durableSnapshotCommit=true; idempotentReplay=true; domainReady=false; coreReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "contracts",
+      "run_id": 49220558401,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49220558401"
+    },
+    {
+      "name": "plan-consistency",
+      "run_id": 49220558416,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49220558416"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49220558620,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49220558620"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49220558566,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49220558566"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49220558616,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49220558616"
+    }
+  ],
+  "results": {
+    "lower": {
+      "vertices": 2000,
+      "relationships": 10000,
+      "repetitions": 3,
+      "ns_per_op": 85819979,
+      "max_ns_per_op": 87383188,
+      "csr_bytes": 346130,
+      "snapshot_bytes": 2693513,
+      "allocated_bytes_per_op": 59632464,
+      "allocations_per_op": 497049
+    },
+    "target": {
+      "vertices": 10000,
+      "relationships": 50000,
+      "repetitions": 3,
+      "ns_per_op": 436032660,
+      "max_ns_per_op": 481261915,
+      "csr_bytes": 1778130,
+      "snapshot_bytes": 13613512,
+      "allocated_bytes_per_op": 358633917,
+      "allocations_per_op": 2499496
+    },
+    "budget": "PASS both measured cases <2s and CSR estimate <8 MiB",
+    "negative": "PASS cycle, expansion, deadline/cancel, over-count/degree, changed grant and reorder, restart and unchanged inventory",
+    "node": "66/66",
+    "browser": "10/10",
+    "race": "PASS",
+    "clone": "PASS"
+  },
+  "limitations": [
+    "Three repetitions on a 4 logical CPU/15.6 GiB GitHub runner with GOMAXPROCS=2, not the 2-vCPU/2-GiB full system. Allocated bytes/op is not peak RSS. C28 measures CPU/RSS/disk/saturation.",
+    "Compact disconnected cyclic component and one queried two-hop path; not worst-case topology or arbitrary maximum-length identifiers. Count and byte limits independent.",
+    "C27 local security acceptance and C30 core gate pending."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
