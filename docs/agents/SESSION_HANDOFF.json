@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
-  "scope": "C35 independent signed distribution candidate",
+  "base_commit": "4176713f99ccd17d0152ef66b50d38f82db3e0db",
+  "scope": "C35 signed distribution candidate with C34 technical evidence and unresolved dependency",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -54,17 +54,16 @@
     "npm run package:full",
     "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C33.json",
-  "final_source_identity": "sha256:a81c7abd919e678c7681bdb23e33d505cb3ba3d2be0d1549b77599b05408903f",
+  "validation_results": "docs/evidence/C34.json",
+  "final_source_identity": "sha256:c670e00f7a24a630781c02fe5832ce21ab7cd2900c8b81c84b8c88303c027c3c",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
-  "next_command": "npm run test:browser",
-  "continuation": "C35 independent implementation committed, not accepted. C33 metadata CI/merge and C34 guide CI/private reporting confirmation required; C35 test-only trust does not certify real publisher.",
+  "next_command": "Confirm repository private vulnerability reporting via GitHub settings or verified independent private contact",
+  "continuation": "C33 merged; C34 technical tests passed but blocked on reporting channel. C35 independently committed; no verified/merge until all dependencies and tests pass.",
   "blockers": [
-    "C33 metadata CI/merge pending",
-    "C34 private reporting activation unconfirmed and guide CI pending",
-    "C35 exact-head CI and independently trusted production release identity pending",
+    "C34 confirmed private security reporting route pending",
+    "C35 dependency and production trust/CI pending",
     "C39/C40 publication pending"
   ],
   "changed_paths": [
