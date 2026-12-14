@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_CORE_VERIFIED_C30_SCOPE",
+  "readiness": "COMPLETE_PACKAGE_VERIFIED_C31_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -276,10 +276,12 @@
     },
     {
       "id": "C31",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C31.json"
+      ],
+      "source_identity": "sha256:d420e8a2ac986b8d186c15e13868ebad9c210bb3a5a4e280af7729a9358bb040",
+      "notes": "VERIFIED reproducible payload and archive, 102 files, extracted private runtime/replay/tamper, 5 workflows."
     },
     {
       "id": "C32",

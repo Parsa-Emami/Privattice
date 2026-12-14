@@ -1,3 +1,4 @@
+# LEGACY WEB-SHELL SERVICE ONLY. Does not supervise the engine or certify C31.
 [Unit]
 Description=Privattice web application shell
 After=network.target

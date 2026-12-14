@@ -75,6 +75,16 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:clone
+      - name: Build two independent complete packages
+        run: npm run package:full
+      - name: Verify extracted complete artifact
+        run: npm run test:package
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: complete-local-candidate-${{ github.sha }}
+          path: dist/full-release/
+          retention-days: 14
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: runtime-${{ github.sha }}

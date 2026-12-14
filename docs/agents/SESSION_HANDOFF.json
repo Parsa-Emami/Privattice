@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "4d13c9714baf2ac9dcce494c540ca676ba0f547d",
-  "scope": "Actual clean clone local-private reference workflow and restart",
+  "base_commit": "795896a332d3d29ed5e65c96508647cd3d95444c",
+  "scope": "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -50,18 +50,20 @@
     "C28 constrained benchmark",
     "npm test",
     "npm run test:browser",
-    "npm run test:clone"
+    "npm run test:clone",
+    "npm run package:full",
+    "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C30.json",
-  "final_source_identity": "sha256:7dd3f8daf12a28d265aa73f4ec7ffc009c275d38ba4f97d20891f7016849ca94",
+  "validation_results": "docs/evidence/C31.json",
+  "final_source_identity": "sha256:d420e8a2ac986b8d186c15e13868ebad9c210bb3a5a4e280af7729a9358bb040",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C31",
-  "next_command": "npm run plan -- show C31",
+  "next_task": "C32",
+  "next_command": "npm run plan -- show C32",
   "continuation": "Observed exact-source evidence recorded; sequential metadata CI/merge pending.",
   "blockers": [
     "Sequential metadata CI/merge pending",
-    "C31 acceptance pending",
+    "C32 acceptance pending",
     "Public/multi-user/active-token replay-resistant profiles unsupported; C39/C40 publication pending"
   ],
   "changed_paths": [
