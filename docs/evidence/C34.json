@@ -6,7 +6,7 @@
   "status": "blocked",
   "passed": false,
   "planning_template": false,
-  "scope": "Observed technical documentation and real local-private guide workflow acceptance only; security reporting channel still unconfirmed.",
+  "scope": "Technical documentation and local-private workflow acceptance passed; activation reported by maintainer; independent reporter form verification pending.",
   "tested_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
   "ci_checkout_commit": "ff62a17b235cdfc4a1fa513ed00481ea0fb343cb",
   "source_tree_sha": "9d161f0bbf244177c38166bb5be62708659d539d",
@@ -185,14 +185,24 @@
     "compatibility": "PASS",
     "clone": "PASS",
     "package": "PASS",
-    "private_reporting": "UNCONFIRMED"
+    "private_reporting": "ACTIVATION_REPORTED_BY_OWNER; INDEPENDENT_FORM_CONFIRMATION_PENDING"
   },
   "blockers": [
-    "Repository private vulnerability reporting activation cannot be read via available GitHub connector; no independently verified alternative. Maintainer must confirm actual private report form or provide verified private contact."
+    "Independent non-owner authenticated reporter must confirm the actual private report form opens; no submission required. Connected GitHub account is Parsa-Emami (repository owner), and the connector cannot access the private report form."
   ],
   "limitations": [
     "Automated guide walkthrough is not an independent new contributor usability study. No public release or remote profile certified."
   ],
   "protected_paths_changed": [],
-  "core_ready": false
+  "core_ready": false,
+  "owner_report": {
+    "date": "2026-12-14",
+    "source": "user-provided maintainer update in conversation; not independently observed by this agent",
+    "repository": "Parsa-Emami/Privattice",
+    "activation_reported": true,
+    "public_button_reported_visible": true,
+    "public_page": "https://github.com/Parsa-Emami/Privattice/security?privcheck=20261214",
+    "report_submitted": false,
+    "independent_non_owner_form_opened": null
+  }
 }

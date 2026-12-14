@@ -2,7 +2,7 @@
   "project": "Privattice",
   "date": "2026-12-13",
   "base_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
-  "scope": "Observed technical documentation and real local-private guide workflow acceptance only; security reporting channel still unconfirmed.",
+  "scope": "C34 maintainer-reported activation evidence; independent reporter confirmation pending",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -61,11 +61,9 @@
   "current_core_ready": false,
   "next_task": "C34",
   "next_command": "Confirm repository private vulnerability reporting via GitHub settings or verified independent private contact",
-  "continuation": "C33 merged. C34 technical tests passed; required private reporting route not verified. C35 independent candidate may be tested but not accepted or merged ahead of C34.",
+  "continuation": "Record independent non-owner confirmation in PR #48; no test report submission. Then verify exact source and dependency CI before marking C34 verified and merging. C35 independent real signer trust remains required.",
   "blockers": [
-    "C34 confirmed private security reporting route pending",
-    "C35 dependency and production trust/CI pending",
-    "C39/C40 publication pending"
+    "Independent non-owner authenticated reporter must confirm the actual private report form opens; no submission required. Connected GitHub account is Parsa-Emami (repository owner), and the connector cannot access the private report form."
   ],
   "changed_paths": [
     "plans/progress.json",

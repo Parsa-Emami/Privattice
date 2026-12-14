@@ -46,8 +46,8 @@
   "next_command": "Confirm repository private vulnerability reporting via GitHub settings or verified independent private contact",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C34 confirmed private security reporting route pending",
     "C35 dependency and production trust/CI pending",
-    "C39/C40 publication pending"
+    "C39/C40 publication pending",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending."
   ]
 }
