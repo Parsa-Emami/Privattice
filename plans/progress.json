@@ -231,10 +231,10 @@
     },
     {
       "id": "C26",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Real disk-backed target/lower graph workload benchmarks, two-second gate and CSR metrics, negative/restart/reorder regressions. Observed acceptance pending exact-head CI."
     },
     {
       "id": "C27",

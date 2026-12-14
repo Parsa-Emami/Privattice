@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "d53d2967d42cc18575f742b6cac45dcc5b33c892",
-  "scope": "C25 exact-source evidence; C24 merged",
+  "base_commit": "dc66b77f7887182017af6759d31e3d5007000b8a",
+  "scope": "C26 graph capacity benchmark candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -50,18 +50,23 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C26",
-  "next_command": "npm run plan -- show C26",
-  "continuation": "C25 source passed; evidence recorded. Metadata CI/merge pending.",
+  "next_command": "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
+  "continuation": "C25 source verified; C26 benchmark candidate. C25 metadata CI/merge and C26 measured acceptance pending.",
   "blockers": [
     "C25 metadata CI/merge pending",
-    "C26 acceptance pending",
-    "C27/C28 pending"
+    "C26 benchmark/CI/evidence pending",
+    "C27 broader security and C28 target hardware pending"
   ],
   "changed_paths": [
+    "tests/benchmark_test.go",
+    "docs/evidence/graph-benchmark-template.md",
+    ".github/workflows/runtime.yml",
+    "scripts/verify-engine-tests.mjs",
+    "tests/fixtures/privattice/C26/manifest.json",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C25.json"
+    "tests/fixtures/privattice/C26/snapshot-positive.json",
+    "tests/fixtures/privattice/C26/snapshot-cycle.json",
+    "tests/fixtures/privattice/C26/snapshot-branching.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }
