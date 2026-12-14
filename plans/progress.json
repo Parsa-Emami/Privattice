@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_RUNTIME_DIAGNOSTICS_VERIFIED_C29_SCOPE",
+  "readiness": "COMPLETE_PACKAGE_VERIFIED_C31_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -267,17 +267,21 @@
     },
     {
       "id": "C30",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Fresh clone private browser reference workflow and restart/restore candidate; verified C29 source evidence integrated, exact C30 CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C30.json"
+      ],
+      "source_identity": "sha256:7dd3f8daf12a28d265aa73f4ec7ffc009c275d38ba4f97d20891f7016849ca94",
+      "notes": "VERIFIED actual fresh clone private browser and restart, 5 workflows, 70 Node/12 browser; scoped local core acceptance."
     },
     {
       "id": "C31",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Complete Linux amd64 runtime + exact source archives, independent build/archive comparison, SBOM, licenses, checksums, provenance, extracted actual runtime/restart/tamper smoke; C30 dependency and actual CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C31.json"
+      ],
+      "source_identity": "sha256:d420e8a2ac986b8d186c15e13868ebad9c210bb3a5a4e280af7729a9358bb040",
+      "notes": "VERIFIED reproducible payload and archive, 102 files, extracted private runtime/replay/tamper, 5 workflows."
     },
     {
       "id": "C32",

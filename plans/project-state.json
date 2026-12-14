@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "8ee6e1cde24bff4e636469fd4e62b52ba42c0aae",
-  "readiness": "LOCAL_RUNTIME_DIAGNOSTICS_VERIFIED_C29_SCOPE",
+  "reviewed_commit": "795896a332d3d29ed5e65c96508647cd3d95444c",
+  "readiness": "COMPLETE_PACKAGE_VERIFIED_C31_SCOPE",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -35,14 +35,17 @@
     "C26 VERIFIED: actual compact 10k/50k bounded query benchmark under 2s and 8 MiB CSR estimate, overload and deterministic restart acceptance.",
     "C27 scoped VERIFIED: direct/proxied owner/tenant boundary, negative UAT and browser revocation. Active stolen bearer replay resistance unsupported.",
     "C28 VERIFIED: constrained local-private engine/proxy workload measurements, overload and restart invariants.",
-    "C29 VERIFIED: separate runtime readiness and bounded redacted operational diagnostics; real storage/identity/engine failures and restart recovery."
+    "C29 VERIFIED: separate runtime readiness and bounded redacted operational diagnostics; real storage/identity/engine failures and restart recovery.",
+    "Actual clean clone local-private reference workflow and restart",
+    "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime"
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
-  "next_task": "C30",
-  "next_command": "npm run plan -- show C30",
+  "next_task": "C32",
+  "next_command": "npm run plan -- show C32",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C30 full core workflow acceptance pending",
-    "Unsupported public/multi-user/active-token replay-resistant profiles blocked"
+    "Sequential metadata CI/merge pending",
+    "C32 acceptance pending",
+    "Public/multi-user/active-token replay-resistant profiles unsupported; C39/C40 publication pending"
   ]
 }

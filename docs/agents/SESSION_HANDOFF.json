@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "4244d5b187ea17f126c40d06b60934fa2c060149",
-  "scope": "C31 complete package candidate",
+  "base_commit": "795896a332d3d29ed5e65c96508647cd3d95444c",
+  "scope": "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -32,7 +32,8 @@
     "C26",
     "C27",
     "C28",
-    "C29"
+    "C29",
+    "C30"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -44,43 +45,33 @@
     "npm run doctor",
     "npm run test:engine",
     "npm run test:engine:ci",
-    "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
+    "C26 benchmark",
     "npm run build",
-    "node scripts/benchmark-local.mjs $RUNNER_TEMP/local-performance.json (systemd-run CPUQuota=200%, MemoryMax=2147483648, MemorySwapMax=0)",
+    "C28 constrained benchmark",
     "npm test",
     "npm run test:browser",
-    "npm run test:clone"
+    "npm run test:clone",
+    "npm run package:full",
+    "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C29.json",
-  "final_source_identity": "sha256:8f0ea6986c1d64a1ce849b1429347db76f1ac29230fd2ac1e5a601be5387f352",
+  "validation_results": "docs/evidence/C31.json",
+  "final_source_identity": "sha256:d420e8a2ac986b8d186c15e13868ebad9c210bb3a5a4e280af7729a9358bb040",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C30",
-  "next_command": "npm run test:clone",
-  "continuation": "C30 negative test corrected; C31 complete package candidate committed independently. C30 acceptance and C31 packaging evidence pending.",
+  "next_task": "C32",
+  "next_command": "npm run plan -- show C32",
+  "continuation": "Observed exact-source evidence recorded; sequential metadata CI/merge pending.",
   "blockers": [
-    "C30 exact-head core acceptance pending",
-    "C31 reproducible packaging and extracted-runtime CI pending",
-    "C39/C40 publication pending"
+    "Sequential metadata CI/merge pending",
+    "C32 acceptance pending",
+    "Public/multi-user/active-token replay-resistant profiles unsupported; C39/C40 publication pending"
   ],
   "changed_paths": [
-    "scripts/package.sh",
-    "scripts/package-source.mjs",
-    "scripts/package-product.mjs",
-    "scripts/package-smoke.mjs",
-    "package.json",
-    "docs/release/ARTIFACTS.md",
-    "docs/engineering/WEB_RUNBOOK.md",
-    "THIRD_PARTY_NOTICES.md",
-    "scripts/package-web.mjs",
-    "ops/web/nginx.conf.template",
-    "ops/web/service.systemd",
-    ".github/workflows/runtime.yml",
-    "tests/fixtures/privattice/C31/manifest.json",
     "plans/progress.json",
-    "tests/fixtures/privattice/C31/snapshot-positive.json",
-    "tests/fixtures/privattice/C31/snapshot-invalid.json",
-    "tests/fixtures/privattice/C31/expected-analysis.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C30.json",
+    "docs/evidence/private-install.json"
   ]
 }
