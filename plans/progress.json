@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_SECURITY_VERIFIED_C27_SCOPE",
+  "readiness": "LOCAL_RUNTIME_PERFORMANCE_VERIFIED_C28_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -249,10 +249,12 @@
     },
     {
       "id": "C28",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C28.json"
+      ],
+      "source_identity": "sha256:61027ffbb136d5cdc076008e308364d3af77eecc38429b2d0253643d7cacef60",
+      "notes": "VERIFIED N28 constrained scoped runtime: actual 2 CPU/2 GiB, compact 10k/50k, max analysis 479.292 ms, cgroup peak 558948352 bytes, no OOM, overload/restart pass; five workflows."
     },
     {
       "id": "C29",

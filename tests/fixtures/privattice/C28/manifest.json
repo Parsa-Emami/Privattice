@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "contract": "privattice.runtime.performance.v1",
+  "license": "Apache-2.0",
+  "provenance": {
+    "kind": "repository_authored_synthetic",
+    "contains_real_customer_data": false,
+    "upstream_sources": []
+  },
+  "fixtures": [
+    {
+      "id": "snapshot-positive",
+      "path": "tests/fixtures/privattice/C28/snapshot-positive.json",
+      "role": "positive-input",
+      "description": "Valid three-entity snapshot with two source-backed relationships.",
+      "sha256": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C27/snapshot-positive.json"
+    },
+    {
+      "id": "snapshot-cycle",
+      "path": "tests/fixtures/privattice/C28/snapshot-cycle.json",
+      "role": "adversarial-input",
+      "description": "Small valid cyclic group-membership graph; traversal must terminate deterministically.",
+      "sha256": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C27/snapshot-cycle.json"
+    },
+    {
+      "id": "snapshot-branching",
+      "path": "tests/fixtures/privattice/C28/snapshot-branching.json",
+      "role": "adversarial-input",
+      "description": "Small valid three-branch graph used with max_paths=1 to prove explicit truncation.",
+      "sha256": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+      "provenance": "repository_authored_synthetic",
+      "license": "Apache-2.0",
+      "derived_from": "tests/fixtures/privattice/C27/snapshot-branching.json"
+    }
+  ],
+  "limits": {
+    "max_depth": 6,
+    "max_paths": 100,
+    "max_expanded_vertices": 10000,
+    "max_examined_edges": 50000,
+    "deadline_ms": 2000
+  },
+  "negative_scenarios": [
+    "over-count",
+    "over-query",
+    "unknown provider path",
+    "queue saturation",
+    "client transport cancellation",
+    "restart",
+    "missing prerequisites",
+    "malformed scenario"
+  ],
+  "expected": {
+    "paths": [
+      [
+        "p",
+        "g0",
+        "r"
+      ]
+    ],
+    "relationship_ids": [
+      "m0",
+      "a0"
+    ],
+    "confidence": 0.95,
+    "authority": false,
+    "queue_busy": 429,
+    "over_count": 422,
+    "over_query": 422
+  },
+  "generator": {
+    "version": "c28-v1",
+    "source": "scripts/benchmark-local.mjs",
+    "scenario": "tests/scenarios/target-workload.json",
+    "license": "Apache-2.0"
+  }
+}

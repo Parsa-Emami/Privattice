@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "c28-local-runtime-v1",
+  "license": "Apache-2.0",
+  "synthetic": true,
+  "required_providers": [],
+  "profile": "local-private",
+  "hardware": {
+    "cpu_quota": 2,
+    "memory_bytes": 2147483648,
+    "min_free_disk_bytes": 10737418240,
+    "swap_bytes": 0
+  },
+  "workloads": [
+    {
+      "id": "lower",
+      "vertices": 2000,
+      "relationships": 10000
+    },
+    {
+      "id": "target",
+      "vertices": 10000,
+      "relationships": 50000
+    }
+  ],
+  "repetitions": 3,
+  "query": {
+    "source_entity_id": "p",
+    "target_entity_id": "r",
+    "max_depth": 6,
+    "max_paths": 100,
+    "max_expanded_vertices": 10000,
+    "deadline_ms": 2000
+  },
+  "overload": {
+    "vertices": 10001,
+    "relationships": 10,
+    "parallel_requests": 8
+  },
+  "limits": {
+    "max_analysis_ms": 2500,
+    "max_commit_ms": 8000,
+    "max_csr_bytes": 8388608
+  },
+  "expected": {
+    "paths": [
+      [
+        "p",
+        "g0",
+        "r"
+      ]
+    ],
+    "relationship_ids": [
+      "m0",
+      "a0"
+    ],
+    "confidence": 0.95,
+    "authority": false,
+    "queue_busy": 429,
+    "over_count": 422,
+    "over_query": 422
+  }
+}

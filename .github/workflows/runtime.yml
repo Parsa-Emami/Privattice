@@ -59,6 +59,18 @@ jobs:
             GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s
           } | tee "$RUNNER_TEMP/graph-benchmark.txt"
       - run: npm run build
+      - name: Measure C28 constrained local runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo systemd-run --quiet --wait --pipe --collect --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --setenv="PATH=$PATH" --setenv=GOMAXPROCS=2 -p CPUQuota=200% -p MemoryMax=2147483648 -p MemorySwapMax=0 "$(command -v node)" scripts/benchmark-local.mjs "$RUNNER_TEMP/local-performance.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: local-performance-${{ github.sha }}
+          path: ${{ runner.temp }}/local-performance.json
+          retention-days: 14
+          if-no-files-found: warn
       - run: npm test
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:browser

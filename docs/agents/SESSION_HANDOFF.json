@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "95d7bd1aa74cfd86e2f70bfe0246924279b9caaf",
-  "scope": "C27 supported local security evidence; C26 source verified",
+  "base_commit": "1c31a376237b1f3c62d7e2fe844680dcb1ca45b2",
+  "scope": "C28 observed constrained runtime evidence",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -30,7 +30,8 @@
     "C24",
     "C25",
     "C26",
-    "C27"
+    "C27",
+    "C28"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -44,27 +45,29 @@
     "npm run test:engine:ci",
     "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
     "npm run build",
+    "node scripts/benchmark-local.mjs $RUNNER_TEMP/local-performance.json (systemd-run CPUQuota=200%, MemoryMax=2147483648, MemorySwapMax=0)",
     "npm test",
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C27.json",
-  "final_source_identity": "sha256:e7ff48cd46f37ef544f934ad08a5059df52e52fe59958d0d22c0bd3dab50ce0d",
+  "validation_results": "docs/evidence/C28.json",
+  "final_source_identity": "sha256:61027ffbb136d5cdc076008e308364d3af77eecc38429b2d0253643d7cacef60",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C28",
-  "next_command": "npm run plan -- show C28",
-  "continuation": "C27 exact-source supported local scope passed. C26/C27 metadata merge and C28 hardware pending.",
+  "next_task": "C29",
+  "next_command": "npm run plan -- show C29",
+  "continuation": "C28 exact source passed; actual report recorded. Metadata CI/merge pending.",
   "blockers": [
-    "C26/C27 metadata CI/merge pending",
-    "C28 target hardware pending",
-    "Unsupported public/multi-user/active-token replay-resistant profiles blocked"
+    "C28 metadata CI/merge pending",
+    "C29 acceptance pending",
+    "Unsupported profiles blocked"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C27.json"
+    "docs/evidence/C28.json",
+    "docs/evidence/performance.json"
   ]
 }
