@@ -136,6 +136,7 @@ function App({ config }: { config: Runtime }) {
     try{await authenticateOwner(token.trim());setUnlocked(true);}catch(reason){setAuthError(reason instanceof Error?reason.message:'Authentication failed.');}finally{setAuthBusy(false);}
   }
   function lock(){setAttempts([]);clearOwnerToken();setUnlocked(false);generation.current++;operationId.current=null;setPreview(null);setValidation(null);setCommitResult(null);setProjection(null);setError('');setAuthError('');}
+  useEffect(()=>{const invalidated=()=>{lock();setAuthError('Owner credential expired, revoked or unavailable. Workspace locked.');};addEventListener('privattice-owner-invalidated',invalidated);return()=>removeEventListener('privattice-owner-invalidated',invalidated);},[]);
   useEffect(() => {
     const controller = new AbortController();
     setEngine({ state: 'checking' });
@@ -172,6 +173,7 @@ function App({ config }: { config: Runtime }) {
     setValidation(null);
     setCommitResult(null); setProjection(null);
     setValidationBusy(true);
+    const current=generation.current;
     try {
       const snapshot: unknown = JSON.parse(preview.text);
       if (typeof snapshot !== 'object' || snapshot === null || Array.isArray(snapshot)) {
@@ -197,9 +199,11 @@ function App({ config }: { config: Runtime }) {
         || (payload.status !== 'accepted' && payload.status !== 'rejected')) {
         throw new Error('The local engine returned an unsupported validation response (HTTP ' + response.status + ').');
       }
+      if(current!==generation.current)return;
       setValidation(payload as ValidationResponse);
       if(payload.status==='rejected')noteAttempt('validation','rejected',payload.errors.map((issue:unknown)=>typeof issue==='object'&&issue!==null&&'code' in issue?String(issue.code):'VALIDATION_REJECTED').join(' · ').slice(0,1000));
     } catch (reason) {
+      if(current!==generation.current)return;
       setError(reason instanceof Error ? reason.message : 'Local validation failed.');noteAttempt('validation','unconfirmed','Validation did not return an accepted result.');
     } finally {
       setValidationBusy(false);
@@ -210,6 +214,7 @@ function App({ config }: { config: Runtime }) {
     if (!preview || validation?.status !== 'accepted' || !engineAllowed) return;
     setError('');
     setCommitBusy(true);
+    const current=generation.current;
     try {
       const snapshot: unknown = JSON.parse(preview.text);
       const requestId = operationId.current ?? ('ui-' + crypto.randomUUID());
@@ -220,8 +225,9 @@ function App({ config }: { config: Runtime }) {
         request_id: requestId,
         snapshot,
       }, undefined, preview.text);
-      setCommitResult(result);
+      if(current===generation.current)setCommitResult(result);
     } catch (reason) {
+      if(current!==generation.current)return;
       setError(reason instanceof Error ? reason.message : 'Local snapshot commit failed. Retry using the same operation ID.');noteAttempt('commit','unconfirmed','Save not acknowledged. Retry the same operation ID; inspect durable history.');
     } finally {
       setCommitBusy(false);

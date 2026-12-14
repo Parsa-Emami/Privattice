@@ -1,7 +1,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile, rename } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile, rename, chmod, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -548,5 +548,76 @@ linuxOnly('C24 offline retention requires exact plan and invalidates real graph/
   assert.equal((await post('/graph/paths',q)).status,404);assert.equal((await post('/export/analysis',q)).status,404);
   const replay=await post('/snapshots',req);assert.equal(replay.status,409);assert.equal((await replay.json()).errors[0].code,'SNAPSHOT_EXPIRED');
   const h=await post('/inventory/history',{schema_version:1,tenant_id:req.snapshot.tenant_id,before_revision:0,limit:5});assert.equal(h.status,200);assert.equal((await h.json()).result.entries.length,0);
+ }finally{await local?.stop();await rm(dir,{recursive:true,force:true});}
+});
+
+linuxOnly('C27 private surface matrix denies missing forged expired rotated and widened authority',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'privattice-c27-security-'));const data=join(dir,'data');const policy=join(dir,'owner.json');const ports=new Set();let local;
+ const token=randomBytes(32).toString('hex');const rotated=randomBytes(32).toString('hex');
+ const policyFor=(credential,expires=Date.now()+3600000,tenant='tenant:demo')=>({schema_version:1,tenant_id:tenant,token_sha256:createHash('sha256').update(credential).digest('hex'),expires_at:new Date(expires).toISOString()});
+ const replace=async(value)=>{await writeFile(policy+'.new',JSON.stringify(value),{mode:0o600});await rename(policy+'.new',policy);};
+ try{
+  await replace(policyFor(token));local=await startLocal({root,dataDir:data,privateAuthFile:policy,webPort:await freePort(ports),enginePort:await freePort(ports),stdio:'ignore'});
+  const snapshot=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C27/snapshot-positive.json'),'utf8'));
+  snapshot.entities[0].display_name='<script>globalThis.c27Sentinel=true</script>';
+  const commit={schema_version:1,api_version:'v1',request_id:'c27-commit',snapshot};
+  const send=(base,prefix,path,body,credential,extra={})=>fetch(base+prefix+path,{method:'POST',headers:{'content-type':'application/json',...(credential?{authorization:'Bearer '+credential}:{}),...extra},body:JSON.stringify(body)});
+  const web=(path,body,credential=token,extra={})=>send(local.webAddress,'/api/engine/v1',path,body,credential,extra);
+  const c=await web('/snapshots',commit);assert.equal(c.status,200);const receipt=(await c.json()).result;
+  const scope={schema_version:1,tenant_id:receipt.tenant_id,snapshot_id:receipt.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const p=await web('/graph/projection',scope);assert.equal(p.status,200);const projection=await p.json();
+  const ref={snapshot_id:scope.snapshot_id,snapshot_sha256:scope.snapshot_sha256};
+  const q={...scope,edge_set_hash:projection.result.edge_set_hash,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+  const rebuild={...scope,edge_set_hash:q.edge_set_hash,rebuild_ticket:projection.rebuild_ticket};
+  const validation={schema_version:1,api_version:'v1',request_id:'c27-validate',operation:'validate_inventory_snapshot',snapshot};
+  const matrix=[
+   ['/contracts/validate',validation],['/snapshots',commit],['/graph/projection',scope],['/graph/rebuild',rebuild],['/graph/paths',q],
+   ['/graph/simulate',{...scope,edge_set_hash:q.edge_set_hash,source_entity_id:'principal:alice',removed_relationship_ids:['grant:finance-payroll-read'],max_depth:6,max_expanded_vertices:10000,deadline_ms:2000}],
+   ['/inventory/resolve',{schema_version:1,tenant_id:scope.tenant_id,from:'group:finance',to:'resource:payroll',permission:'read',policy_version:'privattice-source-precedence-v1',source_precedence:[snapshot.source.source_id],snapshots:[ref]}],
+   ['/inventory/diff',{schema_version:1,tenant_id:scope.tenant_id,before:ref,after:ref}],
+   ['/inventory/history',{schema_version:1,tenant_id:scope.tenant_id,before_revision:0,limit:5}],
+   ['/export/analysis',q],['/export/redacted',q]
+  ];
+  const original=await readFile(join(data,'manifest.json'));
+  for(const [base,prefix] of [[local.webAddress,'/api/engine/v1'],[local.engineAddress,'/api/v1']]){
+   for(const [route,body] of matrix){
+    assert.equal((await send(base,prefix,route,body,undefined,{'x-owner':'owner','x-tenant-id':'tenant:demo','x-forwarded-user':'owner'})).status,401,route+' missing');
+    assert.equal((await send(base,prefix,route,body,'0'.repeat(64))).status,401,route+' wrong');
+    assert.equal((await send(base,prefix,route,body,token,{origin:'https://untrusted.invalid'})).status,403,route+' origin');
+    const other=structuredClone(body);
+    if(other.snapshot){other.snapshot.tenant_id='tenant:other';for(const e of [...other.snapshot.entities,...other.snapshot.relationships])e.tenant_id='tenant:other';}
+    else other.tenant_id='tenant:other';
+    assert.equal((await send(base,prefix,route,other,token)).status,403,route+' scope');
+   }
+   assert.equal((await fetch(base+prefix+'/auth/session',{headers:{'x-owner':'owner'}})).status,401);
+  }
+  for(const [route,body] of matrix){
+   if(route==='/graph/rebuild')continue;
+   const response=await web(route,{...body,provider_path:'../../outside'});assert.ok(response.status>=400,route+' unexpected field');
+  }
+  // A valid ticket is not a credential, not cross-scope, and is single use.
+  assert.equal((await web('/graph/rebuild',rebuild)).status,200);
+  assert.equal((await web('/graph/rebuild',rebuild)).status,403);
+  assert.equal((await web('/graph/projection',{...scope,snapshot_id:'missing:c27'})).status,404);
+  assert.equal((await web('/graph/projection',{...scope,snapshot_sha256:'sha256:'+'0'.repeat(64)})).status,409);
+  assert.equal((await web('/graph/projection',{...scope,snapshot_id:'../outside'})).status,400);
+  assert.equal((await web('/graph/paths',{...q,query:{...q.query,max_paths:101}})).status,422);
+  // Raw private commit replay remains idempotent, not a new write.
+  const replay=await web('/snapshots',commit);assert.equal(replay.status,200);assert.equal((await replay.json()).result.replayed,true);
+  await replace(policyFor(token,Date.now()-1000));
+  for(const [route,body] of matrix)assert.equal((await web(route,body)).status,401,route+' expiry');
+  await replace(policyFor(rotated));
+  for(const [route,body] of matrix)assert.equal((await web(route,body)).status,401,route+' rotated replay');
+  assert.equal((await web('/graph/paths',q,rotated)).status,200);
+  await chmod(policy,0o644);
+  for(const [route,body] of matrix)assert.equal((await web(route,body,rotated)).status,503,route+' widened policy');
+  await chmod(policy,0o600);await replace(policyFor(rotated,Date.now()+3600000,'tenant:other'));
+  assert.equal((await web('/snapshots',commit,rotated)).status,503);
+  await replace(policyFor(rotated));await rename(policy,policy+'.saved');await symlink(policy+'.saved',policy);
+  assert.equal((await web('/export/analysis',q,rotated)).status,503);
+  await rm(policy);assert.equal((await web('/snapshots',commit,rotated)).status,503);
+  assert.deepEqual(await readFile(join(data,'manifest.json')),original);
+  await local.stop();local=undefined;
+  await assert.rejects(startLocal({root,dataDir:data,webPort:await freePort(ports),enginePort:await freePort(ports),stdio:'ignore'}),/exited|private/i);
  }finally{await local?.stop();await rm(dir,{recursive:true,force:true});}
 });

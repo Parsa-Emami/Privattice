@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "GRAPH_CAPACITY_VERIFIED_C26_SCOPE",
+  "readiness": "LOCAL_SECURITY_VERIFIED_C27_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -240,10 +240,12 @@
     },
     {
       "id": "C27",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C27.json"
+      ],
+      "source_identity": "sha256:e7ff48cd46f37ef544f934ad08a5059df52e52fe59958d0d22c0bd3dab50ce0d",
+      "notes": "VERIFIED N27 supported local scope on 95d7bd1a: 5 workflows, 67 Node, 11 browser, uncached race/clone. Active stolen bearer replay-resistant/public/multi-user profiles blocked."
     },
     {
       "id": "C28",

@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "da6d4112049427a655433969d71143329189e5de",
-  "scope": "C26 measured exact-source evidence; C25 merged",
+  "base_commit": "95d7bd1aa74cfd86e2f70bfe0246924279b9caaf",
+  "scope": "C27 supported local security evidence; C26 source verified",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -29,7 +29,8 @@
     "C23",
     "C24",
     "C25",
-    "C26"
+    "C26",
+    "C27"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -47,23 +48,23 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C26.json",
-  "final_source_identity": "sha256:37b7702ae722b9d42fbe3fd11b1571985d49b9e95e9a1c0f24ba0c2d291f9a85",
+  "validation_results": "docs/evidence/C27.json",
+  "final_source_identity": "sha256:e7ff48cd46f37ef544f934ad08a5059df52e52fe59958d0d22c0bd3dab50ce0d",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C27",
-  "next_command": "npm run plan -- show C27",
-  "continuation": "C26 source measured and verified; evidence recorded. C27 candidate independently committed. Metadata CI/merge and C27 acceptance pending.",
+  "next_task": "C28",
+  "next_command": "npm run plan -- show C28",
+  "continuation": "C27 exact-source supported local scope passed. C26/C27 metadata merge and C28 hardware pending.",
   "blockers": [
-    "C26 metadata CI/merge pending",
-    "C27 exact-head CI/evidence pending",
-    "C28 hardware pending"
+    "C26/C27 metadata CI/merge pending",
+    "C28 target hardware pending",
+    "Unsupported public/multi-user/active-token replay-resistant profiles blocked"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C26.json"
+    "docs/evidence/C27.json"
   ]
 }

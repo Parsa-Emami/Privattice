@@ -287,10 +287,18 @@ export async function compareSnapshots(apiBasePath:string,tenant:string,before:R
 let ownerToken='';
 export function clearOwnerToken(){ownerToken='';}
 export async function ownerFetch(path:string,options:RequestInit={}):Promise<Response>{
- if(!path.startsWith('/api/engine/v1/'))throw new Error('Only the same-origin engine API is supported.');
+ if(!/^\/api\/engine\/v1\/(?:meta|health|auth\/session|contracts\/validate|snapshots|graph\/(?:projection|rebuild|paths|simulate)|inventory\/(?:history|resolve|diff)|export\/(?:analysis|redacted))$/.test(path))throw new Error('Only the same-origin engine API is supported.');
  const headers=new Headers(options.headers);
- if(ownerToken)headers.set('authorization','Bearer '+ownerToken);
- return fetch(path,{...options,headers,credentials:'omit',cache:'no-store',redirect:'error'});
+ const admittedToken=ownerToken;
+ if(admittedToken)headers.set('authorization','Bearer '+admittedToken);
+ else headers.delete('authorization');
+ const invalidate=()=>{if(admittedToken&&ownerToken===admittedToken){clearOwnerToken();globalThis.dispatchEvent(new Event('privattice-owner-invalidated'));}};
+ try{
+  const response=await fetch(path,{...options,headers,credentials:'omit',cache:'no-store',redirect:'error'});
+  if(response.status===401||response.status===503)invalidate();
+  if(admittedToken&&ownerToken!==admittedToken)throw new Error('Local owner session no longer active.');
+  return response;
+ }catch(error){if(!options.signal?.aborted)invalidate();throw error;}
 }
 export async function authenticateOwner(token:string):Promise<void>{
  if(!/^[a-f0-9]{64}$/.test(token))throw new Error('Enter the 64-character local owner credential.');
