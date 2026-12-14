@@ -1,14 +1,53 @@
 {
   "schema_version": 1,
   "commit_id": "C33",
-  "status": "measurement_pending",
-  "planning_template": true,
-  "passed": false,
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
   "viewports": [
     360,
     1440
   ],
-  "previous_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
-  "observations": null,
-  "note": "No observed C33 acceptance until exact CI; keyboard regression not full accessibility certification."
+  "source_identity": "sha256:a81c7abd919e678c7681bdb23e33d505cb3ba3d2be0d1549b77599b05408903f",
+  "observations": {
+    "browser": "14/14; both C33 keyboard full-workflow tests passed at 360px and 1440px; actual stopped runtime locks workspace; invalid/empty and transport cancellation",
+    "compatibility": {
+      "schema_version": 1,
+      "passed": true,
+      "scope": "previous verified implementation to current local-private runtime",
+      "published_version": false,
+      "previous_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
+      "previous_tree": "9282a3b909ce0018bcbe35a882b3883418095fd5",
+      "current_checkout": "04a24e1ccf08e4265734668652759935509d09fd",
+      "current_tree": "f22c81f7e8ec408da65bb800593e2d6a9b9d8bca",
+      "fixture_hashes": {
+        "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+        "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+        "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+        "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+        "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+        "expected-simulation": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+        "expected-rebuild": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+        "expected-cycle-query": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+        "expected-branching-query": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea"
+      },
+      "previous_report_sha256": "sha256:0eb335a341df7e10584643600560c844b83ca9877501665e05bd99bc038a6a9e",
+      "old_revision": 1,
+      "new_revision": 2,
+      "previous_store_reopened": true,
+      "export_byte_equal": true,
+      "stale_replay_no_mutation": true,
+      "restart": true,
+      "tamper_missing_untrusted_expired_replayed_evidence_rejected": true,
+      "authority_only_in_graph": false
+    },
+    "node": "72/72",
+    "race": "PASS",
+    "clone": "PASS",
+    "package": "PASS reproducible and extracted smoke"
+  },
+  "limitations": [
+    "Keyboard activation/focus/table regression, not independent WCAG or screen-reader certification. File selection and fields automated. Browser transport cancellation is not proof of active Go interrupt. No external provider needed; unavailable required provider rejected, actual local runtime outage tested.",
+    "N-1 means previous verified implementation, not previous published release; no downgrade or backup restoration guarantee. Ephemeral evidence signer is synthetic; no production signing key."
+  ]
 }

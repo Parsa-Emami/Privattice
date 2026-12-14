@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "61e5d0d6a45aa5274e0daf64da3aa7442493763d",
-  "scope": "C33 accessibility and compatible update candidate",
+  "base_commit": "d8c14554200954a43ada58e132c81ff164d0c2b5",
+  "scope": "Actual local-private keyboard reference workflows at 360/1440 CSS px, invalid/empty/interrupted/unavailable states; actual previous verified implementation build, durable data and v1 report compatibility; synthetic signed evidence tamper/replay rejection.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -50,40 +50,28 @@
     "C28 constrained benchmark",
     "npm test",
     "npm run test:browser",
+    "node scripts/verify-compatible-update.mjs \"$RUNNER_TEMP/compatibility-evidence.json\"",
     "npm run test:clone",
     "npm run package:full",
     "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C32.json",
-  "final_source_identity": "sha256:3f5f94924ac2b8f3ab18597a4d8fab829c050e6d07f0f7185a47dd7219e4c6a2",
+  "validation_results": "docs/evidence/C33.json",
+  "final_source_identity": "sha256:a81c7abd919e678c7681bdb23e33d505cb3ba3d2be0d1549b77599b05408903f",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C33",
-  "next_command": "npm run test:browser && npm run test:compatibility",
-  "continuation": "C32 observed evidence committed; C33 candidate committed with previous source pinned. Sequential metadata merge and exact C33 acceptance pending.",
+  "next_task": "C34",
+  "next_command": "npm run plan -- show C34",
+  "continuation": "C33 corrected source passed. Metadata CI/merge and C34 guide acceptance pending.",
   "blockers": [
-    "C32 metadata CI/merge pending",
-    "C33 actual browser and prior-source compatibility CI pending",
-    "No other-platform/WCAG/public profile claim; C39/C40 pending"
+    "C34+ and C39/C40 publication pending",
+    "Unsupported remote/public/multi-user/active-token replay-resistant profiles blocked"
   ],
   "changed_paths": [
-    "tests/browser/full-workflow-accessibility.spec.ts",
-    "scripts/verify-compatible-update.mjs",
-    "docs/engineering/COMPATIBLE_UPDATES.md",
-    "docs/evidence/ux.json",
-    "tests/fixtures/privattice/C33/manifest.json",
-    ".github/workflows/runtime.yml",
-    "package.json",
     "plans/progress.json",
-    "tests/fixtures/privattice/C33/snapshot-positive.json",
-    "tests/fixtures/privattice/C33/snapshot-invalid.json",
-    "tests/fixtures/privattice/C33/snapshot-cycle.json",
-    "tests/fixtures/privattice/C33/snapshot-branching.json",
-    "tests/fixtures/privattice/C33/expected-analysis.json",
-    "tests/fixtures/privattice/C33/expected-simulation.json",
-    "tests/fixtures/privattice/C33/expected-rebuild.json",
-    "tests/fixtures/privattice/C33/expected-cycle-query.json",
-    "tests/fixtures/privattice/C33/expected-branching-query.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C33.json",
+    "docs/evidence/ux.json"
   ]
 }
