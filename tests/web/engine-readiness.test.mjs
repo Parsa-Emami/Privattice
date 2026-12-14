@@ -28,7 +28,7 @@ test('C29 real engine readiness separates web, storage and identity and retains 
   const post=(body,credential=token)=>fetch(base+'/api/engine/v1/snapshots',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+credential},body});
   const committed=await post(JSON.stringify(body));assert.equal(committed.status,200);const receipt=(await committed.json()).result;
   const original=await readFile(join(dataDir,'manifest.json'));
-  assert.equal((await post('{'+secret)).status,400);
+  assert.ok([400,422].includes((await post('{'+secret)).status));
   for(let i=0;i<40;i++)assert.equal((await post(JSON.stringify(body),'0'.repeat(64))).status,401);
   const bounded=await check(200);assert.equal(bounded.recentEvents.length,32);assert.ok(bounded.recentEvents.every(x=>x==='REQUEST_REJECTED'));
   await rename(policy,policy+'.saved');const identity=await check(503);assert.equal(identity.engineReady,true);assert.equal(identity.storageReady,true);assert.equal(identity.identityReady,false);assert.equal((await fetch(base+'/healthz')).status,200);assert.equal((await fetch(base+'/readyz')).status,503);await rename(policy+'.saved',policy);

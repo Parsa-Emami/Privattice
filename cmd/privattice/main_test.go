@@ -255,6 +255,8 @@ func TestC29RealStorageReadiness(t *testing.T){
  h:=engineHandlerWithStore(store)
  check:=func(path string,want int){r:=httptest.NewRequest(http.MethodGet,path,nil);r.Host="127.0.0.1:4304";w:=httptest.NewRecorder();h.ServeHTTP(w,r);if w.Code!=want{t.Fatalf("%s: %d want %d",path,w.Code,want)}}
  check("/healthz",200);check("/readyz",200);check("/api/v1/diagnostics",200)
+ fixture,err:=os.ReadFile("../../tests/fixtures/privattice/C05/commit-positive.json");if err!=nil{t.Fatal(err)}
+ req:=httptest.NewRequest(http.MethodPost,"/api/v1/snapshots",strings.NewReader(string(fixture)));req.Host="127.0.0.1:4304";req.Header.Set("Content-Type","application/json");w:=httptest.NewRecorder();h.ServeHTTP(w,req);if w.Code!=200{t.Fatal(w.Body.String())}
  if err:=os.Rename(filepath.Join(root,"manifest.json"),filepath.Join(root,"manifest.saved"));err!=nil{t.Fatal(err)}
  check("/healthz",200);check("/readyz",503);check("/api/v1/diagnostics",503)
  if err:=os.Rename(filepath.Join(root,"manifest.saved"),filepath.Join(root,"manifest.json"));err!=nil{t.Fatal(err)}

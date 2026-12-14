@@ -412,9 +412,11 @@ func ensurePrivateDirectory(path string) error {
 func (s *FileStore) Readiness() error {
  s.gate.RLock();defer s.gate.RUnlock()
  if s.closed{return ErrClosed}
- s.mu.RLock();pending:=s.retentionPending||s.state.Revision!=s.durableRevision;s.mu.RUnlock()
+ s.mu.RLock();revision:=s.durableRevision;pending:=s.retentionPending||s.state.Revision!=revision;s.mu.RUnlock()
  if pending{return ErrCorrupt}
  info,err:=os.Lstat(filepath.Join(s.root,"manifest.json"))
+ // A new empty store has no manifest until its first durable commit.
+ if errors.Is(err,os.ErrNotExist)&&revision==0{return nil}
  if err!=nil||!info.Mode().IsRegular()||info.Mode().Perm()&0077!=0||info.Size()<1||info.Size()>MaxManifestBytes{return ErrCorrupt}
  return nil
 }
