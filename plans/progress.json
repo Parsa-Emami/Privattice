@@ -285,10 +285,10 @@
     },
     {
       "id": "C32",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Loopback TCP peer and Host checks, strict origin/API path and no-store policy, bounded upstream responses, static asset allowlist and real private network/restart regression. C32 exact CI pending."
     },
     {
       "id": "C33",

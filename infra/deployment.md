@@ -1,0 +1,13 @@
+# C32 — Local launch and optional private ingress
+
+## Supported profile
+
+No owned public domain, DNS record, certificate, external provider, account or Internet connection is required for the installed local runtime. Build prerequisites are pinned separately. Run the complete local engine and proxy on the same Linux machine, both on numeric loopback. Use `node scripts/start-local.mjs --data-dir /absolute/new-data` from the extracted C31 candidate; for real data, create the local owner policy separately and add `--private-auth-file /absolute/owner.json`. Never store data or policy files under the served web directory. The engine is not an Internet server. No wildcard bind, public CORS, arbitrary upstream, forwarded identity or cookie-based authorization. The proxy checks the actual loopback peer and local Host, rejects ambiguous API paths and foreign Origins; only explicit Bearer authorization passes upstream. API, runtime config, diagnostics, HTML and errors are no-store. Only versioned flat JS/CSS build assets may be immutable cached; ordinary assets are no-store; symlink and non-asset paths rejected. This is an application boundary, not a defense against equally privileged local OS code or stolen active bearer.
+
+## Optional private TLS ingress (NOT certified)
+
+Existing nginx/systemd examples in ops/web are legacy web-shell templates, not full-runtime deployment. Do not enable them for private inventory. Prefer local browser access. Any future remote private profile requires separate reviewed ingress, TLS certificates, trusted network and identity enforcement, same-origin policy, CSRF, no-store responses, request limits, secret handling, audit, backup/restore and independent threat review. Never expose the Go engine port, forward public requests to the local private API, trust X-Forwarded-* as identity or disable origin checks. A TLS tunnel/proxy is not automatically a supported profile. No domain, DNS, certificates, host or ingress provisioned here. Existing unsupported public/multi-user/active-token replay-resistant profile restrictions remain.
+
+## Verification
+
+`npm run test:engine:ci`, `npm test`, `npm run test:browser`, `npm run test:clone`, `npm run package:full`, `npm run test:package`. C32 tests use actual private runtime and synthetic temporary storage, reject hostile Host/Origin, spoofed headers, malformed fixtures, absent engine/provider and ambiguous paths, verify cache boundaries and restart/replay with unchanged manifest. Candidate until actual exact-source CI and C31 acceptance metadata are recorded. Rollback must preserve the latest valid durable data; never replace with older storage.

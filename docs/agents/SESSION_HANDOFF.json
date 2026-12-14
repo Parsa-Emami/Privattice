@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "795896a332d3d29ed5e65c96508647cd3d95444c",
-  "scope": "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime",
+  "base_commit": "df1e033a6011daf6510909b4fe08d1d86f7ccd4b",
+  "scope": "C32 local network hardening candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -59,19 +59,25 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C32",
-  "next_command": "npm run plan -- show C32",
-  "continuation": "Observed exact-source evidence recorded; sequential metadata CI/merge pending.",
+  "next_command": "npm test",
+  "continuation": "C30 and C31 observed exact-source acceptance recorded; C32 candidate committed. Sequential metadata merge and C32 CI pending.",
   "blockers": [
-    "Sequential metadata CI/merge pending",
-    "C32 acceptance pending",
-    "Public/multi-user/active-token replay-resistant profiles unsupported; C39/C40 publication pending"
+    "C30/C31 metadata CI/merge pending",
+    "C32 exact-head CI/evidence pending",
+    "Optional private TLS ingress not certified; C39/C40 publication pending"
   ],
   "changed_paths": [
+    "scripts/serve-web.mjs",
+    "tests/web/foundation.test.mjs",
+    "tests/web/network-boundaries.test.mjs",
+    "infra/deployment.md",
+    "docs/evidence/domain.json",
+    "docs/engineering/CLONE_TO_RUN.md",
+    "tests/fixtures/privattice/C32/manifest.json",
     "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C30.json",
-    "docs/evidence/private-install.json"
+    "tests/fixtures/privattice/C32/snapshot-positive.json",
+    "tests/fixtures/privattice/C32/snapshot-invalid.json",
+    "tests/fixtures/privattice/C32/expected-analysis.json",
+    "docs/agents/SESSION_HANDOFF.json"
   ]
 }
