@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "dc66b77f7887182017af6759d31e3d5007000b8a",
-  "scope": "C26 graph capacity benchmark candidate",
+  "base_commit": "da6d4112049427a655433969d71143329189e5de",
+  "scope": "C27 local security boundary candidate",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -50,23 +50,27 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C26",
-  "next_command": "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
-  "continuation": "C25 source verified; C26 benchmark candidate. C25 metadata CI/merge and C26 measured acceptance pending.",
+  "next_command": "npm run test:engine:ci",
+  "continuation": "C26 runtime YAML corrected; C27 candidate independently committed, no verified dependency claim.",
   "blockers": [
-    "C25 metadata CI/merge pending",
-    "C26 benchmark/CI/evidence pending",
-    "C27 broader security and C28 target hardware pending"
+    "C26 benchmark CI/evidence pending",
+    "C27 security matrix CI/evidence pending",
+    "Replay-resistant/public/multi-user unsupported; C28 hardware pending"
   ],
   "changed_paths": [
-    "tests/benchmark_test.go",
-    "docs/evidence/graph-benchmark-template.md",
-    ".github/workflows/runtime.yml",
-    "scripts/verify-engine-tests.mjs",
-    "tests/fixtures/privattice/C26/manifest.json",
+    "cmd/privattice/main.go",
+    "apps/web/src/lib/engine-client.ts",
+    "apps/web/src/main.tsx",
+    "tests/contracts/domain-contracts.test.mjs",
+    "tests/browser/security.spec.ts",
+    "tests/release/security-matrix.md",
+    "docs/security/THREAT_MODEL.md",
+    "docs/security/LOCAL_PRIVATE_OWNER.md",
+    "tests/fixtures/privattice/C27/manifest.json",
     "plans/progress.json",
-    "tests/fixtures/privattice/C26/snapshot-positive.json",
-    "tests/fixtures/privattice/C26/snapshot-cycle.json",
-    "tests/fixtures/privattice/C26/snapshot-branching.json",
+    "tests/fixtures/privattice/C27/snapshot-positive.json",
+    "tests/fixtures/privattice/C27/snapshot-cycle.json",
+    "tests/fixtures/privattice/C27/snapshot-branching.json",
     "docs/agents/SESSION_HANDOFF.json"
   ]
 }

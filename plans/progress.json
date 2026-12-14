@@ -238,10 +238,10 @@
     },
     {
       "id": "C27",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Private surface matrix direct/proxied, revoked/expired/forged/cross-scope and unavailable policy, origin checks, browser invalidation and XSS. C26 dependency and exact C27 CI pending. Replay-resistant/public/multi-user unsupported."
     },
     {
       "id": "C28",

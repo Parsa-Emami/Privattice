@@ -85,6 +85,7 @@ func writeJSON(w http.ResponseWriter, status int, body any, head bool) {
 }
 
 func contractValidationHandler(w http.ResponseWriter, r *http.Request) {
+ if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{writeJSON(w,403,contracts.FailureResponse(nil,"ORIGIN_FORBIDDEN","","Only same-origin local validation is supported.",false),r.Method==http.MethodHead);return}
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", "POST")
 		writeJSON(w, http.StatusMethodNotAllowed, contracts.FailureResponse(nil, "METHOD_NOT_ALLOWED", "", "Only POST is supported for contract validation.", false), r.Method == http.MethodHead)
@@ -120,6 +121,7 @@ func commitFailure(code, message string, retryable bool) snapshotCommitResponse 
 
 func snapshotCommitHandler(store storage.Store, slots chan struct{}) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+ if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{writeJSON(w,403,commitFailure("ORIGIN_FORBIDDEN","Only same-origin local commits are supported.",false),r.Method==http.MethodHead);return}
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", "POST")
 			writeJSON(w, http.StatusMethodNotAllowed, commitFailure("METHOD_NOT_ALLOWED", "Only POST is supported for snapshot commits.", false), r.Method == http.MethodHead)
