@@ -333,7 +333,7 @@
     "TestC24UncertainRetirementRequiresReopen"
   ],
   "blockers": [
-    "C34 private vulnerability reporting activation not independently confirmed",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production signer and independent trust not confirmed",
     "C37 dependency not verified on main"
   ],

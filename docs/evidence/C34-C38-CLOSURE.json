@@ -14,14 +14,17 @@
   },
   "owner_actions": {
     "C34": {
-      "status": "unconfirmed",
+      "status": "owner_activation_reported_independent_confirmation_pending",
       "settings": "https://github.com/Parsa-Emami/Privattice/settings/security_analysis",
       "report_form": "https://github.com/Parsa-Emami/Privattice/security/advisories/new",
-      "procedure": "Owner enables private vulnerability reporting; verify actual reporter form using an independent authorized account. Record date, actor and confirmation without submitting a fabricated report."
+      "procedure": "Owner enables private vulnerability reporting; verify actual reporter form using an independent authorized account. Record date, actor and confirmation without submitting a fabricated report.",
+      "review_request": "https://github.com/Parsa-Emami/Privattice/pull/48#issuecomment-7693758889"
     },
     "C35": {
-      "status": "unconfirmed",
-      "procedure": "Owner provisions and retains Ed25519 private key offline (never commit or send it); distribute public SPKI PEM and SHA-256 fingerprint through independently authenticated channel. Bind signed candidate to exact authorized source commit/tree, channel, increasing revision and expiry. Verify the actual package using scripts/verify-release.mjs and retain sanitized verifier output and independent reviewer confirmation. Ephemeral CI key is not production trust."
+      "status": "fresh_candidate_required",
+      "procedure": "Owner provisions and retains Ed25519 private key offline (never commit or send it); distribute public SPKI PEM and SHA-256 fingerprint through independently authenticated channel. Bind signed candidate to exact authorized source commit/tree, channel, increasing revision and expiry. Verify the actual package using scripts/verify-release.mjs and retain sanitized verifier output and independent reviewer confirmation. Ephemeral CI key is not production trust.",
+      "superseded_artifact_id": 16733479196,
+      "signing_authorized": false
     }
   },
   "merge_order": [
@@ -31,5 +34,10 @@
     51,
     52
   ],
-  "merge_policy": "Exact-head CI plus verified predecessor, source identity, real acceptance evidence, maintainer trust and protected branch rules; never bypass. No merge performed."
+  "merge_policy": "Exact-head CI plus verified predecessor, source identity, real acceptance evidence, maintainer trust and protected branch rules; never bypass. No merge performed.",
+  "synchronization": {
+    "status": "fresh_exact_head_ci_required",
+    "prior_results_historical": true,
+    "source_branch": "681a06ce3dd08ebecd43345f85e98d56fc07de0a"
+  }
 }

@@ -101,7 +101,7 @@
   },
   "evidence": "docs/evidence/C35.json",
   "blockers": [
-    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C36 entry requires verified C35; independent onboarding has not been performed."
   ]
