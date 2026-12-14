@@ -5,6 +5,7 @@ import { mkdtemp, readFile, rm, writeFile, rename } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
+import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startLocal } from '../../scripts/start-local.mjs';
@@ -515,4 +516,31 @@ linuxOnly('C23 report binds exact durable receipt, query and rules',async()=>{
  assert.deepEqual(p.query,q.query);assert.equal(p.analysis.snapshot_sha256,c.snapshot_sha256);assert.equal(p.rules.risk_weight_version,'privattice-risk-v1');assert.equal(p.analysis.paths.length,1);assert.equal(p.assertions.length,2);
  assert.equal((await send({...q,query:{...q.query,max_depth:7}})).status,422);assert.equal((await send({...q,snapshot_sha256:'sha256:'+'a'.repeat(64)})).status,409);
  assert.equal((await send({...q,paths:[]})).status,400);
+});
+
+linuxOnly('C24 offline retention requires exact plan and invalidates real graph/report/replay after restart',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'privattice-c24-cli-'));const data=join(dir,'data');const ports=new Set();let local;
+ const start=async()=>startLocal({root,dataDir:data,webPort:await freePort(ports),enginePort:await freePort(ports),stdio:'ignore'});
+ try{
+  local=await start();
+  const req=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C24/commit-positive.json'),'utf8'));req.request_id='c24-cli';
+  const post=(path,body)=>fetch(local.webAddress+'/api/engine/v1'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const c=await post('/snapshots',req);assert.equal(c.status,200);const receipt=(await c.json()).result;
+  const scope={schema_version:1,tenant_id:receipt.tenant_id,snapshot_id:receipt.snapshot_id,snapshot_sha256:receipt.snapshot_sha256};
+  const projection=await post('/graph/projection',scope);assert.equal(projection.status,200);const projected=await projection.json();
+  const cutoff=new Date(Date.now()+0).toISOString().replace(/\.000Z$/,'Z').replace(/(\.\d*?[1-9])0+Z$/,'$1Z');
+  const cli=(mode,confirmation)=>spawnSync(resolve(root,'dist/engine/privattice'),['--data-dir',data,'--retention',mode,'--retention-tenant',req.snapshot.tenant_id,'--retention-before',cutoff,...(confirmation?['--retention-confirm',confirmation]:[])],{encoding:'utf8',timeout:10000});
+  assert.notEqual(cli('plan').status,0,'active store must exclude maintenance');
+  await local.stop();local=undefined;
+  const planned=cli('plan');assert.equal(planned.status,0,planned.stderr);const plan=JSON.parse(planned.stdout);assert.equal(plan.entries.length,1);assert.equal(plan.entries[0].sha256,receipt.snapshot_sha256);
+  assert.notEqual(cli('apply','sha256:'+'0'.repeat(64)).status,0);
+  const applied=cli('apply',plan.plan_sha256);assert.equal(applied.status,0,applied.stderr);assert.equal(JSON.parse(applied.stdout).objects_removed,1);
+  const repeated=cli('plan');assert.equal(repeated.status,0,repeated.stderr);assert.equal(JSON.parse(repeated.stdout).entries.length,0);
+  local=await start();
+  assert.equal((await post('/graph/projection',scope)).status,404);
+  const q={...scope,edge_set_hash:projected.result.edge_set_hash,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}};
+  assert.equal((await post('/graph/paths',q)).status,404);assert.equal((await post('/export/analysis',q)).status,404);
+  const replay=await post('/snapshots',req);assert.equal(replay.status,409);assert.equal((await replay.json()).errors[0].code,'SNAPSHOT_EXPIRED');
+  const h=await post('/inventory/history',{schema_version:1,tenant_id:req.snapshot.tenant_id,before_revision:0,limit:5});assert.equal(h.status,200);assert.equal((await h.json()).result.entries.length,0);
+ }finally{await local?.stop();await rm(dir,{recursive:true,force:true});}
 });

@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "PORTABLE_REPORT_VERIFIED_C23_SCOPE",
+  "readiness": "OFFLINE_RETENTION_VERIFIED_C24_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -213,10 +213,12 @@
     },
     {
       "id": "C24",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C24.json"
+      ],
+      "source_identity": "sha256:f56c7b864d78c1a0e51973cea56460c96ba7e4fdd6368ccd3676a2b431cde565",
+      "notes": "VERIFIED F18 on 0ec3d748: 5 workflows, 66 Node, 9 browser, race/clone, C10 deadlock regression fixed and C24 actual offline expiry/restart/crash acceptance."
     },
     {
       "id": "C25",

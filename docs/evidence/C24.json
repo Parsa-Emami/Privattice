@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-13",
+  "commit_id": "C24",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Explicit offline tenant retention and exact confirmed plan; durable retirement ledger before unlink, expired source rejection, replay prevention and crash recovery.",
+  "tested_commit": "0ec3d7487cfc2e7419d508cbdc8b704a7f17248a",
+  "ci_checkout_commit": "08366e8f5433aca1351872275590ec37c80082c7",
+  "source_tree_sha": "e6b79e758b4c9428b68e79fb10e7fd109857bbe5",
+  "source_identity": "sha256:f56c7b864d78c1a0e51973cea56460c96ba7e4fdd6368ccd3676a2b431cde565",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C24/manifest.json"
+  },
+  "fixture_hashes": {
+    "positive": "sha256:d608fa17f6d70f4308798fcbb24ee0e0132187c262d9deec9f4049aa392be308",
+    "unknown-field": "sha256:efaefbe2f2163a1f031df4f98a3fe9bc94dcf47f18cd50df731b3920ee19c735"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:f56c7b864d78c1a0e51973cea56460c96ba7e4fdd6368ccd3676a2b431cde565",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached race tests pass including C10 durable concurrent visibility, C24 three SIGKILL boundaries, uncertain retirement reopen and unsafe input",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "66/66 passed; actual offline CLI lock and expired graph/report/replay after restart",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "9/9 passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true; stagedTree=e6b79e758b4c9428b68e79fb10e7fd109857bbe5; durableSnapshotCommit=true; idempotentReplay=true; domainReady=false; coreReady=false",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 49110447620,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49110447620"
+    },
+    {
+      "name": "contracts",
+      "run_id": 49110447686,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49110447686"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49110447642,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49110447642"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49110447636,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49110447636"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49110447671,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49110447671"
+    }
+  ],
+  "results": {
+    "regression": "PASS C10 concurrent visibility without deadlock; shared maintenance lock for single writer and readers, exclusive retirement",
+    "retention": "PASS stale plan, exclusive process lock, cancellation, tenant isolation, replay and symlink rejection",
+    "recovery": "PASS three SIGKILL boundaries and uncertain retirement requires reopen",
+    "authority": "PASS actual restarted engine rejects expired projection/path/report; history omits expired source; replay 409",
+    "node": "66/66",
+    "browser": "9/9",
+    "race": "PASS",
+    "clone": "PASS"
+  },
+  "limitations": [
+    "Offline explicit local-OS maintenance only; no real user data deleted. Existing downloaded reports and receipts are historical. Metadata/operation IDs retained and logical quota remains conservative; no secure erase or backup deletion.",
+    "Process interruption tested, not physical power loss. C27 broader security, C28 hardware and C30 core acceptance pending."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
