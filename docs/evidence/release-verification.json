@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "commit_id": "C35",
+  "status": "technical_pass_acceptance_blocked",
+  "planning_template": false,
+  "passed": false,
+  "scope": "signed candidate distribution with ephemeral independently pinned test trust; actual packaged upgrade and binary rollback",
+  "production_signer_confirmed": false,
+  "source_identity": "sha256:fe50243a42043a2af37ff46dbce8204c5e15fc6137dfd05bea879fadd0cde55c",
+  "observations": {
+    "schema_version": 1,
+    "passed": true,
+    "scope": "signed candidate distribution with ephemeral independently pinned test trust; actual packaged upgrade and binary rollback",
+    "production_signer": false,
+    "published": false,
+    "previous_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
+    "previous_tree": "9282a3b909ce0018bcbe35a882b3883418095fd5",
+    "current_checkout": "16cdd2e08d06f6819e0cd642d992ce8217779069",
+    "current_tree": "fb2ba22eab6276cddd96f33b8920a29574f2aad2",
+    "fixture_hashes": {
+      "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+      "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+      "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e"
+    },
+    "signed_artifacts_verified": true,
+    "ephemeral_key_sha256": "10a679e8bbd4aac8630b96b64511fff8f2fafcfbaf815bd9aaa28ef571d76705",
+    "negative_signature_and_artifact_checks": true,
+    "stale_release_rejected": true,
+    "installed_old": true,
+    "upgraded": true,
+    "binary_rollback": true,
+    "forward_recovery": true,
+    "latest_inventory_unchanged": true,
+    "old_inventory_revision": 1,
+    "new_inventory_revision": 2,
+    "authority_only_in_graph": false,
+    "old_release": {
+      "verified": true,
+      "project": "Privattice",
+      "channel": "candidate",
+      "source_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
+      "source_tree": "9282a3b909ce0018bcbe35a882b3883418095fd5",
+      "revision": 1,
+      "key_sha256": "10a679e8bbd4aac8630b96b64511fff8f2fafcfbaf815bd9aaa28ef571d76705",
+      "artifacts": [
+        {
+          "name": "SHA256SUMS.txt",
+          "bytes": 275,
+          "sha256": "ea47008f384a1b48fc25a7bcd8392d026176992276fd3314c9211703da89dd2e"
+        },
+        {
+          "name": "package-evidence.json",
+          "bytes": 493,
+          "sha256": "63cdc11ff43515a907eaf0fe85e425d157da78e1656c646d0428215e73cc65ff"
+        },
+        {
+          "name": "privattice-linux-amd64.tar.gz",
+          "bytes": 6350654,
+          "sha256": "1e69cda541c3cf10935498cd7185ff45f5f2ca6a3fe468f5de72c961bb80f6ae"
+        },
+        {
+          "name": "privattice-source.tar.gz",
+          "bytes": 482188,
+          "sha256": "00038116626edce957ed12525f8e9a7c1de7c730f83d51832f369bbe4b04a4a5"
+        }
+      ],
+      "authorization_decision": false
+    },
+    "new_release": {
+      "verified": true,
+      "project": "Privattice",
+      "channel": "candidate",
+      "source_commit": "16cdd2e08d06f6819e0cd642d992ce8217779069",
+      "source_tree": "fb2ba22eab6276cddd96f33b8920a29574f2aad2",
+      "revision": 2,
+      "key_sha256": "10a679e8bbd4aac8630b96b64511fff8f2fafcfbaf815bd9aaa28ef571d76705",
+      "artifacts": [
+        {
+          "name": "SHA256SUMS.txt",
+          "bytes": 275,
+          "sha256": "a5d436f3e1cc94a074790feca14d83b5087ef1d7e55ed10f198868f5cd155895"
+        },
+        {
+          "name": "package-evidence.json",
+          "bytes": 493,
+          "sha256": "73b96e82f9c5e1968275cfea0d7bee88358f1effb4344e8fde7bfe7def1e8389"
+        },
+        {
+          "name": "privattice-linux-amd64.tar.gz",
+          "bytes": 6351434,
+          "sha256": "e88e1700df5f0760d5d21784e23be8f863487a1b82f4dfbc6e66338ca30a1f8d"
+        },
+        {
+          "name": "privattice-source.tar.gz",
+          "bytes": 509605,
+          "sha256": "b177ab28bee18ad01843156424e03732a1fcc16e88587290a80bf0ae613fea9a"
+        }
+      ],
+      "authorization_decision": false
+    }
+  },
+  "evidence": "docs/evidence/C35.json",
+  "blockers": [
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
+    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
+    "C36 entry requires verified C35; independent onboarding has not been performed."
+  ]
+}

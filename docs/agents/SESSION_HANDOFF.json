@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-13",
-  "base_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
-  "scope": "C34 maintainer-reported activation evidence; independent reporter confirmation pending",
+  "date": "2026-12-14",
+  "base_commit": "192674418568af1c5e4d1438c69275a4d7555477",
+  "scope": "C35 ordered branch synchronization; owner-reported C34 activation evidence",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -33,7 +33,10 @@
     "C27",
     "C28",
     "C29",
-    "C30"
+    "C30",
+    "C31",
+    "C32",
+    "C33"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -53,22 +56,27 @@
     "C33 compatibility",
     "npm run test:clone",
     "npm run package:full",
-    "npm run test:package"
+    "npm run test:package",
+    "npm run test:upgrade"
   ],
-  "validation_results": "docs/evidence/C34.json",
-  "final_source_identity": "sha256:c670e00f7a24a630781c02fe5832ce21ab7cd2900c8b81c84b8c88303c027c3c",
+  "validation_results": "docs/evidence/C35.json",
+  "final_source_identity": "sha256:fe50243a42043a2af37ff46dbce8204c5e15fc6137dfd05bea879fadd0cde55c",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
-  "next_command": "Confirm repository private vulnerability reporting via GitHub settings or verified independent private contact",
-  "continuation": "Record independent non-owner confirmation in PR #48; no test report submission. Then verify exact source and dependency CI before marking C34 verified and merging. C35 independent real signer trust remains required.",
+  "next_command": "Obtain independent non-owner private form confirmation in PR #48, then independently authorize the refreshed exact-source signed candidate in PR #49.",
+  "continuation": "Fresh exact-head CI is required after synchronization. Previous candidate artifact 16733479196 is superseded for signing. No signing, verification promotion, publication or merge before required external acceptance. Preserve earlier technical evidence as historical.",
   "blockers": [
-    "Independent non-owner authenticated reporter must confirm the actual private report form opens; no submission required. Connected GitHub account is Parsa-Emami (repository owner), and the connector cannot access the private report form."
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
+    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
+    "C36 entry requires verified C35; independent onboarding has not been performed."
   ],
   "changed_paths": [
+    "docs/evidence/C34.json",
     "plans/progress.json",
     "plans/project-state.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C34.json"
+    "docs/evidence/C35.json",
+    "docs/evidence/release-verification.json"
   ]
 }

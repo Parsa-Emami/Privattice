@@ -1,0 +1,78 @@
+import {createHash,createPublicKey,verify} from 'node:crypto';
+import {constants} from 'node:fs';
+import {open,realpath} from 'node:fs/promises';
+import {resolve,join,relative,isAbsolute} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+export const artifacts=Object.freeze(['SHA256SUMS.txt','package-evidence.json','privattice-linux-amd64.tar.gz','privattice-source.tar.gz']);
+const hex=/^[a-f0-9]{64}$/,commit=/^[a-f0-9]{40}$/;
+const integer=n=>Number.isSafeInteger(n)&&n>=0;
+function demand(ok,code){if(!ok)throw Error(code);}
+function keys(obj,expected){return obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).sort().join('|')===[...expected].sort().join('|');}
+function parse(raw,code){try{return JSON.parse(raw.toString('utf8'));}catch{throw Error(code);}}
+async function regular(path,max,consume){
+ const f=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+ try{
+  const s=await f.stat();demand(s.isFile()&&s.size>0&&s.size<=max,'RELEASE_FILE_INVALID');
+  const value=await consume(f,s.size);const after=await f.stat();
+  demand(after.size===s.size&&after.mtimeMs===s.mtimeMs&&after.ctimeMs===s.ctimeMs,'RELEASE_FILE_CHANGED');
+  return value;
+ }finally{await f.close();}
+}
+const small=(path,max)=>regular(path,max,f=>f.readFile());
+export function keyFingerprint(key){return createHash('sha256').update(createPublicKey(key).export({format:'der',type:'spki'})).digest('hex');}
+export async function measureArtifacts(directory){
+ const out=[];
+ for(const name of artifacts){
+  const max=name.endsWith('.tar.gz')?128*1024*1024:1024*1024;
+  out.push(await regular(join(directory,name),max,async(f,size)=>{
+   const h=createHash('sha256');let count=0;
+   for await(const chunk of f.createReadStream({autoClose:false})){count+=chunk.length;demand(count<=max,'RELEASE_FILE_LIMIT');h.update(chunk);}
+   demand(count===size,'RELEASE_FILE_CHANGED');return {name,bytes:count,sha256:h.digest('hex')};
+  }));
+ }
+ return out;
+}
+export function canonicalManifest(m){
+ demand(keys(m,['schema_version','project','channel','platform','source_commit','source_tree','revision','issued_at','expires_at','key_sha256','artifacts']),'RELEASE_MANIFEST_SCHEMA');
+ demand(m.schema_version===1&&m.project==='Privattice'&&['candidate','stable'].includes(m.channel)&&m.platform==='linux/amd64','RELEASE_MANIFEST_SCOPE');
+ demand(commit.test(m.source_commit)&&commit.test(m.source_tree)&&hex.test(m.key_sha256),'RELEASE_MANIFEST_IDENTITY');
+ demand(integer(m.revision)&&m.revision>0&&integer(m.issued_at)&&integer(m.expires_at)&&m.expires_at>m.issued_at&&m.expires_at-m.issued_at<=90*86400,'RELEASE_MANIFEST_TIME');
+ demand(Array.isArray(m.artifacts)&&m.artifacts.length===artifacts.length,'RELEASE_ARTIFACT_SET');
+ const files=m.artifacts.map((a,i)=>{
+  demand(keys(a,['name','bytes','sha256'])&&a.name===artifacts[i]&&integer(a.bytes)&&a.bytes>0&&hex.test(a.sha256),'RELEASE_ARTIFACT_SET');
+  return {name:a.name,bytes:a.bytes,sha256:a.sha256};
+ });
+ return Buffer.from(JSON.stringify({schema_version:1,project:'Privattice',channel:m.channel,platform:'linux/amd64',source_commit:m.source_commit,source_tree:m.source_tree,revision:m.revision,issued_at:m.issued_at,expires_at:m.expires_at,key_sha256:m.key_sha256,artifacts:files})+'\n');
+}
+export async function verifyRelease(directory,trust,{now=Math.floor(Date.now()/1000)}={}){
+ demand(keys(trust,['public_key','key_sha256','channel','source_commit','source_tree','last_accepted_revision']),'RELEASE_TRUST_SCHEMA');
+ demand(isAbsolute(trust.public_key)&&hex.test(trust.key_sha256)&&commit.test(trust.source_commit)&&commit.test(trust.source_tree)&&integer(trust.last_accepted_revision)&&integer(now),'RELEASE_TRUST_SCHEMA');
+ const root=await realpath(directory),keyPath=await realpath(trust.public_key);
+ const rel=relative(root,keyPath);demand(rel.startsWith('../')||isAbsolute(rel),'RELEASE_KEY_MUST_BE_INDEPENDENT');
+ const pem=await small(keyPath,16384);const key=createPublicKey(pem);
+ demand(key.asymmetricKeyType==='ed25519'&&keyFingerprint(pem)===trust.key_sha256,'RELEASE_UNTRUSTED_KEY');
+ const raw=await small(join(root,'release.json'),16384),m=parse(raw,'RELEASE_MANIFEST_JSON');
+ demand(raw.equals(canonicalManifest(m)),'RELEASE_NONCANONICAL_MANIFEST');
+ const sigText=(await small(join(root,'release.sig'),256)).toString('ascii');
+ demand(/^[A-Za-z0-9+/]{86}==\n$/.test(sigText),'RELEASE_SIGNATURE_FORMAT');
+ const sig=Buffer.from(sigText.trim(),'base64');
+ demand(sig.toString('base64')+'\n'===sigText&&sig.length===64&&verify(null,raw,key,sig),'RELEASE_UNTRUSTED_SIGNATURE');
+ demand(m.key_sha256===trust.key_sha256&&m.channel===trust.channel&&m.source_commit===trust.source_commit&&m.source_tree===trust.source_tree,'RELEASE_IDENTITY_MISMATCH');
+ demand(m.issued_at<=now&&now<m.expires_at,'RELEASE_EXPIRED_OR_NOT_YET_VALID');
+ demand(m.revision>trust.last_accepted_revision,'RELEASE_STALE_OR_REPLAYED');
+ const observed=await measureArtifacts(root);
+ demand(JSON.stringify(observed)===JSON.stringify(m.artifacts),'RELEASE_ARTIFACT_MISMATCH');
+ const ev=parse(await small(join(root,'package-evidence.json'),1024*1024),'RELEASE_EVIDENCE_INVALID');
+ demand(ev.passed===true&&ev.reproducible_payload===true&&ev.reproducible_archive===true&&ev.source_commit===m.source_commit&&ev.source_tree===m.source_tree&&ev.runtime_archive_sha256===observed.find(x=>x.name==='privattice-linux-amd64.tar.gz').sha256&&ev.source_archive_sha256===observed.find(x=>x.name==='privattice-source.tar.gz').sha256,'RELEASE_EVIDENCE_MISMATCH');
+ return {verified:true,project:m.project,channel:m.channel,source_commit:m.source_commit,source_tree:m.source_tree,revision:m.revision,key_sha256:m.key_sha256,artifacts:observed,authorization_decision:false};
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ try{
+  demand(process.argv.length===4,'Usage: node scripts/verify-release.mjs /package-dir /independent-trust.json');
+  const directory=await realpath(resolve(process.argv[2])),trustPath=await realpath(resolve(process.argv[3]));
+  const rel=relative(directory,trustPath);demand(rel.startsWith('../')||isAbsolute(rel),'RELEASE_TRUST_MUST_BE_INDEPENDENT');
+  const trust=parse(await small(trustPath,16384),'RELEASE_TRUST_JSON');
+  console.log(JSON.stringify(await verifyRelease(directory,trust)));
+ }catch(error){console.error('RELEASE_VERIFICATION_FAILED: '+(error.code??error.message));process.exitCode=1;}
+}

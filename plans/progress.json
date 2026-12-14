@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "C34_TECHNICAL_PASS_PRIVATE_REPORTING_BLOCKED",
+  "readiness": "C34_C35_TECHNICAL_PASS_ACCEPTANCE_BLOCKED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -312,17 +312,19 @@
     },
     {
       "id": "C35",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C35.json"
+      ],
+      "source_identity": "sha256:fe50243a42043a2af37ff46dbce8204c5e15fc6137dfd05bea879fadd0cde55c",
+      "notes": "Exact-source 5/5 CI, 74 Node, 15 browser, race/clone/package, test-signed real upgrade/rollback/forward recovery PASS. C34 reporting and production signer trust unconfirmed."
     },
     {
       "id": "C36",
-      "status": "planned",
+      "status": "blocked",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Entry dependency C35 not verified. Existing automated clone is not independent guide-only acceptance; no C36 execution claimed."
     },
     {
       "id": "C37",

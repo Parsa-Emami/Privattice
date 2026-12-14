@@ -89,6 +89,15 @@ jobs:
         run: npm run package:full
       - name: Verify extracted complete artifact
         run: npm run test:package
+      - name: Verify C35 signed distribution and data-safe upgrade
+        run: npm run test:upgrade -- "$RUNNER_TEMP/release-verification.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: release-verification-${{ github.sha }}
+          path: ${{ runner.temp }}/release-verification.json
+          retention-days: 14
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: complete-local-candidate-${{ github.sha }}
