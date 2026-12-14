@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "d53d2967d42cc18575f742b6cac45dcc5b33c892",
-  "scope": "C25 exact-source evidence; C24 merged",
+  "base_commit": "da6d4112049427a655433969d71143329189e5de",
+  "scope": "C26 measured exact-source evidence; C25 merged",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -28,7 +28,8 @@
     "C22",
     "C23",
     "C24",
-    "C25"
+    "C25",
+    "C26"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -40,28 +41,29 @@
     "npm run doctor",
     "npm run test:engine",
     "npm run test:engine:ci",
+    "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
     "npm run build",
     "npm test",
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C25.json",
-  "final_source_identity": "sha256:6acc64459e2b263e4d7a4cd149d73835d6c17290633908a602e6873b13719204",
+  "validation_results": "docs/evidence/C26.json",
+  "final_source_identity": "sha256:37b7702ae722b9d42fbe3fd11b1571985d49b9e95e9a1c0f24ba0c2d291f9a85",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C26",
-  "next_command": "npm run plan -- show C26",
-  "continuation": "C25 source passed; evidence recorded. Metadata CI/merge pending.",
+  "next_task": "C27",
+  "next_command": "npm run plan -- show C27",
+  "continuation": "C26 source measured and verified; evidence recorded. C27 candidate independently committed. Metadata CI/merge and C27 acceptance pending.",
   "blockers": [
-    "C25 metadata CI/merge pending",
-    "C26 acceptance pending",
-    "C27/C28 pending"
+    "C26 metadata CI/merge pending",
+    "C27 exact-head CI/evidence pending",
+    "C28 hardware pending"
   ],
   "changed_paths": [
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C25.json"
+    "docs/evidence/C26.json"
   ]
 }

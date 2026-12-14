@@ -44,6 +44,20 @@ jobs:
       - run: npm run test:engine
       - name: Collect actual uncached engine and race tests
         run: npm run test:engine:ci -- "$RUNNER_TEMP/runtime-evidence.json"
+      - name: Measure C26 bounded graph workloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "checkout=$(git rev-parse HEAD)"
+            echo "tree=$(git rev-parse HEAD^{tree})"
+            go version
+            uname -a
+            lscpu
+            free -b
+            df -B1 "$RUNNER_TEMP"
+            GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s
+          } | tee "$RUNNER_TEMP/graph-benchmark.txt"
       - run: npm run build
       - run: npm test
       - run: npx --no-install playwright install --with-deps chromium
@@ -52,6 +66,8 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: runtime-${{ github.sha }}
-          path: ${{ runner.temp }}/runtime-evidence.json
+          path: |
+            ${{ runner.temp }}/runtime-evidence.json
+            ${{ runner.temp }}/graph-benchmark.txt
           retention-days: 14
           if-no-files-found: error
