@@ -104,3 +104,7 @@ License summary: Apache-2.0: 25; BSD-3-Clause: 1; ISC: 1; MIT: 31; MPL-2.0: 12.
 No external provider daemon, container image, grammar package, downloaded ruleset or external dataset is required. The C01/C02 test fixtures are repository-authored synthetic data under Apache-2.0 and contain no customer data. An optional report-import helper is explicitly non-mandatory and is not a paid/cloud prerequisite.
 
 Full verbatim third-party license texts, notice bundling and machine-readable SBOM remain C31 deliverables; this inventory does not claim that C31 work is already complete.
+
+## C31 packaging
+
+The complete candidate packager copies upstream runtime license texts from the exact installed dependencies, Go LICENSE/PATENTS and source notices, and emits a CycloneDX SBOM and locked dependency inventory. Build-only packages and externally installed Node runtime are distinguished from bundled libraries. Actual package acceptance remains pending CI; no toolchain binaries are redistributed.

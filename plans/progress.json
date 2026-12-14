@@ -274,10 +274,10 @@
     },
     {
       "id": "C31",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Complete Linux amd64 runtime + exact source archives, independent build/archive comparison, SBOM, licenses, checksums, provenance, extracted actual runtime/restart/tamper smoke; C30 dependency and actual CI pending."
     },
     {
       "id": "C32",

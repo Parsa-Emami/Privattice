@@ -24,4 +24,5 @@ async function walk(path, prefix = '') {
   }
 }
 await walk(output); await writeFile(output + '/SHA256SUMS.txt', files.join('\n') + '\n');
+// This is intentionally a shell artifact, never the complete C31 release.
 console.log('Packaged web-only release; source dirty=' + dirty + '; engineReady=false');

@@ -60,3 +60,7 @@ Build and verify from a clean source commit. Keep the previous source/artifact a
 ## Current limits
 
 The responsive React shell, roadmap, bounded local JSON structure preview, Go health process and supervisor are implemented. Inventory import, graph construction/query, provenance inspection, simulation, persistence, authentication and restart/restore are not implemented by C03. C30 is the first full local usability gate; C40 is the full published OSS v1 gate.
+
+## C31 complete local runtime candidate
+
+See [ARTIFACTS.md](../release/ARTIFACTS.md). The new full package is distinct from the web-only preview. No public deployment or publication is authorized by packaging.

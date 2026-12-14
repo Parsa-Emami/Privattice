@@ -1,3 +1,4 @@
+# LEGACY WEB-SHELL TEMPLATE ONLY. C31 complete local runtime must remain loopback; do not enable public/remote ingress.
 # Replace every __PLACEHOLDER__, run nginx -t, then enable the site.
 # All external traffic is denied until reviewed trusted CIDRs are explicitly added.
 server {

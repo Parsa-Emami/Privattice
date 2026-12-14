@@ -30,7 +30,10 @@
     "verify:c03-fixtures": "node scripts/verify-c03-fixtures.mjs",
     "test:engine": "go mod verify && go test ./...",
     "test:contracts": "npm run setup -- --skip-install && node --test tests/contracts/*.test.mjs",
-    "test:engine:ci": "node scripts/verify-engine-tests.mjs"
+    "test:engine:ci": "node scripts/verify-engine-tests.mjs",
+    "package:full": "node scripts/package-product.mjs",
+    "package:source": "node scripts/package-source.mjs",
+    "test:package": "node scripts/package-smoke.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
