@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "date": "2026-12-14",
+  "commit_id": "C28",
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Actual Go engine and Node proxy/harness in enforced 2 CPU / 2 GiB / no swap cgroup, compact 10k/50k workload, overload, client cancellation and restart",
+  "tested_commit": "1c31a376237b1f3c62d7e2fe844680dcb1ca45b2",
+  "ci_checkout_commit": "1ebed3d5094f514940320f306bc7549194097b0b",
+  "source_tree_sha": "0f0ecc1b1dfd758388811d40947d9c4659992cdb",
+  "source_identity": "sha256:61027ffbb136d5cdc076008e308364d3af77eecc38429b2d0253643d7cacef60",
+  "measurement_source_identity": "sha256:6433019ed419cb14a696e7b6a10a445ee516b51735b1a7e8885f2df272085a5f",
+  "tools": {
+    "go": "1.27.5",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "Linux amd64 GitHub runner"
+  },
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "kind": "repository-authored synthetic",
+    "contains_real_customer_data": false,
+    "manifest": "tests/fixtures/privattice/C28/manifest.json"
+  },
+  "fixture_hashes": {
+    "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+    "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+    "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:reference",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run verify:c03-fixtures",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "python3 scripts/source_identity.py",
+      "output": "sha256:61027ffbb136d5cdc076008e308364d3af77eecc38429b2d0253643d7cacef60",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run doctor",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:engine:ci",
+      "output": "uncached race suite passed",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "GOMAXPROCS=2 go test ./tests -run '^$' -bench '^BenchmarkC26Target$' -benchtime=3x -count=1 -benchmem -timeout=90s",
+      "output": "PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "output": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "node scripts/benchmark-local.mjs $RUNNER_TEMP/local-performance.json (systemd-run CPUQuota=200%, MemoryMax=2147483648, MemorySwapMax=0)",
+      "output": "PASS actual workload; target analyses 479.292/393.295/414.021 ms; cgroup peak 558948352 bytes; no OOM; restart and overload pass",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "output": "68/68",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "output": "11/11",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "output": "passed=true; stagedTree=0f0ecc1b1dfd758388811d40947d9c4659992cdb; durableSnapshotCommit=true; idempotentReplay=true",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "ci_runs": [
+    {
+      "name": "plan-consistency",
+      "run_id": 49222226981,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49222226981"
+    },
+    {
+      "name": "contracts",
+      "run_id": 49222226922,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49222226922"
+    },
+    {
+      "name": "resource-lock",
+      "run_id": 49222227039,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49222227039"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 49222227006,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49222227006"
+    },
+    {
+      "name": "runtime-engine",
+      "run_id": 49222226948,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49222226948"
+    }
+  ],
+  "results": {
+    "measurement": "docs/evidence/performance.json",
+    "target_analyses_ms": [
+      479.2918789999999,
+      393.2950340000002,
+      414.02071200000046
+    ],
+    "cgroup_peak_bytes": 558948352,
+    "overload": [
+      200,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429
+    ],
+    "restart_verified": true,
+    "inventory_unchanged": true,
+    "node": "68/68",
+    "browser": "11/11",
+    "race": "PASS",
+    "clone": "PASS"
+  },
+  "limitations": [
+    "Synthetic compact graph, one queried two-hop component; not arbitrary topology or concurrent successful throughput.",
+    "CPU quota and cgroup memory are enforced; disk is minimum free space, not a disk quota. Sampled process RSS may miss short spikes; cgroup memory peak includes file cache and harness.",
+    "Browser client transport abort and queue recovery measured; active engine cancellation separately covered by C14, not proved by this transport test. Browser rendering/Chromium RSS not included.",
+    "Pre-build source identity and post-build measurement identity differ; exact CI checkout and Git tree match. Both observed identities retained; no assertion that working directory contents are identical.",
+    "Unsupported active-token replay-resistant/public/multi-user profiles remain blocked."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
