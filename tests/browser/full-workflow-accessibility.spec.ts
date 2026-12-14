@@ -81,6 +81,8 @@ for(const width of [360,1440])test('C33 keyboard reference workflow at '+width+'
   await activate(graph.getByRole('button',{name:'Discard and rebuild projection'}));await expect(graph).toContainText(expected.edge_set_hash);
   const p=await post('/graph/projection',scope);expect(p.status).toBe(200);const ticket={...scope,edge_set_hash:expected.edge_set_hash,rebuild_ticket:p.body.rebuild_ticket};const rebuilt=await post('/graph/rebuild',ticket);expect(rebuilt.status).toBe(200);expect(rebuilt.body.result.edge_set_hash).toBe(expected.edge_set_hash);expect((await post('/graph/rebuild',ticket)).status).toBe(403);
   expect(await readFile(join(data,'manifest.json'))).toEqual(original);
+  // Rebuilding deliberately unmounts the previous projection and clears query fields.
+  await paths.getByLabel('Source entity ID').fill('principal:alice');await paths.getByLabel('Target resource ID').fill('resource:payroll');
   // Interrupt an actual browser request at the transport boundary, not a fake successful result.
   let arrived!:()=>void;const seen=new Promise<void>(done=>{arrived=done;});
   let release!:()=>void;const wait=new Promise<void>(done=>{release=done;});
