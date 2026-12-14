@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "REDACTED_REPORT_VERIFIED_C25_SCOPE",
+  "readiness": "GRAPH_CAPACITY_VERIFIED_C26_SCOPE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -231,17 +231,19 @@
     },
     {
       "id": "C26",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Real disk-backed target/lower graph workload benchmarks, two-second gate and CSR metrics, negative/restart/reorder regressions. Observed acceptance pending exact-head CI."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C26.json"
+      ],
+      "source_identity": "sha256:37b7702ae722b9d42fbe3fd11b1571985d49b9e95e9a1c0f24ba0c2d291f9a85",
+      "notes": "VERIFIED F20 on da6d4112: actual compact 10k/50k disk-backed workload avg 436.033ms, max 481.262ms, CSR 1778130 B; 5 workflows, 66 Node, 10 browser, race/clone. C28 whole-system hardware pending."
     },
     {
       "id": "C27",
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Private surface matrix direct/proxied, revoked/expired/forged/cross-scope and unavailable policy, origin checks, browser invalidation and XSS. C26 dependency and exact C27 CI pending. Replay-resistant/public/multi-user unsupported."
+      "notes": "Real private surface matrix, direct origin protection, revoked owner auto-lock and inert XSS tests. C26 source verified; C27 CI pending; active stolen bearer replay resistance unsupported."
     },
     {
       "id": "C28",

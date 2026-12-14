@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "da6d4112049427a655433969d71143329189e5de",
-  "scope": "C27 local security boundary candidate",
+  "base_commit": "4f64279c50d6056b6d5a53b9f69e77725452cd11",
+  "scope": "C27 candidate with verified C26 dependency",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -28,7 +28,8 @@
     "C22",
     "C23",
     "C24",
-    "C25"
+    "C25",
+    "C26"
   ],
   "commands": [
     "npm ci --ignore-scripts",
@@ -45,17 +46,17 @@
     "npm run test:browser",
     "npm run test:clone"
   ],
-  "validation_results": "docs/evidence/C25.json",
-  "final_source_identity": "sha256:6acc64459e2b263e4d7a4cd149d73835d6c17290633908a602e6873b13719204",
+  "validation_results": "docs/evidence/C26.json",
+  "final_source_identity": "sha256:37b7702ae722b9d42fbe3fd11b1571985d49b9e95e9a1c0f24ba0c2d291f9a85",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C26",
+  "next_task": "C27",
   "next_command": "npm run test:engine:ci",
-  "continuation": "C26 runtime YAML corrected; C27 candidate independently committed, no verified dependency claim.",
+  "continuation": "C26 measured evidence integrated; C27 candidate committed. Sequential metadata CI/merge and C27 acceptance pending.",
   "blockers": [
-    "C26 benchmark CI/evidence pending",
-    "C27 security matrix CI/evidence pending",
-    "Replay-resistant/public/multi-user unsupported; C28 hardware pending"
+    "C26 metadata CI/merge pending",
+    "C27 exact-head CI/evidence pending",
+    "C28 hardware pending; unsupported remote/multi-user/replay-resistant profiles blocked"
   ],
   "changed_paths": [
     "cmd/privattice/main.go",

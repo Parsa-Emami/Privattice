@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "d53d2967d42cc18575f742b6cac45dcc5b33c892",
-  "readiness": "REDACTED_REPORT_VERIFIED_C25_SCOPE",
+  "reviewed_commit": "da6d4112049427a655433969d71143329189e5de",
+  "readiness": "GRAPH_CAPACITY_VERIFIED_C26_SCOPE",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -31,14 +31,15 @@
     "C22 VERIFIED: saved facts and hypothetical effects separately labeled; real engine comparison, per-pass coverage and immutable source.",
     "C23 VERIFIED: portable report binds exact saved snapshot, rules, query bounds, source evidence and checksum.",
     "C24 VERIFIED: exact-plan offline retirement, no expired source resurrection, real restart and SIGKILL recovery; prior concurrent storage guarantees preserved.",
-    "C25 VERIFIED: pseudonymized reports preserve relation consistency without exporting raw identifiers or mapping."
+    "C25 VERIFIED: pseudonymized reports preserve relation consistency without exporting raw identifiers or mapping.",
+    "C26 VERIFIED: actual compact 10k/50k bounded query benchmark under 2s and 8 MiB CSR estimate, overload and deterministic restart acceptance."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
-  "next_task": "C26",
-  "next_command": "npm run plan -- show C26",
+  "next_task": "C27",
+  "next_command": "npm run plan -- show C27",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C26+ remain; C30 core gate",
-    "C27 broader security and C28 hardware pending"
+    "C27+ remain; C30 core gate",
+    "C28 whole-system target hardware pending"
   ]
 }
