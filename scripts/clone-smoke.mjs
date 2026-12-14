@@ -117,8 +117,18 @@ try {
     await new Promise(accept => setTimeout(accept, 100));
   }
   if (!(await isPortClosed(webPort)) || !(await isPortClosed(enginePort))) throw new Error('Supervisor left a web or engine listener running after shutdown.');
+  // The earlier demo smoke remains independent; now execute the actual private
+  // browser reference workflow in the newly cloned, built checkout.
+  const browserOutput = run(process.execPath, [resolve(checkout,'node_modules/@playwright/test/cli.js'),'test','--config','playwright.c30.config.ts','--reporter=json'], checkout, {timeout:180000});
+  const browserReport=JSON.parse(browserOutput);
+  if(browserReport.stats?.expected!==1||browserReport.stats?.unexpected!==0||browserReport.stats?.skipped!==0)throw Error('C30 cloned browser acceptance did not pass exactly one test');
+  const result=browserReport.suites.flatMap(s=>s.specs??[]).flatMap(s=>s.tests??[]).flatMap(t=>t.results??[]).find(x=>x.status==='passed');
+  const observed=result?.attachments?.find(x=>x.name==='c30-observed.json');
+  if(!observed?.body&&!observed?.path)throw Error('Missing C30 observed evidence');
+  const core=JSON.parse(observed.body?Buffer.from(observed.body,'base64').toString('utf8'):await readFile(resolve(checkout,observed.path),'utf8'));
+  if(core.passed!==true||core.restart_verified!==true||core.authority_unchanged!==true)throw Error('C30 missing observed invariants');
   console.log(JSON.stringify({
-    passed: true, stagedTree: tree,
+    passed: true, stagedTree: tree, privateCoreWorkflow:core,
     proof: 'real git clone -> npm run setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown',
     engineReady: state.engineReady, contractValidation: true, durableSnapshotCommit: true, idempotentReplay: true, domainReady: false, coreReady: false,
   }));

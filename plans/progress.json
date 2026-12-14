@@ -265,10 +265,10 @@
     },
     {
       "id": "C30",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Clean cloned setup and actual private npm start browser workflow, real import/path/provenance/simulation/rebuild/exports and restart restore, negative cases; prior C29 CI and observed clone acceptance pending."
     },
     {
       "id": "C31",

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "commit_id": "C30",
+  "status": "measurement_pending",
+  "planning_template": true,
+  "passed": false,
+  "profile": "local-private",
+  "command": "npm run test:clone",
+  "scenario": "tests/scenarios/clone-to-value.json",
+  "observations": null,
+  "note": "Actual proof must be collected from cloned browser attachment and exact CI; no core readiness claimed."
+}
