@@ -5,11 +5,245 @@
   "status": "dependency_blocked",
   "planning_template": false,
   "passed": false,
-  "scope": "Targeted remediation and mandatory regression candidate; no new runtime execution claimed.",
+  "scope": "Historical C37 technical results: 4/5 workflows, independent guide and runtime pass, regular web browser failed one 360px diagnostics check. Targeted shutdown observation remediation awaiting rerun.",
   "base_commit": "db4409fa69ab4346dd3cdaa27b8712ca6c3bea9e",
-  "source_identity": null,
+  "source_identity": "sha256:9ef256a18023fead39cd01f8cc66cd90ad43288ead27da96d7a3d8f39ed9ac7c",
   "commands": [],
-  "observations": null,
+  "observations": {
+    "independent_onboarding": {
+      "schema_version": 1,
+      "commit_id": "C36",
+      "passed": true,
+      "guide": "docs/release/USER_GUIDE.md",
+      "mode": "automated clean-environment guide reproduction",
+      "independent_human": false,
+      "commands": [
+        {
+          "command": "git rev-parse HEAD",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 3,
+          "passed": true
+        },
+        {
+          "command": "git rev-parse HEAD^{tree}",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 2,
+          "passed": true
+        },
+        {
+          "command": "git clone --no-local",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 124,
+          "passed": true
+        },
+        {
+          "command": "git checkout exact candidate",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 22,
+          "passed": true
+        },
+        {
+          "command": "cloned tree identity",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 2,
+          "passed": true
+        },
+        {
+          "command": "npm --version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 64,
+          "passed": true
+        },
+        {
+          "command": "go version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 5,
+          "passed": true
+        },
+        {
+          "command": "source identity",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 37,
+          "passed": true
+        },
+        {
+          "command": "missing Go prerequisite",
+          "exit_code": 1,
+          "expected_exit_code": 1,
+          "elapsed_ms": 26,
+          "passed": true
+        },
+        {
+          "command": "npm run setup",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 11592,
+          "passed": true
+        },
+        {
+          "command": "npm run doctor",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 115,
+          "passed": true
+        },
+        {
+          "command": "browser harness provisioning",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 16117,
+          "passed": true
+        },
+        {
+          "command": "browser guide workflow",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "signal": null,
+          "spawn_error": null,
+          "passed": true
+        }
+      ],
+      "browser": {
+        "schema_version": 1,
+        "passed": true,
+        "steps": [
+          {
+            "id": "demo",
+            "elapsed_ms": 5468
+          },
+          {
+            "id": "owner",
+            "elapsed_ms": 6049
+          },
+          {
+            "id": "invalid",
+            "elapsed_ms": 6212
+          },
+          {
+            "id": "import",
+            "elapsed_ms": 6357
+          },
+          {
+            "id": "paths",
+            "elapsed_ms": 6494
+          },
+          {
+            "id": "provenance",
+            "elapsed_ms": 6598
+          },
+          {
+            "id": "simulation",
+            "elapsed_ms": 6681
+          },
+          {
+            "id": "reports",
+            "elapsed_ms": 6892
+          },
+          {
+            "id": "rebuild",
+            "elapsed_ms": 7044
+          },
+          {
+            "id": "outage",
+            "elapsed_ms": 12172
+          },
+          {
+            "id": "restart",
+            "elapsed_ms": 17775
+          }
+        ],
+        "failures": [],
+        "restart_verified": true,
+        "authority_unchanged": true,
+        "negative_cases": [
+          "unavailable required provider",
+          "invalid inventory",
+          "malformed JSON",
+          "actual runtime outage"
+        ],
+        "active_stage": "restart: projection observation",
+        "elapsed_ms": 17775,
+        "validation_rejection_codes": [
+          "RELATIONSHIP_PROVENANCE_REQUIRED",
+          "RELATIONSHIP_ENDPOINT_NOT_FOUND"
+        ],
+        "commit_rejection_code": "IMPORT_REQUIRED_COLUMN",
+        "rejected_after_restart": true,
+        "manifest_sha256": "sha256:c335a21781bb9e8324b1d0916c172b67f4f0a78438bbf55370dbd7b32244a3ef",
+        "snapshot_sha256": "sha256:2205de3e42a0a4caa984b80538efd99f1ae841cbb29e045e2d6624941df76a83",
+        "edge_set_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d",
+        "report_sha256": "sha256:0eb335a341df7e10584643600560c844b83ca9877501665e05bd99bc038a6a9e",
+        "redacted_report_sha256": "sha256:32521e9930c587b8230f6f2bd389ee1c6e8c43fa968e3cd5c331c601f68dee9a",
+        "browser_version": "156.0.8078.4"
+      },
+      "failures": [],
+      "limitations": [
+        "Compiler and browser provisioning are harness prerequisites, not part of user effort.",
+        "No human usability, fresh OS installation, or publication claim."
+      ],
+      "source": {
+        "commit": "73a4095a181e1fedd200a1e368a4060c026b8be7",
+        "tree": "5819f4b99f8edc8f76782f9c7ceaaf0afa418ffa",
+        "identity": "sha256:9ef256a18023fead39cd01f8cc66cd90ad43288ead27da96d7a3d8f39ed9ac7c"
+      },
+      "clean_checkout": true,
+      "guide_sha256": "sha256:2cf654a39d159ff8ce9b9c658c7335225914d242b17b217e22212628bc98da9d",
+      "tools": {
+        "node": "24.24.0",
+        "npm": "11.21.3",
+        "go": "go version go1.27.5 linux/amd64",
+        "platform": "linux",
+        "arch": "x64",
+        "logical_cpus": 4,
+        "total_memory_bytes": 16759427072
+      },
+      "fixtures": {
+        "license": "Apache-2.0",
+        "manifest": "tests/fixtures/privattice/C36/manifest.json",
+        "hashes": {
+          "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+          "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+          "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+          "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+          "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+          "expected-simulation": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+          "expected-rebuild": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+          "expected-cycle-query": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+          "expected-branching-query": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea"
+        }
+      },
+      "elapsed_ms": 46888
+    },
+    "web": {
+      "run_id": 49247819038,
+      "job_id": 151510079208,
+      "passed": 14,
+      "failed": 1,
+      "failed_test": "C33 keyboard reference workflow at 360px with failures and restart",
+      "expected": "Diagnostics unavailable",
+      "observed": "Full runtime readiness not established; ENGINE_UNAVAILABLE; web shell ready"
+    },
+    "runtime": {
+      "run_id": 49247819002,
+      "job_id": 151510078533,
+      "conclusion": "success",
+      "browser_passed": 15,
+      "node_passed": 75
+    },
+    "other_workflows": {
+      "contracts": "success",
+      "plan": "success",
+      "resource": "success"
+    }
+  },
   "observed_prior_failure": {
     "task": "C36",
     "tested_head": "0288a223c4d4fbc71f1b3542c461247318100bf3",
@@ -33,9 +267,10 @@
   "blockers": [
     "C34 private reporting unconfirmed",
     "C35 production trust unconfirmed",
-    "C36 independent workflow previously failed; corrected source CI pending",
-    "C37 exact-source engine and affected workflow reruns pending"
+    "C36 technical pass recorded; dependency acceptance pending",
+    "C37 new source exact CI pending after shutdown probe repair"
   ],
   "protected_paths_changed": [],
-  "core_ready": false
+  "core_ready": false,
+  "tested_commit": "2f4e845aeeb244c773af9e3bc3642d13cfad224d"
 }

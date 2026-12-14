@@ -5,11 +5,340 @@
   "status": "dependency_blocked",
   "planning_template": false,
   "passed": false,
-  "scope": "Local privacy and maintenance policy, pinned fixtures and mandatory real storage retention/restart regression candidate. Exact-source execution pending.",
+  "scope": "Historical C38 exact-source 5/5 CI passed including policy and mandatory real storage tests; newer inherited shutdown probe remediation requires rerun. Dependencies not accepted.",
   "base_commit": "fcd3d267fbe61b23144227248ff11f6fddde6b36",
-  "source_identity": null,
+  "source_identity": "sha256:2d0f0c0a079da8797bfbca5e95a1aa716e0dbc4590386b29e57d610d68ab826a",
   "commands": [],
-  "observations": null,
+  "observations": {
+    "independent_onboarding": {
+      "schema_version": 1,
+      "commit_id": "C36",
+      "passed": true,
+      "guide": "docs/release/USER_GUIDE.md",
+      "mode": "automated clean-environment guide reproduction",
+      "independent_human": false,
+      "commands": [
+        {
+          "command": "git rev-parse HEAD",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 2,
+          "passed": true
+        },
+        {
+          "command": "git rev-parse HEAD^{tree}",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 2,
+          "passed": true
+        },
+        {
+          "command": "git clone --no-local",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 55,
+          "passed": true
+        },
+        {
+          "command": "git checkout exact candidate",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 20,
+          "passed": true
+        },
+        {
+          "command": "cloned tree identity",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 2,
+          "passed": true
+        },
+        {
+          "command": "npm --version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 64,
+          "passed": true
+        },
+        {
+          "command": "go version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 5,
+          "passed": true
+        },
+        {
+          "command": "source identity",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 33,
+          "passed": true
+        },
+        {
+          "command": "missing Go prerequisite",
+          "exit_code": 1,
+          "expected_exit_code": 1,
+          "elapsed_ms": 24,
+          "passed": true
+        },
+        {
+          "command": "npm run setup",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 11441,
+          "passed": true
+        },
+        {
+          "command": "npm run doctor",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 93,
+          "passed": true
+        },
+        {
+          "command": "browser harness provisioning",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_ms": 16880,
+          "passed": true
+        },
+        {
+          "command": "browser guide workflow",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "signal": null,
+          "spawn_error": null,
+          "passed": true
+        }
+      ],
+      "browser": {
+        "schema_version": 1,
+        "passed": true,
+        "steps": [
+          {
+            "id": "demo",
+            "elapsed_ms": 5453
+          },
+          {
+            "id": "owner",
+            "elapsed_ms": 6038
+          },
+          {
+            "id": "invalid",
+            "elapsed_ms": 6198
+          },
+          {
+            "id": "import",
+            "elapsed_ms": 6344
+          },
+          {
+            "id": "paths",
+            "elapsed_ms": 6484
+          },
+          {
+            "id": "provenance",
+            "elapsed_ms": 6588
+          },
+          {
+            "id": "simulation",
+            "elapsed_ms": 6670
+          },
+          {
+            "id": "reports",
+            "elapsed_ms": 6874
+          },
+          {
+            "id": "rebuild",
+            "elapsed_ms": 7017
+          },
+          {
+            "id": "outage",
+            "elapsed_ms": 12148
+          },
+          {
+            "id": "restart",
+            "elapsed_ms": 17736
+          }
+        ],
+        "failures": [],
+        "restart_verified": true,
+        "authority_unchanged": true,
+        "negative_cases": [
+          "unavailable required provider",
+          "invalid inventory",
+          "malformed JSON",
+          "actual runtime outage"
+        ],
+        "active_stage": "restart: projection observation",
+        "elapsed_ms": 17741,
+        "validation_rejection_codes": [
+          "RELATIONSHIP_PROVENANCE_REQUIRED",
+          "RELATIONSHIP_ENDPOINT_NOT_FOUND"
+        ],
+        "commit_rejection_code": "IMPORT_REQUIRED_COLUMN",
+        "rejected_after_restart": true,
+        "manifest_sha256": "sha256:241c9c675e89d5783e427cae062daa5fce792563eb4e23a7f21069d736582a81",
+        "snapshot_sha256": "sha256:2205de3e42a0a4caa984b80538efd99f1ae841cbb29e045e2d6624941df76a83",
+        "edge_set_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d",
+        "report_sha256": "sha256:0eb335a341df7e10584643600560c844b83ca9877501665e05bd99bc038a6a9e",
+        "redacted_report_sha256": "sha256:21b605e4d3fea3dbbdd287dc3c5eaddd7e33a0b512bbd53f0a075f2fc4d44fdf",
+        "browser_version": "156.0.8078.4"
+      },
+      "failures": [],
+      "limitations": [
+        "Compiler and browser provisioning are harness prerequisites, not part of user effort.",
+        "No human usability, fresh OS installation, or publication claim."
+      ],
+      "source": {
+        "commit": "435ec1a14a1017df4dcde4b15da4d5a05edee6b6",
+        "tree": "53be49bd110e3118eaa7a9348bbc75b6941e5c69",
+        "identity": "sha256:2d0f0c0a079da8797bfbca5e95a1aa716e0dbc4590386b29e57d610d68ab826a"
+      },
+      "clean_checkout": true,
+      "guide_sha256": "sha256:53dd27e26da5777ad1850b95447e7b0bfb69ab2c1b245babcc02557adb96a382",
+      "tools": {
+        "node": "24.24.0",
+        "npm": "11.21.3",
+        "go": "go version go1.27.5 linux/amd64",
+        "platform": "linux",
+        "arch": "x64",
+        "logical_cpus": 4,
+        "total_memory_bytes": 16759431168
+      },
+      "fixtures": {
+        "license": "Apache-2.0",
+        "manifest": "tests/fixtures/privattice/C36/manifest.json",
+        "hashes": {
+          "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+          "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+          "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+          "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+          "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+          "expected-simulation": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+          "expected-rebuild": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+          "expected-cycle-query": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+          "expected-branching-query": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea"
+        }
+      },
+      "elapsed_ms": 47398
+    },
+    "ci": {
+      "web": {
+        "run_id": 49247830658,
+        "conclusion": "success",
+        "node_passed": 76,
+        "browser_passed": 15
+      },
+      "runtime": {
+        "run_id": 49247830630,
+        "job_id": 151510118277,
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci --ignore-scripts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run validate:plan",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run verify:reference",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run verify:c03-fixtures",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python3 scripts/source_identity.py",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run setup -- --skip-install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run doctor",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:engine",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm test",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npx --no-install playwright install --with-deps chromium",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:clone",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          }
+        ]
+      },
+      "contracts": {
+        "run_id": 49247830608,
+        "conclusion": "success"
+      },
+      "plan": {
+        "run_id": 49247830543,
+        "conclusion": "success"
+      },
+      "resource": {
+        "run_id": 49247830548,
+        "conclusion": "success"
+      }
+    },
+    "mandatory_engine_tests_passed": [
+      "TestC38PolicyFixtureHashesAndLimits",
+      "TestC38RetirementPreservesOtherAuthorityAndRejectsReplayAfterRestart",
+      "TestC10KillWriterPreservesCompletePriorOrNewRevision",
+      "TestC10VisibilityWaitsForDurableManifestAndResolvesLostAck",
+      "TestC10DiskAndQuotaFailurePreservePriorRevision",
+      "TestC24KillRetentionRecovery",
+      "TestC24UncertainRetirementRequiresReopen"
+    ]
+  },
   "fixture_provenance": {
     "license": "Apache-2.0",
     "manifest": "tests/fixtures/privattice/C38/manifest.json",
@@ -32,13 +361,14 @@
   "blockers": [
     "C34 private reporting unconfirmed",
     "C35 production signer unconfirmed",
-    "C36 corrected independent-onboarding run 49244064798 failed with missing browser observation; root cause unconfirmed",
-    "C37 final acceptance incomplete",
-    "C38 exact-source CI and policy regression pending"
+    "C36 technical pass, dependency acceptance pending",
+    "C37 shutdown remediation awaiting exact-source CI",
+    "C38 inherited source change requires rerun"
   ],
   "limitations": [
     "Independent backup restoration, secure erase, remote service and SLA not certified"
   ],
   "protected_paths_changed": [],
-  "core_ready": false
+  "core_ready": false,
+  "tested_commit": "92b9fc25f96c58120df642dbd27045323b65fd10"
 }

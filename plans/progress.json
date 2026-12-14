@@ -325,8 +325,8 @@
       "evidence": [
         "docs/evidence/C36.json"
       ],
-      "source_identity": "sha256:0d283a579f5cbba69e46e6ec95f10afa619e5e8920a148a1e1389ac3d495312b",
-      "notes": "Initial 4/5 workflows; existing web verify PASS, independent-onboarding FAIL at invalid input. Observed evidence recorded; validation vs commit error-code correction awaits rerun. C34/C35 remain blocked."
+      "source_identity": "sha256:5a5eabf4067954dcd18ee6510394dd9b2776a8430ef7613add8db48dc77b4d96",
+      "notes": "5/5 CI technical pass; clean guide all 11 steps, explicit validation/commit rejection, actual outage/restart and unchanged authority observed. C34/C35 dependencies remain blocked; not verified."
     },
     {
       "id": "C37",
@@ -334,8 +334,8 @@
       "evidence": [
         "docs/evidence/C37.json"
       ],
-      "source_identity": null,
-      "notes": "Candidate targeted remediation of observed C36 invalid input failure, mandatory engine regressions with synthetic fixture pins and real store reopen. C36 and exact-source reruns pending."
+      "source_identity": "sha256:9ef256a18023fead39cd01f8cc66cd90ad43288ead27da96d7a3d8f39ed9ac7c",
+      "notes": "Historical 4/5 CI; independent and runtime passed, one C33 mobile web assertion failed. Shared TCP shutdown probe and real listener regression committed, rerun pending."
     },
     {
       "id": "C38",
@@ -343,8 +343,8 @@
       "evidence": [
         "docs/evidence/C38.json"
       ],
-      "source_identity": null,
-      "notes": "Policy candidate, actual source-aligned data locations and maintenance/retention/backup limits, pinned fixtures, mandatory real storage regression. C37 dependency and exact-source CI pending."
+      "source_identity": "sha256:2d0f0c0a079da8797bfbca5e95a1aa716e0dbc4590386b29e57d610d68ab826a",
+      "notes": "Historical exact-source 5/5 pass, 76 Node/15 browser, mandatory storage/retention/restart and guide pass. Inherited shutdown probe change requires rerun; C34-C37 dependencies blocked."
     },
     {
       "id": "C39",
