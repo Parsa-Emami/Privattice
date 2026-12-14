@@ -73,6 +73,8 @@ Independent byte/count limits mean not every maximum-count input fits the byte b
 
 ## 6. Privacy, licensing and help
 
+See the [local privacy and service policy](SERVICE_POLICY.md) for actual data locations, retention, exports, and stopped-root backup limitations; [maintenance policy](MAINTENANCE.md) defines supported profiles, dependency review, update and recovery requirements.
+
 Use an OS account and browser profile you trust; private mode is not protection against equivalent local filesystem access or stolen active credentials. Do not import real data into demo, share raw exports, upload credentials or attach real inventory to support requests. Diagnostics are bounded in-memory enum codes, not a persistent forensic log. Review [security scope](../../SECURITY.md).
 
 The project is Apache-2.0; upstream components retain their licenses. See [LICENSE](../../LICENSE), [NOTICE](../../NOTICE), [third-party notices](../../THIRD_PARTY_NOTICES.md), [resource lock](../engineering/RESOURCE_LOCK.md) and packaged SBOM. Build/source routes are documented, and optional cloud integrations cannot gate the local core.

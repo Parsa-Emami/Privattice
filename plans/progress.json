@@ -339,10 +339,12 @@
     },
     {
       "id": "C38",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C38.json"
+      ],
+      "source_identity": "sha256:8f81b97aa78c76bcf664882977ccd8f51d1e38f1e172c9a481833528f742e848",
+      "notes": "Exact tested source: all 5 workflows pass; 77 Node tests, 15 browser tests, independent guide, mandatory real storage and signed test upgrade pass. Dependencies and owner trust gates still blocked; not verified."
     },
     {
       "id": "C39",
