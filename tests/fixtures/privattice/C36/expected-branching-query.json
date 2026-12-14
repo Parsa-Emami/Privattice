@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "status": "expected_not_executed",
+  "snapshot_id": "snapshot-c01-branching-001",
+  "query": {
+    "source_entity_id": "principal:brancher",
+    "target_entity_id": "resource:branch-target",
+    "max_depth": 6,
+    "max_paths": 1,
+    "deadline_ms": 2000
+  },
+  "expected": {
+    "status": "partial",
+    "truncated": true,
+    "truncation_reason": "PATH_LIMIT",
+    "paths": [
+      {
+        "relationship_ids": [
+          "membership:branch-a",
+          "grant:branch-a"
+        ]
+      }
+    ],
+    "edge_set_hash": "sha256:0f549c1c1ff2e49e47808fb52e2f1eba8bb1df86ad3a14ffd18cf7ac5b35fa8d"
+  }
+}

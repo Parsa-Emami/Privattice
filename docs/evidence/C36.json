@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "commit_id": "C36",
+  "status": "dependency_blocked",
+  "planning_template": false,
+  "passed": false,
+  "scope": "Implementation candidate for separate automated public-guide reproduction; execution not observed.",
+  "base_commit": "d620479d1718375bd14e70df66742b2641bfd0f0",
+  "source_identity": null,
+  "commands": [],
+  "observations": null,
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "manifest": "tests/fixtures/privattice/C36/manifest.json",
+    "contains_real_customer_data": false
+  },
+  "blockers": [
+    "C34 private vulnerability reporting not confirmed",
+    "C35 production signing identity not confirmed",
+    "C36 exact-source CI and independent clean environment evidence pending"
+  ],
+  "limitations": [
+    "No human independent contributor or elapsed effort observation claimed."
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}

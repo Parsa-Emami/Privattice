@@ -322,9 +322,11 @@
     {
       "id": "C36",
       "status": "blocked",
-      "evidence": [],
+      "evidence": [
+        "docs/evidence/C36.json"
+      ],
       "source_identity": null,
-      "notes": "Entry dependency C35 not verified. Existing automated clone is not independent guide-only acceptance; no C36 execution claimed."
+      "notes": "Implementation candidate: separate clean-runner guide-only workflow, fresh clone and caches, actual browser/runtime restart, negative scenarios and measured stage evidence. C35 acceptance and exact-source execution pending."
     },
     {
       "id": "C37",

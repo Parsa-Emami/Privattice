@@ -6,6 +6,10 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+if (process.argv[2] === '--guide-only') {
+  const result = spawnSync(process.execPath, [join(root, 'scripts/guide-onboarding.mjs'), ...process.argv.slice(3)], { stdio: 'inherit' });
+  process.exit(result.status ?? 1);
+}
 const temp = await mkdtemp(join(tmpdir(), 'oss-clone-'));
 let server;
 

@@ -260,5 +260,39 @@
     "execution": "actual isolated npm start and Chromium; stop and restart same durable root; historical receipts and source invariant",
     "status": "not_executed_in_plan",
     "evidence": "docs/evidence/private-install.json"
+  },
+  "c36_acceptance": {
+    "schema_version": 1,
+    "profile": "local-private",
+    "guide": "docs/release/USER_GUIDE.md",
+    "fixture_manifest": "tests/fixtures/privattice/C36/manifest.json",
+    "steps": [
+      "clone",
+      "prerequisites",
+      "setup",
+      "doctor",
+      "demo",
+      "owner",
+      "invalid",
+      "import",
+      "paths",
+      "provenance",
+      "simulation",
+      "reports",
+      "rebuild",
+      "outage",
+      "restart"
+    ],
+    "required_providers": [],
+    "negative_cases": [
+      "missing Go prerequisite",
+      "malformed JSON",
+      "invalid inventory",
+      "unavailable required provider",
+      "actual runtime outage"
+    ],
+    "status": "not_executed_in_plan",
+    "evidence": "docs/evidence/C36.json",
+    "independence": "separate clean CI job; automated guide reproduction, not a human study"
   }
 }
