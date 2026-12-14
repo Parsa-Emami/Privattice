@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {spawn,spawnSync,type ChildProcess} from 'node:child_process';
 import {mkdtemp,readFile,writeFile,rm,stat} from 'node:fs/promises';
+import {writeFileSync,renameSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -17,8 +18,12 @@ test('C36 guide-only user workflow on a separately cloned runtime',async({page})
  const data=join(dir,'data'),policy=join(dir,'owner.json');
  const report:any={schema_version:1,passed:false,steps:[],failures:[],restart_verified:false,authority_unchanged:false,negative_cases:[]};
  let child:ChildProcess|undefined,token='',stage='initialization',startTime=performance.now();
- const mark=(name:string)=>{report.steps.push({id:name,elapsed_ms:Math.round(performance.now()-startTime)});};
- const step=(name:string)=>{stage=name;};
+ const checkpoint=()=>{report.active_stage=stage;report.elapsed_ms=Math.round(performance.now()-startTime);writeFileSync(evidence+'.tmp',JSON.stringify(report,null,2)+'\n',{mode:0o600});renameSync(evidence+'.tmp',evidence);};
+ const mark=(name:string)=>{report.steps.push({id:name,elapsed_ms:Math.round(performance.now()-startTime)});checkpoint();};
+ const step=(name:string)=>{stage=name;checkpoint();};
+ checkpoint();
+ page.setDefaultTimeout(10000);
+ page.setDefaultNavigationTimeout(15000);
  const npmArgs=(...args:string[])=>[process.env.npm_execpath!,...args];
  async function start(args:string[],privateMode:boolean){
    if(child)throw Error('Runtime already started');
@@ -39,7 +44,7 @@ test('C36 guide-only user workflow on a separately cloned runtime',async({page})
      process.kill(-c.pid!,'SIGINT');
      let timer:ReturnType<typeof setTimeout>|undefined;
      try{await Promise.race([exited,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Shutdown deadline')),8000);})]);}
-     catch(e){try{process.kill(-c.pid!,'SIGKILL');}catch{}await exited;throw e;}
+     catch(e){try{process.kill(-c.pid!,'SIGKILL');}catch{}throw e;}
      finally{if(timer)clearTimeout(timer);}
    }
    for(const port of [4303,4304]){
@@ -98,10 +103,10 @@ test('C36 guide-only user workflow on a separately cloned runtime',async({page})
    const observe=async(path:string,body:any)=>{const res=await fetch(base+'/api/engine/v1'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});expect(res.status).toBe(200);return res.json();};
    const history=await observe('/inventory/history',historyReq);expect(history.result.entries).toHaveLength(1);const receipt=history.result.entries[0];expect(receipt.snapshot_id).toBe('snapshot-c01-demo-001');mark('import');
    step('paths');await button('Build graph projection').click();await expect(graph()).toContainText(expected.edge_set_hash);await query();mark('paths');
-   step('provenance');await button('Keyboard table').click();await expect(paths().getByRole('table')).toContainText('principal:alice → group:finance → resource:payroll');await expect(paths().getByRole('table')).toContainText('Confidence: 0.98');await paths().getByRole('link',{name:'Path 1 provenance'}).press('Enter');const provenance=paths().getByRole('region',{name:'Path provenance records'});await expect(provenance).toContainText('groups/g-001/members/0');await expect(provenance).toContainText('acl/acl-001');await paths().getByRole('link',{name:'Review search coverage'}).first().click();mark('provenance');
-   step('simulation');const sim=paths().getByRole('region',{name:'Non-destructive simulation'});await sim.getByLabel('Simulation source ID').fill('principal:alice');await sim.getByLabel('Relationships to remove (comma-separated)').fill('grant:finance-payroll-read');await button('Simulate removal').click();await expect(sim).toContainText('Lost reachable targets: 1');expect(await readFile(join(data,'manifest.json'))).toEqual(manifest);mark('simulation');
-   step('reports: raw');await button('Generate analysis report').click();const download=page.waitForEvent('download');await button('Download JSON report').click();const raw=join(dir,'report.json');await (await download).saveAs(raw);const bundle=JSON.parse(await readFile(raw,'utf8'));expect(hash(bundle.payload_json)).toBe(bundle.payload_sha256);expect(JSON.parse(bundle.payload_json).analysis.paths).toEqual(expected.paths);
-   step('reports: redacted');await button('Generate redacted report').click();const redacted=page.waitForEvent('download');await button('Download redacted JSON report').click();const redactedFile=join(dir,'redacted.json');await (await redacted).saveAs(redactedFile);const redactedBytes=await readFile(redactedFile,'utf8');const redactedBundle=JSON.parse(redactedBytes);expect(hash(redactedBundle.payload_json)).toBe(redactedBundle.payload_sha256);expect(redactedBytes).not.toContain('principal:alice');expect(redactedBytes).not.toContain('acl/acl-001');mark('reports');
+   step('provenance');await button('Keyboard table').click();await expect(paths().getByRole('table')).toContainText('principal:alice → group:finance → resource:payroll');await expect(paths().getByRole('table')).toContainText('Confidence: 0.98');await paths().getByRole('link',{name:'Path 1 provenance',exact:true}).click();const provenance=paths().getByRole('region',{name:'Path provenance records'});await expect(provenance).toContainText('groups/g-001/members/0');await expect(provenance).toContainText('acl/acl-001');await paths().getByRole('link',{name:'Review search coverage'}).first().click();mark('provenance');
+   step('simulation');const sim=graph().getByRole('region',{name:'Non-destructive simulation',exact:true});await sim.getByLabel('Simulation source ID').fill('principal:alice');await sim.getByLabel('Relationships to remove (comma-separated)').fill('grant:finance-payroll-read');await button('Simulate removal').click();await expect(sim).toContainText('Lost reachable targets: 1');expect(await readFile(join(data,'manifest.json'))).toEqual(manifest);mark('simulation');
+   step('reports: raw');await button('Generate analysis report').click();await expect(button('Download JSON report')).toBeVisible();const [download]=await Promise.all([page.waitForEvent('download',{timeout:10000}),button('Download JSON report').click()]);const raw=join(dir,'report.json');await download.saveAs(raw);const bundle=JSON.parse(await readFile(raw,'utf8'));expect(hash(bundle.payload_json)).toBe(bundle.payload_sha256);expect(JSON.parse(bundle.payload_json).analysis.paths).toEqual(expected.paths);
+   step('reports: redacted');await button('Generate redacted report').click();await expect(button('Download redacted JSON report')).toBeVisible();const [redacted]=await Promise.all([page.waitForEvent('download',{timeout:10000}),button('Download redacted JSON report').click()]);const redactedFile=join(dir,'redacted.json');await redacted.saveAs(redactedFile);const redactedBytes=await readFile(redactedFile,'utf8');const redactedBundle=JSON.parse(redactedBytes);expect(hash(redactedBundle.payload_json)).toBe(redactedBundle.payload_sha256);expect(redactedBytes).not.toContain('principal:alice');expect(redactedBytes).not.toContain('acl/acl-001');mark('reports');
    step('rebuild');await button('Discard and rebuild projection').click();await expect(graph()).toContainText(expected.edge_set_hash);await query();expect(await readFile(join(data,'manifest.json'))).toEqual(manifest);mark('rebuild');
    step('outage');await stop();await button('Find potential paths').click();await expect(page.getByRole('region',{name:'Local owner authentication'}).getByRole('alert')).toContainText('Workspace locked');await button('Refresh diagnostics').click();await expect(page.getByRole('region',{name:'Runtime diagnostics'})).toContainText('Diagnostics unavailable');report.negative_cases.push('actual runtime outage');mark('outage');
    step('restart');await start(privateArgs,true);await unlock();const inventory=page.getByRole('region',{name:'Inventory and import history'});await inventory.getByLabel('Inventory tenant ID').fill('tenant:demo');await button('Load import history').click();await expect(inventory).toContainText(receipt.snapshot_sha256);
@@ -120,6 +125,6 @@ test('C36 guide-only user workflow on a separately cloned runtime',async({page})
    const q=await observe('/graph/paths',{...scope,edge_set_hash:expected.edge_set_hash,query:{source_entity_id:'principal:alice',target_entity_id:'resource:payroll',max_depth:6,max_paths:100,max_expanded_vertices:10000,deadline_ms:2000}});expect(q.result.paths).toEqual(expected.paths);expect(q.result.authoritative_access_decision).toBe(false);
    expect(await readFile(join(data,'manifest.json'))).toEqual(manifest);await stop();mark('restart');
    Object.assign(report,{passed:true,restart_verified:true,authority_unchanged:true,manifest_sha256:hash(manifest),snapshot_sha256:receipt.snapshot_sha256,edge_set_hash:expected.edge_set_hash,report_sha256:bundle.payload_sha256,redacted_report_sha256:hash(redactedBytes),browser_version:page.context().browser()?.version()});
- }catch{report.failures.push({stage,code:'GUIDE_STEP_FAILED'});throw Error('C36 guide failed at '+stage);}
- finally{try{await stop();}finally{report.elapsed_ms=Math.round(performance.now()-startTime);await writeFile(evidence,JSON.stringify(report,null,2)+'\n');await rm(dir,{recursive:true,force:true});}}
+ }catch(error){report.failures.push({stage,code:error instanceof Error&&error.name==='TimeoutError'?'GUIDE_STEP_TIMEOUT':'GUIDE_STEP_FAILED'});checkpoint();throw Error('C36 guide failed at '+stage);}
+ finally{try{await stop();}catch{report.passed=false;report.failures.push({stage:'cleanup',code:'RUNTIME_SHUTDOWN_FAILED'});throw Error('C36 runtime shutdown failed');}finally{checkpoint();await rm(dir,{recursive:true,force:true});}}
 });
