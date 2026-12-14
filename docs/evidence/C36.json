@@ -320,7 +320,7 @@
     "contains_real_customer_data": false
   },
   "blockers": [
-    "C34 private vulnerability reporting not confirmed",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production signing identity not confirmed"
   ],
   "limitations": [

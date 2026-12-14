@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-14",
-  "base_commit": "0288a223c4d4fbc71f1b3542c461247318100bf3",
-  "scope": "C36 observed failure and targeted C37 remediation on dependency branch",
+  "base_commit": "615eed15cefe6313660a0e66a350b4a6751342d6",
+  "scope": "C36 ordered synchronization of C34/C35 acceptance evidence",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -46,24 +46,21 @@
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C34",
-  "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
-  "continuation": "Corrected validation vs commit expected codes; repeated negative browser validation after restart. Await CI before C36 acceptance; C34/C35 remain blocked.",
+  "next_command": "Obtain independent non-owner form confirmation; refresh exact-source candidate and independently verify production signing.",
+  "continuation": "Fresh exact-head CI required. Candidate 16733479196 superseded for signing; no verified promotion or merge until external acceptance.",
   "blockers": [
-    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
     "C36 initial independent guide run failed at invalid input; corrected candidate requires exact-source CI. C35 not verified."
   ],
   "changed_paths": [
-    "tests/browser/independent-onboarding.guide.ts",
-    "tests/fixtures/privattice/C36/manifest.json",
-    "docs/release/USER_GUIDE.md",
-    "scripts/guide-onboarding.mjs",
-    ".github/workflows/web.yml",
-    "docs/evidence/C36.json",
-    "docs/product/ONBOARDING_RESULTS.md",
+    "docs/evidence/C34.json",
+    "docs/evidence/C35.json",
+    "docs/evidence/release-verification.json",
     "plans/progress.json",
+    "plans/project-state.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "plans/project-state.json"
+    "docs/evidence/C36.json"
   ]
 }

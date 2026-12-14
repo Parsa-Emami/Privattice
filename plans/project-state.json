@@ -40,16 +40,16 @@
     "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime",
     "C32 VERIFIED: actual local-private network/cache boundaries and restart acceptance.",
     "C33 VERIFIED: full keyboard reference workflow at both viewports, prior implementation durable data and byte-identical report compatibility.",
-    "C34 technical public guide and local-private walkthrough PASS; reporting route unconfirmed.",
+    "C34 technical public guide and local-private walkthrough PASS; maintainer-reported private reporting activation; independent confirmation pending.",
     "C35 technical candidate verification: independent ephemeral Ed25519 test trust, signed artifacts, upgrade and binary-only rollback preserve latest inventory; production trust not confirmed.",
     "C36 candidate: separate guide-only fresh-clone onboarding harness and CI job; execution and dependency acceptance pending."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
   "next_task": "C34",
-  "next_command": "Confirm repository private vulnerability reporting via GitHub settings or verified independent private contact",
+  "next_command": "Obtain independent non-owner form confirmation; refresh exact-source candidate and independently verify production signing.",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
     "C36 initial independent guide run failed at invalid input; corrected candidate requires exact-source CI. C35 not verified."
