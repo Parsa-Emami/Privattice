@@ -339,10 +339,12 @@
     },
     {
       "id": "C38",
-      "status": "planned",
-      "evidence": [],
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C38.json"
+      ],
       "source_identity": null,
-      "notes": ""
+      "notes": "Policy candidate, actual source-aligned data locations and maintenance/retention/backup limits, pinned fixtures, mandatory real storage regression. C37 dependency and exact-source CI pending."
     },
     {
       "id": "C39",

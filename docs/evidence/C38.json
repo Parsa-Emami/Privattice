@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "commit_id": "C38",
+  "status": "dependency_blocked",
+  "planning_template": false,
+  "passed": false,
+  "scope": "Local privacy and maintenance policy, pinned fixtures and mandatory real storage retention/restart regression candidate. Exact-source execution pending.",
+  "base_commit": "fcd3d267fbe61b23144227248ff11f6fddde6b36",
+  "source_identity": null,
+  "commands": [],
+  "observations": null,
+  "fixture_provenance": {
+    "license": "Apache-2.0",
+    "manifest": "tests/fixtures/privattice/C38/manifest.json",
+    "contains_real_customer_data": false
+  },
+  "fixture_hashes": {
+    "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+    "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+    "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e"
+  },
+  "required_tests": [
+    "TestC38PolicyFixtureHashesAndLimits",
+    "TestC38RetirementPreservesOtherAuthorityAndRejectsReplayAfterRestart",
+    "TestC10KillWriterPreservesCompletePriorOrNewRevision",
+    "TestC10VisibilityWaitsForDurableManifestAndResolvesLostAck",
+    "TestC10DiskAndQuotaFailurePreservePriorRevision",
+    "TestC24KillRetentionRecovery",
+    "TestC24UncertainRetirementRequiresReopen"
+  ],
+  "blockers": [
+    "C34 private reporting unconfirmed",
+    "C35 production signer unconfirmed",
+    "C36 corrected independent-onboarding run 49244064798 failed with missing browser observation; root cause unconfirmed",
+    "C37 final acceptance incomplete",
+    "C38 exact-source CI and policy regression pending"
+  ],
+  "limitations": [
+    "Independent backup restoration, secure erase, remote service and SLA not certified"
+  ],
+  "protected_paths_changed": [],
+  "core_ready": false
+}
