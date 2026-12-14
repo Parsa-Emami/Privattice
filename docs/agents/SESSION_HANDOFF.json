@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-13",
-  "base_commit": "df1e033a6011daf6510909b4fe08d1d86f7ccd4b",
-  "scope": "C32 local network hardening candidate",
+  "base_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
+  "scope": "Local-private loopback, Host/Origin, fixed routes, no-store and static asset boundary; real runtime restart/replay and immutable authority.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -54,30 +54,23 @@
     "npm run package:full",
     "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C31.json",
-  "final_source_identity": "sha256:d420e8a2ac986b8d186c15e13868ebad9c210bb3a5a4e280af7729a9358bb040",
+  "validation_results": "docs/evidence/C32.json",
+  "final_source_identity": "sha256:3f5f94924ac2b8f3ab18597a4d8fab829c050e6d07f0f7185a47dd7219e4c6a2",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C32",
-  "next_command": "npm test",
-  "continuation": "C30 and C31 observed exact-source acceptance recorded; C32 candidate committed. Sequential metadata merge and C32 CI pending.",
+  "next_task": "C33",
+  "next_command": "npm run plan -- show C33",
+  "continuation": "C32 source passed; evidence recorded. Metadata CI/merge and C33 acceptance pending.",
   "blockers": [
-    "C30/C31 metadata CI/merge pending",
-    "C32 exact-head CI/evidence pending",
-    "Optional private TLS ingress not certified; C39/C40 publication pending"
+    "C33+ and C39/C40 publication pending",
+    "Unsupported remote/public/multi-user/active-token replay-resistant profiles blocked"
   ],
   "changed_paths": [
-    "scripts/serve-web.mjs",
-    "tests/web/foundation.test.mjs",
-    "tests/web/network-boundaries.test.mjs",
-    "infra/deployment.md",
-    "docs/evidence/domain.json",
-    "docs/engineering/CLONE_TO_RUN.md",
-    "tests/fixtures/privattice/C32/manifest.json",
     "plans/progress.json",
-    "tests/fixtures/privattice/C32/snapshot-positive.json",
-    "tests/fixtures/privattice/C32/snapshot-invalid.json",
-    "tests/fixtures/privattice/C32/expected-analysis.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "plans/project-state.json",
+    "plans/requirements.json",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/evidence/C32.json",
+    "docs/evidence/domain.json"
   ]
 }

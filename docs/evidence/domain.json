@@ -1,13 +1,20 @@
 {
   "schema_version": 1,
-  "project": "Privattice",
   "commit_id": "C32",
-  "status": "measurement_pending",
-  "passed": false,
-  "planning_template": true,
+  "status": "verified",
+  "passed": true,
+  "planning_template": false,
   "public_domain_required": false,
   "profile": "local-private",
   "optional_tls_ingress": "not_certified",
-  "observations": null,
-  "note": "Record observed network test results only after exact-head CI; no external infrastructure provisioned."
+  "observations": {
+    "network": "PASS real loopback local-private Host/Origin, spoofed headers, ambiguous API paths, missing binary/provider, invalid snapshot, cache and restart",
+    "static": "PASS asset allowlist, immutable versioned assets, symlink and JSON leakage rejection",
+    "node": "72/72",
+    "browser": "12/12",
+    "race": "PASS",
+    "clone": "PASS",
+    "package": "PASS reproducible payload/archive and extracted smoke"
+  },
+  "source_identity": "sha256:3f5f94924ac2b8f3ab18597a4d8fab829c050e6d07f0f7185a47dd7219e4c6a2"
 }
