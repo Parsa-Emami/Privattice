@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-14",
-  "base_commit": "d620479d1718375bd14e70df66742b2641bfd0f0",
-  "scope": "C36 independent onboarding implementation candidate",
+  "base_commit": "0288a223c4d4fbc71f1b3542c461247318100bf3",
+  "scope": "C36 observed failure and targeted C37 remediation on dependency branch",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -47,35 +47,23 @@
   "current_core_ready": false,
   "next_task": "C34",
   "next_command": "Confirm private vulnerability reporting; then provision independently trusted production signer and reverify C35; only then run C36 guide-only clean environment.",
-  "continuation": "C36 candidate only; C34/C35 gates preserved. Obtain exact-source independent-onboarding job evidence before verification; ordered merges only.",
+  "continuation": "Corrected validation vs commit expected codes; repeated negative browser validation after restart. Await CI before C36 acceptance; C34/C35 remain blocked.",
   "blockers": [
     "C34 private vulnerability reporting route remains unconfirmed; available connector does not support the repository private-vulnerability-reporting endpoint.",
     "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
     "C39/C40 publication pending",
-    "C36 candidate exact-source independent clean-environment run pending; C35 not verified."
+    "C36 initial independent guide run failed at invalid input; corrected candidate requires exact-source CI. C35 not verified."
   ],
   "changed_paths": [
-    "tests/fixtures/privattice/C36/snapshot-positive.json",
-    "tests/fixtures/privattice/C36/snapshot-invalid.json",
-    "tests/fixtures/privattice/C36/snapshot-cycle.json",
-    "tests/fixtures/privattice/C36/snapshot-branching.json",
-    "tests/fixtures/privattice/C36/expected-analysis.json",
-    "tests/fixtures/privattice/C36/expected-rebuild.json",
-    "tests/fixtures/privattice/C36/expected-simulation.json",
-    "tests/fixtures/privattice/C36/expected-cycle-query.json",
-    "tests/fixtures/privattice/C36/expected-branching-query.json",
-    "tests/fixtures/privattice/C36/manifest.json",
-    "tests/scenarios/clone-to-value.json",
-    "scripts/clone-smoke.mjs",
-    "scripts/guide-onboarding.mjs",
-    "playwright.c36.config.ts",
     "tests/browser/independent-onboarding.guide.ts",
-    "tests/web/independent-onboarding.test.mjs",
+    "tests/fixtures/privattice/C36/manifest.json",
+    "docs/release/USER_GUIDE.md",
+    "scripts/guide-onboarding.mjs",
     ".github/workflows/web.yml",
-    "docs/product/ONBOARDING_RESULTS.md",
     "docs/evidence/C36.json",
+    "docs/product/ONBOARDING_RESULTS.md",
     "plans/progress.json",
-    "plans/project-state.json",
-    "docs/agents/SESSION_HANDOFF.json"
+    "docs/agents/SESSION_HANDOFF.json",
+    "plans/project-state.json"
   ]
 }

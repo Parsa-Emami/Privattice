@@ -16,4 +16,4 @@ Evidence contains stage durations, command exits, toolchain, source/tree/guide a
 
 ## Observations
 
-No C36 run has been observed at this commit. Collect the CI JSON before changing the evidence status. C34 reporting and C35 production signing trust remain blocking dependencies, so an automated technical pass alone cannot certify C36. See [acceptance evidence](../evidence/C36.json).
+The initial exact-source run (GitHub Actions 49237297150, job 151475122379) cloned, installed, passed doctor, launched demo and private owner, and then failed at the invalid-input browser stage. Total automated elapsed 53,979 ms; setup 14,418 ms; browser provisioning 21,367 ms. These are observations of a failed run, not successful onboarding time. Source inspection identifies the validation/commit error-code mismatch; the corrected test checks both endpoints separately and repeats rejection after restart. Exact-source rerun required. C34 reporting and C35 production signing trust remain blocking dependencies, so an automated technical pass alone cannot certify C36. See [acceptance evidence](../evidence/C36.json).

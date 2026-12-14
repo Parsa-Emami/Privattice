@@ -325,8 +325,8 @@
       "evidence": [
         "docs/evidence/C36.json"
       ],
-      "source_identity": null,
-      "notes": "Implementation candidate: separate clean-runner guide-only workflow, fresh clone and caches, actual browser/runtime restart, negative scenarios and measured stage evidence. C35 acceptance and exact-source execution pending."
+      "source_identity": "sha256:0d283a579f5cbba69e46e6ec95f10afa619e5e8920a148a1e1389ac3d495312b",
+      "notes": "Initial 4/5 workflows; existing web verify PASS, independent-onboarding FAIL at invalid input. Observed evidence recorded; validation vs commit error-code correction awaits rerun. C34/C35 remain blocked."
     },
     {
       "id": "C37",

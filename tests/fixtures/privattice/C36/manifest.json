@@ -108,7 +108,13 @@
   "expected": {
     "guide": "docs/release/USER_GUIDE.md",
     "clean_environment": true,
-    "invalid": "IMPORT_REQUIRED_COLUMN",
+    "invalid": {
+      "validation": [
+        "RELATIONSHIP_PROVENANCE_REQUIRED",
+        "RELATIONSHIP_ENDPOINT_NOT_FOUND"
+      ],
+      "commit": "IMPORT_REQUIRED_COLUMN"
+    },
     "restart": true,
     "authority_only_in_graph": false
   },
