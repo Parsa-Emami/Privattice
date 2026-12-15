@@ -4,7 +4,7 @@
 
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Local-first inventory access-path analysis preview.** The implemented Linux amd64 runtime supports durable inventory, graph/provenance, bounded path queries, heuristic ranking, simulation, private and redacted reports, restart, and local owner authentication. C30 clean-clone and C32 local network evidence are recorded; C33/C34 and published OSS v1 acceptance remain pending.
+Open-source local-first web application under [Apache-2.0](LICENSE). **Local-first inventory access-path analysis preview.** The implemented Linux amd64 runtime supports durable inventory, graph/provenance, bounded path queries, heuristic ranking, simulation, private and redacted reports, restart, and local owner authentication. C30 clean-clone, C32 local network, and C33 accessibility/compatibility evidence are recorded; C34 and published OSS v1 acceptance remain pending.
 
 ## Clone and run the local workspace
 

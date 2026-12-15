@@ -6,7 +6,7 @@ Privattice is an open-source preview; no published supported v1 or commercial SL
 
 ## Report a suspected vulnerability privately
 
-The intended private route is GitHub's **Security → Advisories → Report a vulnerability**, at [repository private vulnerability reporting](https://github.com/Parsa-Emami/Privattice/security/advisories/new). Use it **only if GitHub presents an active private report form for this repository**. The current review could not confirm that repository-level private vulnerability reporting is enabled. The reporting route remains a release blocker until the maintainer enables and confirms it in Settings → Code security and analysis (or provides a verified private alternative). A link alone does not establish an active reporting channel.
+The private route is GitHub's **Security → Advisories → Report a vulnerability**, at [repository private vulnerability reporting](https://github.com/Parsa-Emami/Privattice/security/advisories/new). On 2026-12-15, the active private report form (`Report a vulnerability`, viewable only to repository maintainers) was confirmed open without submitting a test report.
 
 If the private form is unavailable, do not post the vulnerability publicly. Request a private contact through a content-free support issue (e.g. “Private security reporting channel unavailable”) without vulnerability details, affected private system information, reproduction payloads, credentials or personal data. Wait for a verified maintainer-provided private route before disclosing details. No private email address, guaranteed response time or reporting-channel activation is claimed here.
 

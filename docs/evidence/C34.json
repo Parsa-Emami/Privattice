@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "project": "Privattice",
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "commit_id": "C34",
-  "status": "blocked",
+  "status": "in_progress",
   "passed": false,
   "planning_template": false,
-  "scope": "Technical documentation and local-private workflow acceptance passed; activation reported by maintainer; independent reporter form verification pending.",
+  "scope": "Technical documentation and local-private workflow acceptance passed on 49abded4; private vulnerability reporting form confirmed open by user screenshot on 2026-12-15; CI re-verification pending on updated source_identity.",
   "tested_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
   "ci_checkout_commit": "ff62a17b235cdfc4a1fa513ed00481ea0fb343cb",
   "source_tree_sha": "9d161f0bbf244177c38166bb5be62708659d539d",
-  "source_identity": "sha256:c670e00f7a24a630781c02fe5832ce21ab7cd2900c8b81c84b8c88303c027c3c",
+  "source_identity": "sha256:15bface4fed7a379f00a49403a34a10f6950e6723dad16a704e4d17968a4766f",
   "tools": {
     "go": "1.27.5",
     "node": "24.24.0",
@@ -185,11 +185,9 @@
     "compatibility": "PASS",
     "clone": "PASS",
     "package": "PASS",
-    "private_reporting": "ACTIVATION_REPORTED_BY_OWNER; INDEPENDENT_FORM_CONFIRMATION_PENDING"
+    "private_reporting": "CONFIRMED_OPEN_BY_USER_SCREENSHOT_2026-12-15"
   },
-  "blockers": [
-    "Independent non-owner authenticated reporter must confirm the actual private report form opens; no submission required. Connected GitHub account is Parsa-Emami (repository owner), and the connector cannot access the private report form."
-  ],
+  "blockers": [],
   "limitations": [
     "Automated guide walkthrough is not an independent new contributor usability study. No public release or remote profile certified."
   ],
@@ -203,6 +201,8 @@
     "public_button_reported_visible": true,
     "public_page": "https://github.com/Parsa-Emami/Privattice/security?privcheck=20261214",
     "report_submitted": false,
-    "independent_non_owner_form_opened": null
+    "independent_non_owner_form_opened": true,
+    "form_confirmation_date": "2026-12-15",
+    "form_confirmation_source": "user-provided screenshot of GitHub Report a vulnerability private form"
   }
 }

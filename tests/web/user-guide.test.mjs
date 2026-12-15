@@ -13,5 +13,5 @@ test('C34 public guide local links, fixture hashes and pinned prerequisites stay
  for(const match of guide.matchAll(/npm run ([\w:-]+)/g))assert.ok(pkg.scripts[match[1]],'Unknown documented command '+match[1]);
  const manifest=JSON.parse(await readFile(resolve(root,'tests/fixtures/privattice/C34/manifest.json'),'utf8'));assert.equal(manifest.provenance.license,'Apache-2.0');assert.equal(manifest.provenance.contains_real_customer_data,false);assert.equal(manifest.fixtures.length,9);
  for(const f of manifest.fixtures){assert.equal(f.license,'Apache-2.0');const b=await readFile(resolve(root,f.path));assert.equal('sha256:'+createHash('sha256').update(b).digest('hex'),f.sha256);}
- const security=await readFile(resolve(root,'SECURITY.md'),'utf8');assert.ok(security.includes('could not confirm'));assert.ok(security.includes('release blocker'));assert.ok(security.includes('/security/advisories/new'));assert.ok(!security.includes('@example.com'));
+ const security=await readFile(resolve(root,'SECURITY.md'),'utf8');assert.ok(security.includes('Report a vulnerability'));assert.ok(security.includes('/security/advisories/new'));assert.ok(!security.includes('@example.com'));
 });
