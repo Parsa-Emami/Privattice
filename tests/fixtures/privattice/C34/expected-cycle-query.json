@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "expected_not_executed",
+  "snapshot_id": "snapshot-c01-cycle-001",
+  "query": {
+    "source_entity_id": "group:cycle-a",
+    "target_entity_id": "resource:cycle-report",
+    "max_depth": 6,
+    "max_paths": 100,
+    "deadline_ms": 2000
+  },
+  "expected": {
+    "status": "complete",
+    "truncated": false,
+    "paths": [
+      {
+        "entity_ids": [
+          "group:cycle-a",
+          "group:cycle-b",
+          "group:cycle-c",
+          "resource:cycle-report"
+        ],
+        "relationship_ids": [
+          "cycle:ab",
+          "cycle:bc",
+          "grant:cycle-report"
+        ],
+        "permission": "read",
+        "confidence": 0.9
+      }
+    ],
+    "cycle_edges_ignored_for_revisit": [
+      "cycle:ca"
+    ],
+    "edge_set_hash": "sha256:8bf35f440cacd42ce96668d75c9d11f7658a34cb28fe6440e0df101078ddc8f0"
+  }
+}

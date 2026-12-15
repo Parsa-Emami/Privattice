@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "d8c14554200954a43ada58e132c81ff164d0c2b5",
-  "readiness": "LOCAL_UX_COMPATIBILITY_VERIFIED_C33_SCOPE",
+  "reviewed_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
+  "readiness": "C34_PRIVATE_REPORTING_CONFIRMED_PENDING_CI",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -43,10 +43,10 @@
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
   "next_task": "C34",
-  "next_command": "npm run plan -- show C34",
+  "next_command": "Verify C34 PR CI on updated source_identity, then mark C34 verified and merge",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C34+ and C39/C40 publication pending",
-    "Unsupported remote/public/multi-user/active-token replay-resistant profiles blocked"
+    "C35 dependency and production trust/CI pending",
+    "C39/C40 publication pending"
   ]
 }

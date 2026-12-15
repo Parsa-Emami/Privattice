@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "LOCAL_UX_COMPATIBILITY_VERIFIED_C33_SCOPE",
+  "readiness": "C34_PRIVATE_REPORTING_CONFIRMED_PENDING_CI",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -303,10 +303,12 @@
     },
     {
       "id": "C34",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "in_progress",
+      "evidence": [
+        "docs/evidence/C34.json"
+      ],
+      "source_identity": "sha256:15bface4fed7a379f00a49403a34a10f6950e6723dad16a704e4d17968a4766f",
+      "notes": "Private vulnerability reporting form confirmed open via user screenshot on 2026-12-15 (no test report submitted). Updated docs/SECURITY.md/tests; pending GitHub CI re-verification on new source_identity before marking verified."
     },
     {
       "id": "C35",
