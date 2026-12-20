@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-15",
-  "base_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
-  "scope": "C34 private reporting form confirmed open; docs/tests updated; pending PR CI on new source_identity",
+  "date": "2026-12-20",
+  "base_commit": "1bd010953deb42215dd31cfa0e462f25214fd87b",
+  "scope": "Verified C34 public installation, local-private guide and OSS support on exact source. Real keyboard/browser guide workflow, synthetic negative cases, restart, C33 compatibility, active private vulnerability reporting confirmed, and five exact-head workflows.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -56,16 +56,23 @@
     "npm run test:package"
   ],
   "validation_results": "docs/evidence/C34.json",
-  "final_source_identity": "sha256:15bface4fed7a379f00a49403a34a10f6950e6723dad16a704e4d17968a4766f",
+  "final_source_identity": "sha256:7afd52cd5520e8c7e0f926683f5d8805e9b7aabde9ed039f5f1ac644add17697",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C34",
-  "next_command": "Verify C34 PR CI on updated source_identity, then mark C34 verified and merge",
-  "continuation": "Private reporting form confirmed open on 2026-12-15; verify exact source and dependency CI on this PR before marking C34 verified and merging. C35 independent real signer trust remains required.",
-  "blockers": [],
+  "next_task": "C35",
+  "next_command": "npm run plan -- show C35",
+  "continuation": "C34 verified technical CI and enabled private reporting; proceed with C35 only after C34 is merged. Reuse the existing C35 PR after checking its branch and production signer trust; no publication authorized by C34.",
+  "blockers": [
+    "C35 production signing identity/trust and actual signed distribution acceptance pending",
+    "C36–C40 acceptance and authorized publication pending"
+  ],
   "changed_paths": [
+    "README.md",
+    "SECURITY.md",
+    "docs/release/USER_GUIDE.md",
     "plans/progress.json",
     "plans/project-state.json",
+    "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
     "docs/evidence/C34.json"
   ]
