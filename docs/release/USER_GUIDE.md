@@ -1,6 +1,6 @@
 # Privattice user guide — local-first preview
 
-Privattice explains potential access paths from an imported inventory, ranks returned paths heuristically, and simulates relationship removal without changing the source. It is **not an authorization enforcement point**. The durable inventory is authoritative; the graph is derived. This guide describes the implemented local candidate, not a published v1, security certification, or broad platform support claim. Consult [actual acceptance evidence](../evidence/C30.json), [resource measurement](../evidence/C28.json), [network acceptance](../evidence/C32.json), and [release gates](../../plans/release-gates.json). C34 acceptance remains pending until recorded.
+Privattice explains potential access paths from an imported inventory, ranks returned paths heuristically, and simulates relationship removal without changing the source. It is **not an authorization enforcement point**. The durable inventory is authoritative; the graph is derived. This guide describes the implemented local candidate, not a published v1, security certification, or broad platform support claim. Consult [actual acceptance evidence](../evidence/C30.json), [resource measurement](../evidence/C28.json), [network acceptance](../evidence/C32.json), and [release gates](../../plans/release-gates.json). See [C34 acceptance evidence](../evidence/C34.json) and the [official phase status](../../plans/progress.json).
 
 ## 1. Install from source
 

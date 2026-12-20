@@ -4,7 +4,7 @@
 
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Local-first inventory access-path analysis preview.** The implemented Linux amd64 runtime supports durable inventory, graph/provenance, bounded path queries, heuristic ranking, simulation, private and redacted reports, restart, and local owner authentication. C30 clean-clone, C32 local network, and C33 accessibility/compatibility evidence are recorded; C34 and published OSS v1 acceptance remain pending.
+Open-source local-first web application under [Apache-2.0](LICENSE). **Local-first inventory access-path analysis preview.** The implemented Linux amd64 runtime supports durable inventory, graph/provenance, bounded path queries, heuristic ranking, simulation, private and redacted reports, restart, and local owner authentication. C30 clean-clone, C32 local network, and C33 accessibility/compatibility evidence are recorded; see the [C34 public guide and reporting evidence](docs/evidence/C34.json) and [official phase status](plans/progress.json). Published OSS v1 remains a separate gate.
 
 ## Clone and run the local workspace
 
@@ -30,7 +30,6 @@ Import synthetic access snapshot -> bounded path query -> inspect provenance -> 
 ```sh
 npm run plan -- status
 npm run plan -- next
-npm run plan -- show C34
 npm run check
 ```
 
