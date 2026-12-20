@@ -1,10 +1,10 @@
 # Privattice: clone to run
 
-## Prerequisites
+Follow the [user guide](../release/USER_GUIDE.md) for the complete keyboard reference workflow, private owner setup and recovery. The current supported evidence is Linux amd64 with Chromium; other platforms require separate acceptance.
 
-Install Git, Node.js 24.24.0 (npm 11.21.3 bundled) and Go 1.27.5. Exact versions are pinned in .nvmrc, .go-version and go.mod. Install the Go compiler from the official source; setup does not install global tools or change the system environment.
+## Prerequisites and build
 
-## Run the local web and engine workspace
+Install Git, Node.js 24.24.0 (npm 11.21.3), Go 1.27.5 and verify the official artifacts using [toolchain-lock.json](toolchain-lock.json) and [source-build instructions](RESOURCE_LOCK.md). Setup never installs a global compiler or edits shell profiles. Build requires locked dependency artifacts (normally Internet access); installed local runtime requires no paid/cloud account, domain or external provider.
 
 ```sh
 git clone https://github.com/Parsa-Emami/Privattice.git
@@ -14,30 +14,22 @@ npm run doctor
 npm start
 ```
 
-Open http://127.0.0.1:4303. npm run setup installs the exact npm lockfile with lifecycle scripts disabled, builds/type-checks the web workspace, and compiles the pinned Go engine using the standard library only. npm start supervises both processes; no second terminal is required. Ctrl+C stops the web listener and engine together.
+Open http://127.0.0.1:4303. Demo is synthetic-only. npm start supervises both the React proxy and Go engine. Ctrl+C stops both. Default ports 4303/4304; for conflicts use `npm start -- --port 4313 --engine-port 4314`. Setup installs exact npm dependencies without lifecycle scripts, builds/type-checks the UI and compiles the standard-library Go engine. `npm run setup -- --check` verifies prerequisites without building; `--skip-install` uses installed exact dependencies.
 
-Ports default to web 4303 and engine 4304. To use different ports:
+For local-private, follow [owner setup](../security/LOCAL_PRIVATE_OWNER.md) using a new dedicated root and separate owner-only policy. Never expose either port or store private data under served assets. [Network boundary](../../infra/deployment.md). For the complete extracted candidate use [ARTIFACTS.md](../release/ARTIFACTS.md).
 
-```sh
-npm start -- --port 4313 --engine-port 4314
-```
+## Runtime capabilities
 
-npm run setup -- --check checks prerequisites and planned steps without building. npm run setup -- --skip-install reuses installed npm dependencies but still rebuilds web and engine. npm run doctor reports the actual toolchain, build outputs and project readiness.
+Typed health/meta, explicit validation and durable import, inventory history, graph projection/rebuild, path and provenance, risk ranking, diff/precedence, non-destructive simulation, raw/redacted export, offline retention and readiness diagnostics are implemented. The graph never becomes authoritative. Browser reads and writes only through fixed same-origin routes; private API operations are tenant-scoped.
 
-## What is implemented
+- `GET /healthz`: web liveness.
+- `GET /readyz`: web plus configured engine/storage/identity readiness.
+- `GET /api/diagnostics`: bounded enum-only operational events and readiness.
+- `GET /api/engine/v1/meta`: typed engine metadata.
+- `POST /api/engine/v1/contracts/validate` and `/api/engine/v1/snapshots`: strict validation and separate durable save.
+- Graph/inventory/export routes use exact saved source receipts, not arbitrary paths or upstreams; unimplemented routes return 404.
 
-The responsive React workspace, roadmap browser, bounded JSON preview, Go engine, same-origin health/meta, strict v1 validation, and explicit local snapshot commit are available. The Go engine exposes health, contract-validation and snapshot-storage capabilities (storageReady: true; domainReady: false). The browser sends data only after explicit validation or save. Durable snapshot storage does not build a graph, query paths, simulate changes or produce security findings.
-
-Health endpoints:
-
-- GET /healthz: web liveness only.
-- GET /readyz: web assets plus supervised engine readiness.
-- GET /api/engine/v1/health and GET /api/engine/v1/meta: same-origin, typed Go health responses.
-- POST /api/engine/v1/contracts/validate: allowlisted JSON-only proxy to the Go v1 inventory-snapshot validator.
-- POST /api/engine/v1/snapshots: allowlisted JSON-only proxy to the durable local snapshot commit adapter.
-- Other unimplemented domain endpoints return 404; there is no placeholder success route.
-
-The engine is loopback-only. The browser cannot choose its upstream, bind address, data directory or arbitrary engine route. Both write routes are POST-only, JSON-only and capped at 16 MiB. The file store is Linux-only, uses a process lock, a four-operation queue, five concurrent POST slots, a 64-level JSON depth limit, 256 MiB total snapshot limit, atomic manifest publication and checksum-verified recovery. No database schema, migration, .env, Dockerfile or external provider is introduced.
+See [user guide](../release/USER_GUIDE.md#4-limits-and-interpretation) for limits. C28 measured the engine/proxy under 2 CPU / 2 GiB with at least 10 GiB free disk, not whole browser or worst-case topology. C30 clean clone reopened the same durable root after restart; independent backup restoration is not certified. C32 local network acceptance does not authorize remote TLS/public deployment.
 
 ## Verification
 
@@ -50,18 +42,10 @@ go mod verify
 go test ./...
 npm run build
 npm test
-npx --no-install playwright install chromium
+npx --no-install playwright install --with-deps chromium
 npm run test:browser
 npm run test:clone
 npm run doctor
 ```
 
-The supported product profile and full clone-to-value workflow remain gated by C30/C33 evidence. Hardware targets (2 vCPU, 2048 MiB RAM, 10 GiB free disk) are planning targets and remain unmeasured until C28. Other host platforms require their own actual acceptance evidence.
-
-## Full-product contract
-
-C30 proves the complete reference workflow, negative cases, restart and restore on a clean supported host. C40 proves the full published OSS v1. C03 is the runtime foundation; C04 adds typed validation; C05 adds durable local snapshot commits. Graph analysis and full product readiness remain gated by later phases. No paid account, cloud service, public domain, sibling clone, customer pilot count or app-store launch is required.
-
-## C32 network boundary
-
-No public domain is needed for the local runtime. Keep both listeners on numeric loopback and private storage/policy outside the web root. See [deployment boundary](../../infra/deployment.md); optional remote TLS ingress remains unsupported and unverified.
+On a full-history checkout, run `npm run test:compatibility` for the pinned previous implementation to current upgrade test. Run `npm run package:full` and `npm run test:package` for the candidate package. Review [C30 evidence](../evidence/C30.json), [C32 evidence](../evidence/C32.json) and [release gates](../../plans/release-gates.json). C34 acceptance and C40 publication remain distinct; no official release status is inferred from a successful setup.

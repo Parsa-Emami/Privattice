@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-13",
-  "base_commit": "d8c14554200954a43ada58e132c81ff164d0c2b5",
-  "scope": "Actual local-private keyboard reference workflows at 360/1440 CSS px, invalid/empty/interrupted/unavailable states; actual previous verified implementation build, durable data and v1 report compatibility; synthetic signed evidence tamper/replay rejection.",
+  "date": "2026-12-20",
+  "base_commit": "1bd010953deb42215dd31cfa0e462f25214fd87b",
+  "scope": "Verified C34 public installation, local-private guide and OSS support on exact source. Real keyboard/browser guide workflow, synthetic negative cases, restart, C33 compatibility, active private vulnerability reporting confirmed, and five exact-head workflows.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -50,28 +50,30 @@
     "C28 constrained benchmark",
     "npm test",
     "npm run test:browser",
-    "node scripts/verify-compatible-update.mjs \"$RUNNER_TEMP/compatibility-evidence.json\"",
+    "C33 compatibility",
     "npm run test:clone",
     "npm run package:full",
     "npm run test:package"
   ],
-  "validation_results": "docs/evidence/C33.json",
-  "final_source_identity": "sha256:a81c7abd919e678c7681bdb23e33d505cb3ba3d2be0d1549b77599b05408903f",
+  "validation_results": "docs/evidence/C34.json",
+  "final_source_identity": "sha256:7afd52cd5520e8c7e0f926683f5d8805e9b7aabde9ed039f5f1ac644add17697",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C34",
-  "next_command": "npm run plan -- show C34",
-  "continuation": "C33 corrected source passed. Metadata CI/merge and C34 guide acceptance pending.",
+  "next_task": "C35",
+  "next_command": "npm run plan -- show C35",
+  "continuation": "C34 verified technical CI and enabled private reporting; proceed with C35 only after C34 is merged. Reuse the existing C35 PR after checking its branch and production signer trust; no publication authorized by C34.",
   "blockers": [
-    "C34+ and C39/C40 publication pending",
-    "Unsupported remote/public/multi-user/active-token replay-resistant profiles blocked"
+    "C35 production signing identity/trust and actual signed distribution acceptance pending",
+    "C36–C40 acceptance and authorized publication pending"
   ],
   "changed_paths": [
+    "README.md",
+    "SECURITY.md",
+    "docs/release/USER_GUIDE.md",
     "plans/progress.json",
     "plans/project-state.json",
     "plans/requirements.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C33.json",
-    "docs/evidence/ux.json"
+    "docs/evidence/C34.json"
   ]
 }

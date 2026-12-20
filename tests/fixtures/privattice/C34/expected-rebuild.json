@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "expected_not_executed",
+  "snapshot_id": "snapshot-c01-demo-001",
+  "action": {
+    "type": "rebuild_projection_from_inventory"
+  },
+  "expected": {
+    "status": "complete",
+    "rebuilt_from_snapshot_id": "snapshot-c01-demo-001",
+    "source_inventory_authoritative": true,
+    "edge_set_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d",
+    "matches_imported_projection": true,
+    "source_snapshot_digest": "sha256:c49f08a8af0aecd5906edf5833fa26e059dbd82fed700cdda87bd4e9a1981595",
+    "restart_restore": "required_at_C30_not_executed_in_C01"
+  }
+}

@@ -4,7 +4,7 @@
 
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation plus a supervised loopback Go engine with strict v1 snapshot validation and C05 Linux-only local durable snapshot commits. Graph analysis, path queries, simulation and remediation remain pending.**
+Open-source local-first web application under [Apache-2.0](LICENSE). **Local-first inventory access-path analysis preview.** The implemented Linux amd64 runtime supports durable inventory, graph/provenance, bounded path queries, heuristic ranking, simulation, private and redacted reports, restart, and local owner authentication. C30 clean-clone, C32 local network, and C33 accessibility/compatibility evidence are recorded; see the [C34 public guide and reporting evidence](docs/evidence/C34.json) and [official phase status](plans/progress.json). Published OSS v1 remains a separate gate.
 
 ## Clone and run the local workspace
 
@@ -17,20 +17,19 @@ npm run setup
 npm start
 ```
 
-Open http://127.0.0.1:4303. Setup builds the React workspace and the standard-library-only Go engine. Start supervises both processes and shuts them down together; no second terminal is required. The browser reads typed health/meta through a same-origin API. It can validate a selected snapshot and explicitly save it to the local Linux file store through a separate same-origin POST. The store uses immutable content-addressed bytes, an atomic manifest and stable tenant-scoped operation IDs. No graph projection is created; path analysis, simulation and remediation remain pending and domainReady remains false. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
+Open http://127.0.0.1:4303. Setup builds the React workspace and the standard-library-only Go engine. Start supervises both processes and shuts them down together; no second terminal is required. The default startup is synthetic-only demo; for real inventory use the explicitly configured local-private profile. Start with the [user guide](docs/release/USER_GUIDE.md), including a licensed synthetic walkthrough, owner setup, keyboard/table interaction, limits, privacy, and recovery. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
 
 ## Full product endpoint
 
 Import synthetic access snapshot -> bounded path query -> inspect provenance -> simulate removing edge -> rebuild graph -> verify identical source hash.
 
-[C30](plans/commits/C30.md) proves the first locally usable supported product from a clean clone, including restart/restore. [C40](plans/commits/C40.md) proves complete published OSS v1. These are future evidence gates, not current engine capability claims. [Runtime resources](ops/runtime-requirements.json).
+[C30 observed clean-clone evidence](docs/evidence/C30.json) records the local workflow and restart. [C28 measurements](docs/evidence/C28.json) cover the constrained engine/proxy. [C40](plans/commits/C40.md) remains the published OSS v1 gate; no published v1 or remote deployment is claimed. [Runtime resources](ops/runtime-requirements.json).
 
 ## Implement the next commit
 
 ```sh
 npm run plan -- status
 npm run plan -- next
-npm run plan -- show C05
 npm run check
 ```
 
