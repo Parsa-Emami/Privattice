@@ -312,10 +312,12 @@
     },
     {
       "id": "C35",
-      "status": "planned",
-      "evidence": [],
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C35.json"
+      ],
       "source_identity": null,
-      "notes": ""
+      "notes": "C34 verified. Previous technical C35 evidence is historical; refreshed committed-source candidate and production signer trust, owner signature, and independent verification are pending."
     },
     {
       "id": "C36",

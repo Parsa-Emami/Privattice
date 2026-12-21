@@ -44,10 +44,10 @@
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild, potential path queries, read-only simulation and source-bound exports; unsupported remote and multi-user profiles remain blocked.",
   "next_task": "C35",
-  "next_command": "npm run plan -- show C35",
+  "next_command": "Inspect exact-source runtime CI and independently verify package evidence before preparing the offline owner signature.",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C35 production signing identity/trust and actual signed distribution acceptance pending",
+    "C35 exact-source candidate and independently verified owner signature pending",
     "C36–C40 acceptance and authorized publication pending"
   ]
 }

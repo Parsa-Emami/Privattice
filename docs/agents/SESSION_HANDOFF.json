@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-20",
-  "base_commit": "1bd010953deb42215dd31cfa0e462f25214fd87b",
-  "scope": "Verified C34 public installation, local-private guide and OSS support on exact source. Real keyboard/browser guide workflow, synthetic negative cases, restart, C33 compatibility, active private vulnerability reporting confirmed, and five exact-head workflows.",
+  "date": "2026-12-21",
+  "base_commit": "e4914bb0f7b6638a108f21a45e581e1acfd8d59b",
+  "scope": "C35 branch synchronization, exact-source unsigned candidate preparation and owner handoff.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -36,44 +36,29 @@
     "C30"
   ],
   "commands": [
-    "npm ci --ignore-scripts",
     "npm run validate:plan",
-    "npm run verify:reference",
-    "npm run verify:c03-fixtures",
-    "python3 scripts/source_identity.py",
-    "npm run setup -- --skip-install",
-    "npm run doctor",
-    "npm run test:engine",
-    "npm run test:engine:ci",
-    "C26 benchmark",
-    "npm run build",
-    "C28 constrained benchmark",
-    "npm test",
-    "npm run test:browser",
-    "C33 compatibility",
-    "npm run test:clone",
-    "npm run package:full",
-    "npm run test:package"
+    "npm run plan -- next",
+    "node --test tests/web/release-signing-preparation.test.mjs tests/web/release-verification.test.mjs"
   ],
-  "validation_results": "docs/evidence/C34.json",
-  "final_source_identity": "sha256:7afd52cd5520e8c7e0f926683f5d8805e9b7aabde9ed039f5f1ac644add17697",
+  "validation_results": "Fresh CI and artifact verification are required for this candidate. Prior technical results remain historical in docs/evidence/C35.json.",
+  "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C35",
-  "next_command": "npm run plan -- show C35",
-  "continuation": "C34 verified technical CI and enabled private reporting; proceed with C35 only after C34 is merged. Reuse the existing C35 PR after checking its branch and production signer trust; no publication authorized by C34.",
+  "next_command": "Inspect exact-source runtime CI and independently verify package evidence before preparing the offline owner signature.",
+  "continuation": "Retain verified C34. Do not create or export owner keys in CI. Do not merge C35, authorize a signature on stale artifacts, publish, or mark acceptance until independent owner trust is proved.",
   "blockers": [
-    "C35 production signing identity/trust and actual signed distribution acceptance pending",
+    "C35 exact-source candidate and independently verified owner signature pending",
     "C36–C40 acceptance and authorized publication pending"
   ],
   "changed_paths": [
-    "README.md",
-    "SECURITY.md",
-    "docs/release/USER_GUIDE.md",
-    "plans/progress.json",
-    "plans/project-state.json",
-    "plans/requirements.json",
+    ".github/workflows/runtime.yml",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C34.json"
-  ]
+    "docs/evidence/C35.json",
+    "docs/release/ARTIFACTS.md",
+    "docs/release/OWNER_ACCEPTANCE.md",
+    "plans/progress.json",
+    "plans/project-state.json"
+  ],
+  "synced_main_commit": "c05f243dbe1dc971ecff65061dd2b3a614700c50"
 }
