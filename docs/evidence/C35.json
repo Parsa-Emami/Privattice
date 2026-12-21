@@ -275,11 +275,6 @@
       "authorization_decision": false
     }
   },
-  "blockers": [
-    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
-    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
-    "C36 entry requires verified C35; independent onboarding has not been performed."
-  ],
   "limitations": [
     "No actual production signing identity or public release certified.",
     "Existing automated clean clone is not a separate guide-only C36 onboarding observation.",
@@ -288,15 +283,27 @@
   "protected_paths_changed": [],
   "core_ready": false,
   "owner_preparation_candidate": {
-    "status": "technical_test_passed_on_previous_head_fresh_ci_required",
+    "status": "pending_exact_source_ci_and_owner_signature",
     "runbook": "docs/release/OWNER_ACCEPTANCE.md",
     "script": "scripts/prepare-release-signing.mjs",
     "test": "tests/web/release-signing-preparation.test.mjs",
     "production_signer_confirmed": false,
-    "private_reporting_confirmed": false,
+    "private_reporting_confirmed": true,
     "prior_candidate_artifact": 16733479196,
     "prior_candidate_signing_authorized": false,
     "private_reporting_activation_reported": true,
-    "independent_form_confirmation_pending": true
-  }
+    "independent_form_confirmation_pending": false,
+    "verified_dependency_commit": "c05f243dbe1dc971ecff65061dd2b3a614700c50",
+    "verification_dependency": "docs/evidence/C34.json",
+    "previous_candidate_artifacts_do_not_authorize_signing": true
+  },
+  "historical_blockers": [
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
+    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
+    "C36 entry requires verified C35; independent onboarding has not been performed."
+  ],
+  "blockers": [
+    "Fresh, exact-source CI and a hash-checked unsigned candidate are required after syncing C35 with verified C34.",
+    "The owner must sign the reviewed candidate offline and an independent reviewer must verify it against separately authenticated trust. Ephemeral CI signing does not satisfy this gate."
+  ]
 }

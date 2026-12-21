@@ -1,6 +1,6 @@
 # C34/C35 maintainer acceptance runbook
 
-This runbook enables actual owner-side checks. It is not an acceptance receipt. Until the observations below exist, C34/C35 remain blocked, even if every CI workflow passes.
+This runbook enables actual owner-side checks. It is not an acceptance receipt. C34 was independently verified and merged in PR #48. The reporting checks below are retained for revalidation. C35 remains blocked until the owner signature and independent verification exist, even if every CI workflow passes.
 
 ## C34: confirm a private disclosure route
 
@@ -25,7 +25,7 @@ openssl pkey -pubin -in "$HOME/privattice-release-trust/public.pem" -outform DER
 
 Use a fresh directory and never overwrite an existing production key. Record and authenticate the public SPKI fingerprint independently with the maintainer/reviewer; possession of a self-generated key alone does not establish project trust. Keep an encrypted recovery copy under owner control. For established trust use your existing key rather than generating another.
 
-2. Build and test the actual candidate using [ARTIFACTS.md](ARTIFACTS.md). Obtain its exact Git commit and tree and independently authorize the candidate channel and prior revision floor. Outside the package, create an independent trust JSON with exactly these keys: public_key (absolute public PEM path), key_sha256 (64 lowercase hexadecimal characters), channel (candidate), source_commit (40 lowercase hexadecimal characters), source_tree (40 lowercase hexadecimal characters), last_accepted_revision (nonnegative safe integer; zero only for initial release). Do not derive trust from the untrusted archive. A candidate must be strictly newer than the accepted floor.
+2. Build and test the actual candidate using [ARTIFACTS.md](ARTIFACTS.md), or download the `signing-candidate-<commit>` artifact from the successful runtime-engine run for the exact reviewed C35 head. Do not sign a historical artifact, an archive from a different head, or CI test-signature evidence. Independently obtain its exact Git commit/tree and authorize the candidate channel and prior revision floor. Outside the package, create an independent trust JSON with exactly these keys: public_key (absolute public PEM path), key_sha256 (64 lowercase hexadecimal characters), channel (candidate), source_commit (40 lowercase hexadecimal characters), source_tree (40 lowercase hexadecimal characters), last_accepted_revision (nonnegative safe integer; zero only for initial release). Do not derive trust from the untrusted archive. A candidate must be strictly newer than the accepted floor.
 
 3. On a trusted build/review machine, prepare canonical manifest bytes **without a private key**. Choose a new output path; example revision 1 only if the floor is zero:
 
@@ -57,4 +57,4 @@ Record the sanitized verification result (public fingerprint, channel, revision,
 
 ## Merge order
 
-Confirm C34 and C35 external evidence, then refresh exact-source acceptance and dependency status for C34 → C35 → C36 → C37 → C38. Require all CI jobs and actual evidence, merge in that order, recheck main after each merge. Never substitute test-only signing, an unconfirmed reporting URL, a generated receipt, or green CI for independent trust. C39/C40 remain separate.
+Keep the verified C34 evidence intact. Close the C35 external acceptance gate before advancing C36 → C37 → C38. Require all CI jobs and actual evidence, merge in that order, recheck main after each merge. Never substitute test-only signing, an unconfirmed reporting URL, a generated receipt, or green CI for independent trust. C39/C40 remain separate.

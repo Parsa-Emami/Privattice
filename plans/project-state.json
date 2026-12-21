@@ -1,7 +1,7 @@
 {
   "project": "Privattice",
-  "reviewed_commit": "ff122dd2f9773a9e9bc21f89c42c4ca144090e41",
-  "readiness": "C34_C35_TECHNICAL_PASS_ACCEPTANCE_BLOCKED",
+  "reviewed_commit": "1bd010953deb42215dd31cfa0e462f25214fd87b",
+  "readiness": "C34_PUBLIC_GUIDE_AND_PRIVATE_REPORTING_VERIFIED",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
@@ -40,17 +40,14 @@
     "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime",
     "C32 VERIFIED: actual local-private network/cache boundaries and restart acceptance.",
     "C33 VERIFIED: full keyboard reference workflow at both viewports, prior implementation durable data and byte-identical report compatibility.",
-    "C34 technical public guide and local-private walkthrough PASS; maintainer-reported private reporting activation; independent confirmation pending.",
-    "C35 technical candidate verification: independent ephemeral Ed25519 test trust, signed artifacts, upgrade and binary-only rollback preserve latest inventory; production trust not confirmed."
+    "C34 VERIFIED: public source installation, local-private keyboard guide, synthetic negative cases, licensing/privacy/recovery/support documentation and enabled private vulnerability reporting."
   ],
-  "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild and potential path queries; simulation and remediation remain unimplemented.",
-  "next_task": "C34",
-  "next_command": "Obtain independent non-owner private form confirmation in PR #48, then independently authorize the refreshed exact-source signed candidate in PR #49.",
+  "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild, potential path queries, read-only simulation and source-bound exports; unsupported remote and multi-user profiles remain blocked.",
+  "next_task": "C35",
+  "next_command": "Inspect exact-source runtime CI and independently verify package evidence before preparing the offline owner signature.",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
-    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
-    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
-    "C36 entry requires verified C35; independent onboarding has not been performed.",
-    "C39/C40 publication pending"
+    "C35 exact-source candidate and independently verified owner signature pending",
+    "C36–C40 acceptance and authorized publication pending"
   ]
 }

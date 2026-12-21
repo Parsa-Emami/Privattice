@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "project": "Privattice",
-  "date": "2026-12-14",
+  "date": "2026-12-20",
   "commit_id": "C34",
-  "status": "blocked",
-  "passed": false,
+  "status": "verified",
+  "passed": true,
   "planning_template": false,
-  "scope": "Technical documentation and local-private workflow acceptance passed; activation reported by maintainer; independent reporter form verification pending.",
-  "tested_commit": "49abded4e2422e16fc2113b407a94c375e568ab8",
-  "ci_checkout_commit": "ff62a17b235cdfc4a1fa513ed00481ea0fb343cb",
-  "source_tree_sha": "9d161f0bbf244177c38166bb5be62708659d539d",
-  "source_identity": "sha256:c670e00f7a24a630781c02fe5832ce21ab7cd2900c8b81c84b8c88303c027c3c",
+  "scope": "Verified C34 public installation, local-private guide and OSS support on exact source. Real keyboard/browser guide workflow, synthetic negative cases, restart, C33 compatibility, active private vulnerability reporting confirmed, and five exact-head workflows.",
+  "tested_commit": "1bd010953deb42215dd31cfa0e462f25214fd87b",
+  "ci_checkout_commit": "7c167a818a53fbc2a07d92ef1902303cd945ece5",
+  "source_tree_sha": "a6cae1ea890c0cb34fa5ff2154895f26f3043936",
+  "source_identity": "sha256:7afd52cd5520e8c7e0f926683f5d8805e9b7aabde9ed039f5f1ac644add17697",
   "tools": {
     "go": "1.27.5",
     "node": "24.24.0",
     "npm": "11.21.3",
     "platform": "Linux amd64 GitHub runner",
-    "browser": "locked Chromium"
+    "browser": "locked Playwright 1.64.1 Chromium"
   },
   "fixture_provenance": {
     "license": "Apache-2.0",
@@ -64,7 +64,7 @@
       "command": "python3 scripts/source_identity.py",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "PASS"
+      "output": "sha256:7afd52cd5520e8c7e0f926683f5d8805e9b7aabde9ed039f5f1ac644add17697"
     },
     {
       "command": "npm run setup -- --skip-install",
@@ -112,13 +112,13 @@
       "command": "npm test",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "73/73 including C34 doc links/fixture hashes/pins"
+      "output": "73 tests, 73 passed, 0 failed"
     },
     {
       "command": "npm run test:browser",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "15/15 including C34 guide keyboard walkthrough and failures at 360px"
+      "output": "15 passed; C34 360px keyboard guide workflow and failures; elapsed 12.9s"
     },
     {
       "command": "C33 compatibility",
@@ -130,68 +130,172 @@
       "command": "npm run test:clone",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "PASS"
+      "output": "PASS, actual clean clone and private core workflow with restart"
     },
     {
       "command": "npm run package:full",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "PASS"
+      "output": "PASS; two reproducible complete archives; 102 runtime files"
     },
     {
       "command": "npm run test:package",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "output": "PASS"
+      "output": "PASS; extracted runtime, restart, idempotent replay and tamper rejection"
     }
   ],
   "ci_runs": [
     {
-      "name": "contracts",
-      "run_id": 49232064969,
+      "name": "plan-consistency",
+      "run_id": 50588574301,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49232064969"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/50588574301"
     },
     {
-      "name": "plan-consistency",
-      "run_id": 49232065069,
+      "name": "contracts",
+      "run_id": 50588574384,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49232065069"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/50588574384"
     },
     {
       "name": "resource-lock",
-      "run_id": 49232065017,
+      "run_id": 50588574292,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49232065017"
-    },
-    {
-      "name": "web-foundation",
-      "run_id": 49232065035,
-      "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49232065035"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/50588574292"
     },
     {
       "name": "runtime-engine",
-      "run_id": 49232065019,
+      "run_id": 50588574326,
       "conclusion": "success",
-      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/49232065019"
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/50588574326"
+    },
+    {
+      "name": "web-foundation",
+      "run_id": 50588574333,
+      "conclusion": "success",
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/50588574333"
     }
   ],
   "results": {
-    "technical_ci": "5/5 PASS",
+    "technical_ci": "5/5 PASS on 1bd010953deb42215dd31cfa0e462f25214fd87b",
     "node": "73/73",
-    "browser": "15/15 including actual owner CLI, guide keyboard at 360px, inert sentinel, negative cases",
+    "browser": "15/15; C34 actual owner CLI and keyboard/table guide walkthrough at 360px, inert sentinel, explicit failures and real restart",
     "race": "PASS",
-    "compatibility": "PASS",
-    "clone": "PASS",
-    "package": "PASS",
-    "private_reporting": "ACTIVATION_REPORTED_BY_OWNER; INDEPENDENT_FORM_CONFIRMATION_PENDING"
+    "compatibility": {
+      "schema_version": 1,
+      "passed": true,
+      "scope": "previous verified implementation to current local-private runtime",
+      "published_version": false,
+      "previous_commit": "0b2fe13878b453f22b8450f2908ee03746ab494a",
+      "previous_tree": "9282a3b909ce0018bcbe35a882b3883418095fd5",
+      "current_checkout": "7c167a818a53fbc2a07d92ef1902303cd945ece5",
+      "current_tree": "a6cae1ea890c0cb34fa5ff2154895f26f3043936",
+      "fixture_hashes": {
+        "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+        "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+        "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+        "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+        "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+        "expected-simulation": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+        "expected-rebuild": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+        "expected-cycle-query": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+        "expected-branching-query": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea"
+      },
+      "previous_report_sha256": "sha256:0eb335a341df7e10584643600560c844b83ca9877501665e05bd99bc038a6a9e",
+      "old_revision": 1,
+      "new_revision": 2,
+      "previous_store_reopened": true,
+      "export_byte_equal": true,
+      "stale_replay_no_mutation": true,
+      "restart": true,
+      "tamper_missing_untrusted_expired_replayed_evidence_rejected": true,
+      "authority_only_in_graph": false
+    },
+    "clone": {
+      "passed": true,
+      "stagedTree": "a6cae1ea890c0cb34fa5ff2154895f26f3043936",
+      "privateCoreWorkflow": {
+        "schema_version": 1,
+        "passed": true,
+        "steps": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06"
+        ],
+        "negative_cases": [
+          "invalid snapshot",
+          "malformed JSON",
+          "foreign tenant",
+          "missing prerequisite",
+          "unavailable provider",
+          "over-budget query",
+          "cycle",
+          "partial path",
+          "rebuild replay"
+        ],
+        "snapshot_sha256": "sha256:2205de3e42a0a4caa984b80538efd99f1ae841cbb29e045e2d6624941df76a83",
+        "edge_set_hash": "sha256:a33e36f6dad16624a62ada7dec0314c1fa8297923f78b16894ca5ab96b13275d",
+        "report_sha256": "sha256:0eb335a341df7e10584643600560c844b83ca9877501665e05bd99bc038a6a9e",
+        "restart_verified": true,
+        "authority_unchanged": true,
+        "fixture_hashes": {
+          "snapshot-positive": "sha256:a0ce39b135e8fbc0f457a15a4c95c6550c55228120f24b4e439b9c7f0bd984ca",
+          "snapshot-invalid": "sha256:da338b207db9ece563f4e9045d45010005c0017f6f40604c83eaaeb9e1720b54",
+          "snapshot-cycle": "sha256:0bc65683c7e22bfd41857349062c4cc8b5b8d83eb0db1a3b5535b3d1c1ffd82e",
+          "snapshot-branching": "sha256:e613a868cfbd71a26c914dba70bff52deb492c730957e036d9d6cb4121a7812f",
+          "expected-analysis": "sha256:a4f5c7c95c48410d5c2a030746fcc5552e160e0a8e00a778479c1a578b703b2e",
+          "expected-simulation": "sha256:64e154c5517b3d928debfbfdca2c4a1c466258b5bf25ad85f3dd549f888bb389",
+          "expected-rebuild": "sha256:a08df78357c64354200e75c99ea73e29f133b91eb194ce6661bcf99a60a425eb",
+          "expected-cycle-query": "sha256:ec94c4a545fe8e5fa13a3c920803acf8b85b9760fe1cdf80afcb77a71a4da244",
+          "expected-branching-query": "sha256:ff997766cbe3601b20688783b44318e8880f7a3f0e9c27c871eafb795f833aea"
+        }
+      },
+      "proof": "real git clone -> npm run setup -> npm start -> same-origin health and snapshot validation -> graceful process-group shutdown",
+      "engineReady": true,
+      "contractValidation": true,
+      "durableSnapshotCommit": true,
+      "idempotentReplay": true,
+      "domainReady": false,
+      "coreReady": false
+    },
+    "package": {
+      "build": {
+        "schema_version": 1,
+        "passed": true,
+        "source_commit": "7c167a818a53fbc2a07d92ef1902303cd945ece5",
+        "source_tree": "a6cae1ea890c0cb34fa5ff2154895f26f3043936",
+        "source_archive_sha256": "0e69ae886da66bc69acb9ff963b6d45afc98a4ada513a07a0379350e8da65159",
+        "runtime_archive_sha256": "84d0202e72e77c1f6046ed0ca1f2f97f408d61c301e50a798d26006acd86a202",
+        "runtime_files": 102,
+        "reproducible_payload": true,
+        "reproducible_archive": true,
+        "scope": "candidate",
+        "published": false
+      },
+      "smoke": {
+        "passed": true,
+        "artifact": "84d0202e72e77c1f6046ed0ca1f2f97f408d61c301e50a798d26006acd86a202",
+        "source_commit": "7c167a818a53fbc2a07d92ef1902303cd945ece5",
+        "installed_runtime": true,
+        "restart": true,
+        "idempotent_replay": true,
+        "manifest_unchanged": true,
+        "tamper_rejected": true,
+        "authority_only_in_graph": false
+      }
+    },
+    "private_reporting": "ENABLED_LIVE_SETTINGS_2026-12-20_AND_NON_OWNER_ATTESTATION_2026-12-15"
   },
-  "blockers": [
-    "Independent non-owner authenticated reporter must confirm the actual private report form opens; no submission required. Connected GitHub account is Parsa-Emami (repository owner), and the connector cannot access the private report form."
-  ],
+  "blockers": [],
   "limitations": [
-    "Automated guide walkthrough is not an independent new contributor usability study. No public release or remote profile certified."
+    "Automated guide walkthrough is not an independent new contributor usability study. No public release, remote profile or penetration-test certification claimed.",
+    "The non-owner confirmation is the existing evidence committed by GitHub-attributed contributor AmirRghp; the commit is not cryptographically signed, and the original screenshot was not independently re-read this session. No report was submitted. A separate formal PR review is not claimed.",
+    "Local clone in this session was blocked by certificate validation; runtime and clean-clone results come from GitHub Actions, not a local rerun.",
+    "Targeted diff secret-pattern screening is not a comprehensive repository secret audit."
   ],
   "protected_paths_changed": [],
   "core_ready": false,
@@ -203,6 +307,23 @@
     "public_button_reported_visible": true,
     "public_page": "https://github.com/Parsa-Emami/Privattice/security?privcheck=20261214",
     "report_submitted": false,
-    "independent_non_owner_form_opened": null
+    "independent_non_owner_form_opened": true,
+    "form_confirmation_date": "2026-12-15",
+    "form_confirmation_source": "user-provided screenshot of GitHub Report a vulnerability private form",
+    "independent_confirmation_commit": "8f36f523e2b9d628fefd28f204bc2a1eabb0f0f0",
+    "independent_confirmation_author": "AmirRghp",
+    "independent_confirmation_author_permission": "write",
+    "independent_confirmation_source": "GitHub commit author and committed owner_report independent_non_owner_form_opened=true; user screenshot referenced by existing record",
+    "independent_confirmation_commit_signature": "unsigned",
+    "settings_checked_date": "2026-12-20",
+    "settings_checked_url": "https://github.com/Parsa-Emami/Privattice/settings/security_analysis",
+    "settings_observed": "Disable private vulnerability reporting button was visible (enabled); no configuration changed",
+    "owner_advisory_form_observed": "Open a draft security advisory; no submission"
+  },
+  "diff_safety_review": {
+    "scope": "C34 PR additions; common private key/GitHub token/AWS access key/Slack token/literal bearer patterns",
+    "matching_patterns": 0,
+    "protected_paths_changed": [],
+    "contains_real_customer_data": false
   }
 }
