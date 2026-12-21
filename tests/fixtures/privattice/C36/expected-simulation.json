@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "status": "expected_not_executed",
+  "snapshot_id": "snapshot-c01-demo-001",
+  "action": {
+    "type": "remove_relationship",
+    "relationship_id": "grant:finance-payroll-read"
+  },
+  "expected": {
+    "status": "complete",
+    "reachable": false,
+    "paths": [],
+    "removed_relationship_ids": [
+      "grant:finance-payroll-read"
+    ],
+    "source_snapshot_unchanged": true,
+    "source_snapshot_digest": "sha256:c49f08a8af0aecd5906edf5833fa26e059dbd82fed700cdda87bd4e9a1981595",
+    "projected_edge_set_hash": "sha256:dd68ba489597954ecb6f5145841aeffb95481dfcc5f5433659b3cb962e34ac5a"
+  }
+}

@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-21",
-  "base_commit": "e4914bb0f7b6638a108f21a45e581e1acfd8d59b",
-  "scope": "C35 branch synchronization, exact-source unsigned candidate preparation and owner handoff.",
+  "base_commit": "7087044cf2769bdb1cdc7445cb55c8f97588319f",
+  "scope": "C36 technical onboarding rehearsal synchronization; full acceptance gated by C35.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -37,28 +37,26 @@
   ],
   "commands": [
     "npm run validate:plan",
-    "npm run plan -- next",
-    "node --test tests/web/release-signing-preparation.test.mjs tests/web/release-verification.test.mjs"
+    "npm run test:clone -- --guide-only --output /tmp/c36-onboarding.json"
   ],
-  "validation_results": "Fresh CI and artifact verification are required for this candidate. Prior technical results remain historical in docs/evidence/C35.json.",
+  "validation_results": "Previous exact-source C36 and C35 records remain historical. Obtain new guide-only evidence on this synchronized candidate.",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C35",
-  "next_command": "Inspect exact-source runtime CI and independently verify package evidence before preparing the offline owner signature.",
-  "continuation": "Retain verified C34. Do not create or export owner keys in CI. Do not merge C35, authorize a signature on stale artifacts, publish, or mark acceptance until independent owner trust is proved.",
+  "next_command": "Finish owner-controlled C35 signature and independent acceptance before recording C36 verified.",
+  "continuation": "Run the C36 guide-only proof as an isolated technical candidate. Do not turn CI, prior evidence or mergeability into formal acceptance.",
   "blockers": [
     "C35 exact-source candidate and independently verified owner signature pending",
-    "C36–C40 acceptance and authorized publication pending"
+    "C36–C40 acceptance and authorized publication pending",
+    "C36 guide-only rehearsal does not satisfy the verified C35 entry gate."
   ],
   "changed_paths": [
-    ".github/workflows/runtime.yml",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C35.json",
-    "docs/release/ARTIFACTS.md",
-    "docs/release/OWNER_ACCEPTANCE.md",
+    "docs/evidence/C36.json",
+    "docs/product/ONBOARDING_RESULTS.md",
     "plans/progress.json",
     "plans/project-state.json"
   ],
-  "synced_main_commit": "c05f243dbe1dc971ecff65061dd2b3a614700c50"
+  "synced_main_commit": "48f75453cf7c86e71875f9f6d7bee0857061ddeb"
 }

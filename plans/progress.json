@@ -321,10 +321,12 @@
     },
     {
       "id": "C36",
-      "status": "planned",
-      "evidence": [],
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C36.json"
+      ],
       "source_identity": null,
-      "notes": ""
+      "notes": "The prior guide-only clean clone passed on its historical tree. Refresh this observation on the C35-integrated tree. Formal C36 acceptance remains blocked by C35; no production or human usability claim."
     },
     {
       "id": "C37",
