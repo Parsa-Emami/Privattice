@@ -960,11 +960,171 @@
     "elapsed_ms": 53979
   },
   "synchronized_candidate": {
+    "status": "technical_rehearsal_passed",
     "base_main": "48f75453cf7c86e71875f9f6d7bee0857061ddeb",
-    "status": "fresh_technical_evidence_pending",
+    "pr_head": "aa69221bb1b85ac637aed001ddc8143436d262ec",
+    "ci_checkout": "506b2ab7513c49770b979c6cb8b0286cfea599ae",
+    "ci_tree": "a23c4874d563a04e3cc6fcd9a4b634433c15d56b",
+    "source_identity": "sha256:e449337c78707ba3e7218751e346f1e0f2fde81f7130c58ea106225aeed85606",
     "formal_acceptance": "blocked_by_C35",
     "independent_human": false,
-    "published": false
+    "published": false,
+    "observed_at": "2026-12-21",
+    "ci_runs": [
+      {
+        "workflow": "web-foundation",
+        "id": 50755797396,
+        "conclusion": "success"
+      },
+      {
+        "workflow": "contracts",
+        "id": 50755797346,
+        "conclusion": "success"
+      },
+      {
+        "workflow": "plan-consistency",
+        "id": 50755797403,
+        "conclusion": "success"
+      },
+      {
+        "workflow": "resource-lock",
+        "id": 50755797434,
+        "conclusion": "success"
+      },
+      {
+        "workflow": "runtime-engine",
+        "id": 50755797487,
+        "conclusion": "success"
+      }
+    ],
+    "web_job": 156622996124,
+    "evidence_artifact": {
+      "id": 17418192098,
+      "url": "https://github.com/Parsa-Emami/Privattice/actions/runs/50755797396/artifacts/17418192098"
+    },
+    "results": {
+      "automated_elapsed_ms": 46399,
+      "clean_checkout": true,
+      "guide_sha256": "sha256:e5a71d4d0214265aeab92f1db1e81b0be867362c2832be4153d3957a755caeca",
+      "tools": {
+        "node": "24.24.0",
+        "npm": "11.21.3",
+        "go": "go version go1.27.5 linux/amd64",
+        "platform": "linux",
+        "arch": "x64",
+        "logical_cpus": 4,
+        "total_memory_bytes": 16759398400
+      },
+      "fixture_manifest": "tests/fixtures/privattice/C36/manifest.json",
+      "command_results": [
+        {
+          "command": "git rev-parse HEAD",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "git rev-parse HEAD^{tree}",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "git clone --no-local",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "git checkout exact candidate",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "cloned tree identity",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "npm --version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "go version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "source identity",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "missing Go prerequisite",
+          "exit_code": 1,
+          "expected_exit_code": 1,
+          "passed": true
+        },
+        {
+          "command": "npm run setup",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "npm run doctor",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "browser harness provisioning",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        },
+        {
+          "command": "browser guide workflow",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "passed": true
+        }
+      ],
+      "browser_steps": [
+        "demo",
+        "owner",
+        "invalid",
+        "import",
+        "paths",
+        "provenance",
+        "simulation",
+        "reports",
+        "rebuild",
+        "outage",
+        "restart"
+      ],
+      "negative_cases": [
+        "unavailable required provider",
+        "invalid inventory",
+        "malformed JSON",
+        "actual runtime outage"
+      ],
+      "validation_rejection_codes": [
+        "RELATIONSHIP_PROVENANCE_REQUIRED",
+        "RELATIONSHIP_ENDPOINT_NOT_FOUND"
+      ],
+      "commit_rejection_code": "IMPORT_REQUIRED_COLUMN",
+      "restart_verified": true,
+      "rejected_after_restart": true,
+      "authority_unchanged": true,
+      "failures": []
+    }
   },
   "historical_blockers": [
     "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
