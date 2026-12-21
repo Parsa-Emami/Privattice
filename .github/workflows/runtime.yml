@@ -18,6 +18,28 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Bind signing candidate to reviewed source
+        id: candidate-source
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            if [[ "$PR_HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+              echo "No signing candidate from a fork; integration checks continue."
+              exit 0
+            fi
+            if ! git merge-base --is-ancestor "$PR_BASE" "$PR_HEAD" ||
+              [[ "$(git rev-parse "$PR_HEAD^{tree}")" != "$(git rev-parse 'HEAD^{tree}')" ]]; then
+              echo "No signing candidate from an unsynchronized head; integration checks continue."
+              exit 0
+            fi
+            git checkout --detach "$PR_HEAD"
+          fi
+          printf 'commit=%s\ntree=%s\n' "$(git rev-parse HEAD)" "$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: .nvmrc
@@ -98,9 +120,31 @@ jobs:
           path: ${{ runner.temp }}/release-verification.json
           retention-days: 14
           if-no-files-found: error
+      - name: Check unsigned candidate package and source binding
+        if: steps.candidate-source.outputs.commit != ''
+        shell: bash
+        env:
+          CANDIDATE_COMMIT: ${{ steps.candidate-source.outputs.commit }}
+          CANDIDATE_TREE: ${{ steps.candidate-source.outputs.tree }}
+        run: |
+          set -euo pipefail
+          cd dist/full-release
+          diff -u <(printf '%s\n' SHA256SUMS.txt package-evidence.json privattice-linux-amd64.tar.gz privattice-source.tar.gz) <(find . -mindepth 1 -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort)
+          test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 4
+          sha256sum package-evidence.json privattice-linux-amd64.tar.gz privattice-source.tar.gz | cmp - SHA256SUMS.txt
+          runtime_hash="$(sha256sum privattice-linux-amd64.tar.gz | cut -d' ' -f1)"
+          source_hash="$(sha256sum privattice-source.tar.gz | cut -d' ' -f1)"
+          jq -e --arg commit "$CANDIDATE_COMMIT" --arg tree "$CANDIDATE_TREE" \
+            --arg runtime_hash "$runtime_hash" --arg source_hash "$source_hash" '
+            .schema_version == 1 and .passed == true and .scope == "candidate" and
+            .published == false and .reproducible_payload == true and
+            .reproducible_archive == true and .source_commit == $commit and .source_tree == $tree and
+            .runtime_archive_sha256 == $runtime_hash and .source_archive_sha256 == $source_hash
+          ' package-evidence.json >/dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.candidate-source.outputs.commit != ''
         with:
-          name: complete-local-candidate-${{ github.sha }}
+          name: signing-candidate-${{ steps.candidate-source.outputs.commit }}
           path: dist/full-release/
           retention-days: 14
           if-no-files-found: error

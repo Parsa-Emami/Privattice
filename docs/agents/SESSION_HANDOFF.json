@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-14",
-  "base_commit": "615eed15cefe6313660a0e66a350b4a6751342d6",
-  "scope": "C36 ordered synchronization of C34/C35 acceptance evidence",
+  "date": "2026-12-21",
+  "base_commit": "7087044cf2769bdb1cdc7445cb55c8f97588319f",
+  "scope": "C36 technical onboarding rehearsal synchronization; full acceptance gated by C35.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -33,34 +33,30 @@
     "C27",
     "C28",
     "C29",
-    "C30",
-    "C31",
-    "C32",
-    "C33"
+    "C30"
   ],
   "commands": [
+    "npm run validate:plan",
     "npm run test:clone -- --guide-only --output /tmp/c36-onboarding.json"
   ],
-  "validation_results": "docs/evidence/C36.json",
+  "validation_results": "Previous exact-source C36 and C35 records remain historical. Obtain new guide-only evidence on this synchronized candidate.",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C34",
-  "next_command": "Obtain independent non-owner form confirmation; refresh exact-source candidate and independently verify production signing.",
-  "continuation": "Fresh exact-head CI required. Candidate 16733479196 superseded for signing; no verified promotion or merge until external acceptance.",
+  "next_task": "C35",
+  "next_command": "Finish owner-controlled C35 signature and independent acceptance before recording C36 verified.",
+  "continuation": "Run the C36 guide-only proof as an isolated technical candidate. Do not turn CI, prior evidence or mergeability into formal acceptance.",
   "blockers": [
-    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
-    "C35 production release signing identity and independently trusted production public key/fingerprint not confirmed; only ephemeral test trust verified.",
-    "C39/C40 publication pending",
-    "C36 initial independent guide run failed at invalid input; corrected candidate requires exact-source CI. C35 not verified."
+    "C35 exact-source candidate and independently verified owner signature pending",
+    "C36–C40 acceptance and authorized publication pending",
+    "C36 guide-only rehearsal does not satisfy the verified C35 entry gate."
   ],
   "changed_paths": [
-    "docs/evidence/C34.json",
-    "docs/evidence/C35.json",
-    "docs/evidence/release-verification.json",
-    "plans/progress.json",
-    "plans/project-state.json",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C36.json"
-  ]
+    "docs/evidence/C36.json",
+    "docs/product/ONBOARDING_RESULTS.md",
+    "plans/progress.json",
+    "plans/project-state.json"
+  ],
+  "synced_main_commit": "48f75453cf7c86e71875f9f6d7bee0857061ddeb"
 }

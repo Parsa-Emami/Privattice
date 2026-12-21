@@ -21,3 +21,7 @@ The initial exact-source run (GitHub Actions 49237297150, job 151475122379) clon
 ## Subsequent clean-runner failures and remediation
 
 Runs 49244064798, 49244219497 and 49245304856 all failed the independent browser command without a browser observation. Their full structured output is retained in C36 evidence. The simulation UI is a sibling of the path panel within Graph projection; the earlier independent locator incorrectly searched inside the path panel. This is a confirmed locator defect, not proof of the exact historical failing assertion. The corrected test scopes simulation to the graph, bounds navigation/actions/downloads, atomically checkpoints each active stage and completed step before cleanup, preserves failure state, and records child exit/signal/error without raw private data. Existing acceptance assertions remain mandatory. Exact-source rerun required.
+
+## Synchronized candidate
+
+C34 was independently verified and merged. C35 implementation is on main, but release acceptance remains blocked. This branch refreshes the source-based, no-paid-service C36 rehearsal on that base without modifying release gates. Historical test results above do not certify the synchronized candidate. An automated isolated-clone run is not independent human usability evidence.

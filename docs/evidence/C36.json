@@ -5,7 +5,7 @@
   "status": "dependency_blocked",
   "planning_template": false,
   "passed": false,
-  "scope": "Technical acceptance passed on exact tested tree, including clean clone, real browser workflow and restart. C34/C35 dependencies still blocked.",
+  "scope": "Historical clean-clone, browser and durable-restart test results. C34 is now verified; C35 still blocks formal C36 acceptance. A synchronized C36 guide-only rerun is technical evidence only.",
   "base_commit": "d620479d1718375bd14e70df66742b2641bfd0f0",
   "source_identity": "sha256:5a5eabf4067954dcd18ee6510394dd9b2776a8430ef7613add8db48dc77b4d96",
   "commands": [
@@ -320,8 +320,7 @@
     "contains_real_customer_data": false
   },
   "blockers": [
-    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
-    "C35 production signing identity not confirmed"
+    "Verified C35 acceptance is required before formal C36 acceptance."
   ],
   "limitations": [
     "No human independent contributor or elapsed effort observation claimed."
@@ -959,5 +958,16 @@
       }
     },
     "elapsed_ms": 53979
-  }
+  },
+  "synchronized_candidate": {
+    "base_main": "48f75453cf7c86e71875f9f6d7bee0857061ddeb",
+    "status": "fresh_technical_evidence_pending",
+    "formal_acceptance": "blocked_by_C35",
+    "independent_human": false,
+    "published": false
+  },
+  "historical_blockers": [
+    "C34: maintainer reports private vulnerability reporting enabled; independent non-owner form confirmation pending (PR #48 comment 7693758889).",
+    "C35 production signing identity not confirmed"
+  ]
 }
