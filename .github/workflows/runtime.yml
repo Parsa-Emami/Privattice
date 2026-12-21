@@ -128,6 +128,7 @@ jobs:
           CANDIDATE_TREE: ${{ steps.candidate-source.outputs.tree }}
         run: |
           set -euo pipefail
+          node scripts/inspect-release-candidate.mjs dist/full-release "$CANDIDATE_COMMIT" "$CANDIDATE_TREE"
           cd dist/full-release
           diff -u <(printf '%s\n' SHA256SUMS.txt package-evidence.json privattice-linux-amd64.tar.gz privattice-source.tar.gz) <(find . -mindepth 1 -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort)
           test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 4

@@ -7,7 +7,7 @@ import {once} from 'node:events';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {verifyRelease,canonicalManifest,measureArtifacts,keyFingerprint} from '../../scripts/verify-release.mjs';
+import {inspectCandidate,verifyRelease,canonicalManifest,measureArtifacts,keyFingerprint} from '../../scripts/verify-release.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
@@ -27,6 +27,8 @@ try{
  worktree=join(dir,'previous-source');git(['worktree','add','--detach',worktree,previous]);
  const oldPkg=join(dir,'old-package');execFileSync(process.execPath,['scripts/package-product.mjs',oldPkg],{cwd:worktree,stdio:'inherit',timeout:360000});
  const newPkg=join(dir,'new-package');await cp(resolve(root,'dist/full-release'),newPkg,{recursive:true});
+ const intake=await inspectCandidate(newPkg,current,currentTree);
+ assert.equal(intake.integrity_checked,true);assert.equal(intake.signature_verified,false);assert.equal(intake.publication_authorized,false);
  const trustDir=join(dir,'independent-trust');await mkdir(trustDir,{mode:0o700});
  const {publicKey,privateKey}=generateKeyPairSync('ed25519'),other=generateKeyPairSync('ed25519');
  const pem=publicKey.export({format:'pem',type:'spki'}),keyPath=join(trustDir,'release-public.pem');await writeFile(keyPath,pem,{mode:0o600});
@@ -78,7 +80,7 @@ try{
  execFileSync('sha256sum',['--check','SHA256SUMS.txt'],{cwd:oldRoot,stdio:'ignore'});
  await launch(oldRoot);assert.deepEqual(await readFile(join(dataDir,'manifest.json')),latest);assert.equal(accept(await post('/inventory/history',history)).entries[0].snapshot_id,next.snapshot_id);assert.deepEqual((await analysis(newer)).paths,[]);assert.deepEqual((await analysis(saved)).paths,expected.expected.paths);await stop();
  await launch(newRoot);assert.deepEqual(await readFile(join(dataDir,'manifest.json')),latest);assert.deepEqual((await analysis(newer)).paths,[]);await stop();
- Object.assign(report,{passed:true,previous_commit:previous,previous_tree:previousTree,current_checkout:current,current_tree:currentTree,fixture_hashes:Object.fromEntries(manifest.fixtures.map(x=>[x.id,x.sha256])),signed_artifacts_verified:true,ephemeral_key_sha256:fingerprint,negative_signature_and_artifact_checks:true,stale_release_rejected:true,installed_old:true,upgraded:true,binary_rollback:true,forward_recovery:true,latest_inventory_unchanged:true,old_inventory_revision:saved.revision,new_inventory_revision:newer.revision,authority_only_in_graph:false,old_release:verifiedOld,new_release:verifiedNew});
+ Object.assign(report,{passed:true,previous_commit:previous,previous_tree:previousTree,current_checkout:current,current_tree:currentTree,fixture_hashes:Object.fromEntries(manifest.fixtures.map(x=>[x.id,x.sha256])),unsigned_candidate_checked:true,signed_artifacts_verified:true,ephemeral_key_sha256:fingerprint,negative_signature_and_artifact_checks:true,stale_release_rejected:true,installed_old:true,upgraded:true,binary_rollback:true,forward_recovery:true,latest_inventory_unchanged:true,old_inventory_revision:saved.revision,new_inventory_revision:newer.revision,authority_only_in_graph:false,old_release:verifiedOld,new_release:verifiedNew});
 }catch(error){report.error=error.code??error.message;process.exitCode=1;}
 finally{try{await local?.stop();}finally{if(worktree)try{git(['worktree','remove','--force',worktree]);}catch{}await rm(dir,{recursive:true,force:true});}}
 console.log(JSON.stringify(report));if(process.argv[2])await writeFile(resolve(process.argv[2]),JSON.stringify(report,null,2)+'\n',{flag:'wx',mode:0o600});
