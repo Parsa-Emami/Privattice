@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-21",
-  "base_commit": "e4914bb0f7b6638a108f21a45e581e1acfd8d59b",
-  "scope": "C35 branch synchronization, exact-source unsigned candidate preparation and owner handoff.",
+  "base_commit": "48f75453cf7c86e71875f9f6d7bee0857061ddeb",
+  "scope": "C35A unsigned candidate intake and cross-checking the signed package. C35 acceptance remains blocked.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -38,15 +38,18 @@
   "commands": [
     "npm run validate:plan",
     "npm run plan -- next",
-    "node --test tests/web/release-signing-preparation.test.mjs tests/web/release-verification.test.mjs"
+    "node --test tests/web/release*.test.mjs",
+    "npm run build",
+    "npm run setup -- --skip-install",
+    "npm test"
   ],
-  "validation_results": "Fresh CI and artifact verification are required for this candidate. Prior technical results remain historical in docs/evidence/C35.json.",
+  "validation_results": "Plan valid. Build passed. Five release tests passed. Initial npm test lacked the engine. After setup with pinned Go 1.27.5, Node 24.24.0 and npm 11.21.3, 78/78 passed with zero skips. Fresh hosted runtime evidence and independent signing still required.",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C35",
-  "next_command": "Inspect exact-source runtime CI and independently verify package evidence before preparing the offline owner signature.",
-  "continuation": "Retain verified C34. Do not create or export owner keys in CI. Do not merge C35, authorize a signature on stale artifacts, publish, or mark acceptance until independent owner trust is proved.",
+  "next_command": "Run node scripts/inspect-release-candidate.mjs /absolute/package <reviewed-commit> <reviewed-tree> with independent source values from the checkout.",
+  "continuation": "C34 remains verified. C35 technical tooling landed in PR #49. Never issue an owner key in CI. Keep owner signature, independent verification and acceptance separate from engineering changes. Recreate the candidate after any source change.",
   "blockers": [
     "C35 exact-source candidate and independently verified owner signature pending",
     "C36–C40 acceptance and authorized publication pending"
@@ -54,11 +57,14 @@
   "changed_paths": [
     ".github/workflows/runtime.yml",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C35.json",
-    "docs/release/ARTIFACTS.md",
     "docs/release/OWNER_ACCEPTANCE.md",
-    "plans/progress.json",
-    "plans/project-state.json"
+    "scripts/inspect-release-candidate.mjs",
+    "scripts/prepare-release-signing.mjs",
+    "scripts/verify-release.mjs",
+    "tests/release/upgrade-recovery.mjs",
+    "tests/web/release-signing-preparation.test.mjs",
+    "tests/web/release-candidate.test.mjs"
   ],
-  "synced_main_commit": "c05f243dbe1dc971ecff65061dd2b3a614700c50"
+  "synced_main_commit": "48f75453cf7c86e71875f9f6d7bee0857061ddeb",
+  "intake_test_sha256": "6d34a428eca7146ae698fee7a39a45e9b0839c2ba9233e3fe4b947333574c3d7"
 }

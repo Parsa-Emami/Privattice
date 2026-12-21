@@ -1,9 +1,9 @@
 import {createPublicKey} from 'node:crypto';
 import {constants} from 'node:fs';
 import {open,realpath} from 'node:fs/promises';
-import {isAbsolute,join,relative,resolve} from 'node:path';
+import {isAbsolute,relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {canonicalManifest,keyFingerprint,measureArtifacts} from './verify-release.mjs';
+import {canonicalManifest,keyFingerprint,inspectCandidate} from './verify-release.mjs';
 
 const sha=/^[a-f0-9]{40}$/,hex=/^[a-f0-9]{64}$/;
 const keys=['public_key','key_sha256','channel','source_commit','source_tree','last_accepted_revision'];
@@ -31,17 +31,9 @@ export async function prepareCandidateManifest(directory,trustFile,{revision,ttl
  const keyPath=await realpath(trust.public_key);
  requireValue(outside(root,keyPath),'SIGNING_KEY_MUST_BE_INDEPENDENT');
  const pem=await readBounded(keyPath,16384);
- requireValue(/^-----BEGIN PUBLIC KEY-----\r?\n[\s\S]+-----END PUBLIC KEY-----\r?\n?$/.test(pem.toString('ascii')),'SIGNING_PUBLIC_KEY_REQUIRED');
+ requireValue(/^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PUBLIC KEY-----\r?\n?$/.test(pem.toString('latin1')),'SIGNING_PUBLIC_KEY_REQUIRED');
  const publicKey=createPublicKey(pem);requireValue(publicKey.asymmetricKeyType==='ed25519'&&keyFingerprint(pem)===trust.key_sha256,'SIGNING_UNTRUSTED_KEY');
- const artifacts=await measureArtifacts(root);
- const evidenceRaw=await readBounded(join(root,'package-evidence.json'),1024*1024);
- const evidenceHash=await measureArtifacts(root);
- requireValue(JSON.stringify(artifacts)===JSON.stringify(evidenceHash),'SIGNING_ARTIFACT_CHANGED');
- // Bind the exact parsed evidence bytes to the measured artifact, including any read race.
- const {createHash}=await import('node:crypto');
- requireValue(createHash('sha256').update(evidenceRaw).digest('hex')===artifacts.find(a=>a.name==='package-evidence.json').sha256,'SIGNING_EVIDENCE_CHANGED');
- const ev=parse(evidenceRaw);
- requireValue(ev.schema_version===1&&ev.passed===true&&ev.reproducible_payload===true&&ev.reproducible_archive===true&&ev.scope==='candidate'&&ev.published===false&&ev.source_commit===trust.source_commit&&ev.source_tree===trust.source_tree&&ev.runtime_archive_sha256===artifacts.find(a=>a.name==='privattice-linux-amd64.tar.gz').sha256&&ev.source_archive_sha256===artifacts.find(a=>a.name==='privattice-source.tar.gz').sha256,'SIGNING_EVIDENCE_MISMATCH');
+ const {artifacts}=await inspectCandidate(root,trust.source_commit,trust.source_tree);
  return canonicalManifest({schema_version:1,project:'Privattice',channel:'candidate',platform:'linux/amd64',source_commit:trust.source_commit,source_tree:trust.source_tree,revision,issued_at:now,expires_at:now+ttlHours*3600,key_sha256:trust.key_sha256,artifacts});
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
