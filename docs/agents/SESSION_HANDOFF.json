@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-21",
-  "base_commit": "7087044cf2769bdb1cdc7445cb55c8f97588319f",
-  "scope": "C36 technical onboarding rehearsal synchronization; full acceptance gated by C35.",
+  "date": "2026-12-27",
+  "base_commit": "be707f708945bc755ae682323029df63014fe232",
+  "scope": "Reconcile the onboarding rehearsal with C35A package checks. Preserve the C35 acceptance boundary.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -37,26 +37,30 @@
   ],
   "commands": [
     "npm run validate:plan",
-    "npm run test:clone -- --guide-only --output /tmp/c36-onboarding.json"
+    "node --test tests/web/release*.test.mjs tests/web/independent-onboarding.test.mjs"
   ],
-  "validation_results": "Previous exact-source C36 and C35 records remain historical. Obtain new guide-only evidence on this synchronized candidate.",
+  "validation_results": "Use the hosted guide run for this revision. No human onboarding, owner signature, or independent acceptance inferred from automated tests.",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C35",
-  "next_command": "Finish owner-controlled C35 signature and independent acceptance before recording C36 verified.",
-  "continuation": "Run the C36 guide-only proof as an isolated technical candidate. Do not turn CI, prior evidence or mergeability into formal acceptance.",
+  "next_command": "Run node scripts/inspect-release-candidate.mjs /absolute/package <reviewed-commit> <reviewed-tree> with independent source values from the checkout.",
+  "continuation": "C34 remains verified. C35 technical tooling landed in PR #49. Never issue an owner key in CI. Keep owner signature, independent verification and acceptance separate from engineering changes. Recreate the candidate after any source change.",
   "blockers": [
     "C35 exact-source candidate and independently verified owner signature pending",
-    "C36–C40 acceptance and authorized publication pending",
-    "C36 guide-only rehearsal does not satisfy the verified C35 entry gate."
+    "C36–C40 acceptance and authorized publication pending"
   ],
   "changed_paths": [
-    "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C36.json",
-    "docs/product/ONBOARDING_RESULTS.md",
-    "plans/progress.json",
-    "plans/project-state.json"
+    "docs/agents/SESSION_HANDOFF.json"
   ],
-  "synced_main_commit": "48f75453cf7c86e71875f9f6d7bee0857061ddeb"
+  "synced_main_commit": "21ae93f8b842b82bc2b666f04c3312b34ac71564",
+  "intake_test_sha256": "6d34a428eca7146ae698fee7a39a45e9b0839c2ba9233e3fe4b947333574c3d7",
+  "previous_onboarding": {
+    "base": "7087044cf2769bdb1cdc7445cb55c8f97588319f",
+    "result": "Previous exact-source C36 and C35 records remain historical. Obtain new guide-only evidence on this synchronized candidate."
+  },
+  "previous_intake": {
+    "base": "48f75453cf7c86e71875f9f6d7bee0857061ddeb",
+    "result": "Plan valid. Build passed. Five release tests passed. Initial npm test lacked the engine. After setup with pinned Go 1.27.5, Node 24.24.0 and npm 11.21.3, 78/78 passed with zero skips. Fresh hosted runtime evidence and independent signing still required."
+  }
 }

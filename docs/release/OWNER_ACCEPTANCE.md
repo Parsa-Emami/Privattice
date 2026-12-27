@@ -9,6 +9,16 @@ This runbook enables actual owner-side checks. It is not an acceptance receipt. 
 3. Record only the date, reporter/owner confirmation, repository, route and observed result in a maintainer PR comment. Keep credentials, private reports and sensitive screenshots out of Git.
 4. If unavailable, establish and verify a private alternative through an authenticated maintainer channel before changing SECURITY.md. A URL alone is not proof.
 
+## C35A — inspect an unsigned candidate without a key
+
+Use an independently reviewed checkout at the intended commit. Extract the unsigned GitHub artifact to an empty directory separate from that checkout. Do not run any code from the package. From the checkout, run
+
+```sh
+node scripts/inspect-release-candidate.mjs /absolute/package "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})"
+```
+
+The inspector reads four regular files, checks the package producer's exact evidence and checksum bytes, and measures the two archives twice. Unexpected entries, symbolic links, a different source or an inconsistent package fail with a nonzero exit. Keep output outside the package. A successful report leaves both `signature_verified` and `publication_authorized` false. It checks consistency only. It cannot identify a publisher or prove a build was reproducible. Preparation and detached verification each repeat the package checks. Never sign a previous run after a source change.
+
 ## C35: prepare and sign a real candidate
 
 Use the supported Linux profile and a clean reviewed checkout of the **exact candidate SHA**. Confirm its tree and successful CI before building. Keep key custody offline; never put private keys, passphrases or credentials into Git, chat, CI logs or the package. No key is provisioned by this runbook.

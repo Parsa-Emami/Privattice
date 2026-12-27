@@ -1,6 +1,6 @@
 import {createHash,createPublicKey,verify} from 'node:crypto';
 import {constants} from 'node:fs';
-import {open,realpath} from 'node:fs/promises';
+import {open,realpath,readdir} from 'node:fs/promises';
 import {resolve,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -33,6 +33,45 @@ export async function measureArtifacts(directory){
  }
  return out;
 }
+// Verify the candidate's internal claims before preparing a manifest and again
+// after checking a signature. Source identity must come from outside the bundle.
+async function checkPackage(root,identity,observed){
+ const [sums,evidence,runtime,source]=observed;
+ async function measuredBytes(entry){
+  const raw=await small(join(root,entry.name),1024*1024);
+  demand(raw.length===entry.bytes&&createHash('sha256').update(raw).digest('hex')===entry.sha256,'RELEASE_FILE_CHANGED');
+  return raw;
+ }
+ const raw=await measuredBytes(evidence);
+ const ev=parse(raw,'RELEASE_EVIDENCE_INVALID');
+ const expected={
+  schema_version:1,passed:true,source_commit:identity.source_commit,source_tree:identity.source_tree,
+  source_archive_sha256:source.sha256,runtime_archive_sha256:runtime.sha256,
+  runtime_files:ev?.runtime_files,reproducible_payload:true,reproducible_archive:true,scope:'candidate',published:false
+ };
+ // package-product emits one deterministic representation. This also excludes
+ // duplicate keys and contradictory pass, source or publication declarations.
+ demand(integer(expected.runtime_files)&&expected.runtime_files>0&&
+  raw.equals(Buffer.from(JSON.stringify(expected,null,2)+'\n')),'RELEASE_EVIDENCE_MISMATCH');
+ const checksums=observed.slice(1).map(a=>a.sha256+'  '+a.name+'\n').join('');
+ demand((await measuredBytes(sums)).equals(Buffer.from(checksums)),'RELEASE_CHECKSUM_MISMATCH');
+ demand(JSON.stringify(await measureArtifacts(root))===JSON.stringify(observed),'RELEASE_ARTIFACT_CHANGED');
+}
+export async function inspectCandidate(directory,sourceCommit,sourceTree){
+ demand([sourceCommit,sourceTree].every(x=>typeof x==='string'&&commit.test(x)),'RELEASE_SOURCE_REQUIRED');
+ const root=await realpath(directory);
+ const inventory=async()=>{
+  const entries=await readdir(root,{withFileTypes:true});
+  demand(entries.length===artifacts.length&&entries.every(e=>e.isFile()&&artifacts.includes(e.name)),'RELEASE_ARTIFACT_SET');
+ };
+ await inventory();
+ const identity={source_commit:sourceCommit,source_tree:sourceTree};
+ const observed=await measureArtifacts(root);
+ await checkPackage(root,identity,observed);
+ await inventory();
+ return {schema_version:1,scope:'unsigned-candidate',...identity,artifacts:observed,
+  integrity_checked:true,signature_verified:false,publication_authorized:false};
+}
 export function canonicalManifest(m){
  demand(keys(m,['schema_version','project','channel','platform','source_commit','source_tree','revision','issued_at','expires_at','key_sha256','artifacts']),'RELEASE_MANIFEST_SCHEMA');
  demand(m.schema_version===1&&m.project==='Privattice'&&['candidate','stable'].includes(m.channel)&&m.platform==='linux/amd64','RELEASE_MANIFEST_SCOPE');
@@ -50,11 +89,13 @@ export async function verifyRelease(directory,trust,{now=Math.floor(Date.now()/1
  demand(isAbsolute(trust.public_key)&&hex.test(trust.key_sha256)&&commit.test(trust.source_commit)&&commit.test(trust.source_tree)&&integer(trust.last_accepted_revision)&&integer(now),'RELEASE_TRUST_SCHEMA');
  const root=await realpath(directory),keyPath=await realpath(trust.public_key);
  const rel=relative(root,keyPath);demand(rel.startsWith('../')||isAbsolute(rel),'RELEASE_KEY_MUST_BE_INDEPENDENT');
- const pem=await small(keyPath,16384);const key=createPublicKey(pem);
+ const pem=await small(keyPath,16384);
+ demand(/^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PUBLIC KEY-----\r?\n?$/.test(pem.toString('latin1')),'RELEASE_PUBLIC_KEY_REQUIRED');
+ const key=createPublicKey(pem);
  demand(key.asymmetricKeyType==='ed25519'&&keyFingerprint(pem)===trust.key_sha256,'RELEASE_UNTRUSTED_KEY');
  const raw=await small(join(root,'release.json'),16384),m=parse(raw,'RELEASE_MANIFEST_JSON');
  demand(raw.equals(canonicalManifest(m)),'RELEASE_NONCANONICAL_MANIFEST');
- const sigText=(await small(join(root,'release.sig'),256)).toString('ascii');
+ const sigText=(await small(join(root,'release.sig'),256)).toString('latin1');
  demand(/^[A-Za-z0-9+/]{86}==\n$/.test(sigText),'RELEASE_SIGNATURE_FORMAT');
  const sig=Buffer.from(sigText.trim(),'base64');
  demand(sig.toString('base64')+'\n'===sigText&&sig.length===64&&verify(null,raw,key,sig),'RELEASE_UNTRUSTED_SIGNATURE');
@@ -63,8 +104,7 @@ export async function verifyRelease(directory,trust,{now=Math.floor(Date.now()/1
  demand(m.revision>trust.last_accepted_revision,'RELEASE_STALE_OR_REPLAYED');
  const observed=await measureArtifacts(root);
  demand(JSON.stringify(observed)===JSON.stringify(m.artifacts),'RELEASE_ARTIFACT_MISMATCH');
- const ev=parse(await small(join(root,'package-evidence.json'),1024*1024),'RELEASE_EVIDENCE_INVALID');
- demand(ev.passed===true&&ev.reproducible_payload===true&&ev.reproducible_archive===true&&ev.source_commit===m.source_commit&&ev.source_tree===m.source_tree&&ev.runtime_archive_sha256===observed.find(x=>x.name==='privattice-linux-amd64.tar.gz').sha256&&ev.source_archive_sha256===observed.find(x=>x.name==='privattice-source.tar.gz').sha256,'RELEASE_EVIDENCE_MISMATCH');
+ await checkPackage(root,m,observed);
  return {verified:true,project:m.project,channel:m.channel,source_commit:m.source_commit,source_tree:m.source_tree,revision:m.revision,key_sha256:m.key_sha256,artifacts:observed,authorization_decision:false};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
