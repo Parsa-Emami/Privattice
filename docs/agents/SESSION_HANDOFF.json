@@ -2,7 +2,7 @@
   "project": "Privattice",
   "date": "2026-12-29",
   "base_commit": "84deae98e5c33aa2aa17fb324016c989e7eefb3f",
-  "scope": "C37 invalid-input and durable restart regression on the updated C36 rehearsal.",
+  "scope": "C38 privacy, recovery and maintenance policies on the updated C37 regression suite.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -59,22 +59,22 @@
     "C36–C40 acceptance and authorized publication pending"
   ],
   "changed_paths": [
+    "README.md",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/evidence/C37.json",
-    "docs/product/BETA_FIXES.md",
+    "docs/evidence/C34-C38-CLOSURE.json",
+    "docs/evidence/C38.json",
+    "docs/release/MAINTENANCE.md",
+    "docs/release/SERVICE_POLICY.md",
+    "docs/release/USER_GUIDE.md",
     "plans/progress.json",
     "plans/project-state.json",
     "scripts/verify-engine-tests.mjs",
-    "tests/acceptance_remediation_test.go",
-    "tests/browser/full-workflow-accessibility.spec.ts",
-    "tests/browser/independent-onboarding.guide.ts",
-    "tests/browser/user-guide.spec.ts",
-    "tests/fixtures/privattice/C37/expected-analysis.json",
-    "tests/fixtures/privattice/C37/manifest.json",
-    "tests/fixtures/privattice/C37/snapshot-invalid.json",
-    "tests/fixtures/privattice/C37/snapshot-positive.json",
-    "tests/helpers/runtime-closure.mjs",
-    "tests/web/runtime-closure.test.mjs"
+    "tests/fixtures/privattice/C38/expected-analysis.json",
+    "tests/fixtures/privattice/C38/manifest.json",
+    "tests/fixtures/privattice/C38/snapshot-invalid.json",
+    "tests/fixtures/privattice/C38/snapshot-positive.json",
+    "tests/privacy_policy_test.go",
+    "tests/web/privacy-policy.test.mjs"
   ],
   "synced_main_commit": "84deae98e5c33aa2aa17fb324016c989e7eefb3f",
   "intake_test_sha256": "6d34a428eca7146ae698fee7a39a45e9b0839c2ba9233e3fe4b947333574c3d7"

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "project": "Privattice",
+  "status": "owner_acceptance_blocked",
+  "passed": false,
+  "technical_workflows_passed": 25,
+  "technical_workflows_total": 25,
+  "observed_heads": {
+    "C34": "4176713f99ccd17d0152ef66b50d38f82db3e0db",
+    "C35": "d620479d1718375bd14e70df66742b2641bfd0f0",
+    "C36": "d9e0395701b676c72d7aa4ff054f8d6e0f873687",
+    "C37": "1c237213eb768ea5da793d8b81a890fa7ee47c0c",
+    "C38": "2b9ff3ed1fb6b674db4405802825f51e99688694"
+  },
+  "owner_actions": {
+    "C34": {
+      "status": "owner_activation_reported_independent_confirmation_pending",
+      "settings": "https://github.com/Parsa-Emami/Privattice/settings/security_analysis",
+      "report_form": "https://github.com/Parsa-Emami/Privattice/security/advisories/new",
+      "procedure": "Owner enables private vulnerability reporting; verify actual reporter form using an independent authorized account. Record date, actor and confirmation without submitting a fabricated report.",
+      "review_request": "https://github.com/Parsa-Emami/Privattice/pull/48#issuecomment-7693758889"
+    },
+    "C35": {
+      "status": "fresh_candidate_required",
+      "procedure": "Owner provisions and retains Ed25519 private key offline (never commit or send it); distribute public SPKI PEM and SHA-256 fingerprint through independently authenticated channel. Bind signed candidate to exact authorized source commit/tree, channel, increasing revision and expiry. Verify the actual package using scripts/verify-release.mjs and retain sanitized verifier output and independent reviewer confirmation. Ephemeral CI key is not production trust.",
+      "superseded_artifact_id": 16733479196,
+      "signing_authorized": false
+    }
+  },
+  "merge_order": [
+    48,
+    49,
+    50,
+    51,
+    52
+  ],
+  "merge_policy": "Exact-head CI plus verified predecessor, source identity, real acceptance evidence, maintainer trust and protected branch rules; never bypass. No merge performed.",
+  "synchronization": {
+    "status": "fresh_exact_head_ci_required",
+    "prior_results_historical": true,
+    "source_branch": "681a06ce3dd08ebecd43345f85e98d56fc07de0a"
+  }
+}

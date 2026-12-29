@@ -42,7 +42,8 @@
     "C33 VERIFIED: full keyboard reference workflow at both viewports, prior implementation durable data and byte-identical report compatibility.",
     "C34 VERIFIED: public source installation, local-private keyboard guide, synthetic negative cases, licensing/privacy/recovery/support documentation and enabled private vulnerability reporting.",
     "C36 candidate: separate guide-only fresh-clone onboarding harness and CI job; execution and dependency acceptance pending.",
-    "C37 candidate: corrected C36 semantic/strict decoder expectations, guide and mandatory engine/store restart regressions."
+    "C37 candidate: corrected C36 semantic/strict decoder expectations, guide and mandatory engine/store restart regressions.",
+    "C38 candidate: local privacy/service and maintenance policies, fixture pins and mandatory real storage retention/restart regression."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild, potential path queries, read-only simulation and source-bound exports; unsupported remote and multi-user profiles remain blocked.",
   "next_task": "C35",
