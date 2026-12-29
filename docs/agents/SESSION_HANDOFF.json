@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
-  "date": "2026-12-21",
-  "base_commit": "48f75453cf7c86e71875f9f6d7bee0857061ddeb",
-  "scope": "C35A unsigned candidate intake and cross-checking the signed package. C35 acceptance remains blocked.",
+  "date": "2026-12-29",
+  "base_commit": "21ae93f8b842b82bc2b666f04c3312b34ac71564",
+  "scope": "C35 signed package verification. Require the exact six regular files, unchanged detached signature and manifest, and string identities. Owner authorization remains pending.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -33,17 +33,21 @@
     "C27",
     "C28",
     "C29",
-    "C30"
+    "C30",
+    "C31",
+    "C32",
+    "C33",
+    "C34"
   ],
   "commands": [
     "npm run validate:plan",
     "npm run plan -- next",
+    "go test ./...",
     "node --test tests/web/release*.test.mjs",
-    "npm run build",
     "npm run setup -- --skip-install",
     "npm test"
   ],
-  "validation_results": "Plan valid. Build passed. Five release tests passed. Initial npm test lacked the engine. After setup with pinned Go 1.27.5, Node 24.24.0 and npm 11.21.3, 78/78 passed with zero skips. Fresh hosted runtime evidence and independent signing still required.",
+  "validation_results": "Plan and Go tests passed. Five release tests passed. A run before setup finished reported the engine binary missing. After setup, 78 tests passed with no skips on Go 1.27.5, Node 24.24.0 and npm 11.21.3. Hosted packages, owner signature and independent verification still required.",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
@@ -55,16 +59,13 @@
     "C36–C40 acceptance and authorized publication pending"
   ],
   "changed_paths": [
-    ".github/workflows/runtime.yml",
     "docs/agents/SESSION_HANDOFF.json",
     "docs/release/OWNER_ACCEPTANCE.md",
-    "scripts/inspect-release-candidate.mjs",
-    "scripts/prepare-release-signing.mjs",
     "scripts/verify-release.mjs",
     "tests/release/upgrade-recovery.mjs",
     "tests/web/release-signing-preparation.test.mjs",
-    "tests/web/release-candidate.test.mjs"
+    "tests/web/release-verification.test.mjs"
   ],
-  "synced_main_commit": "48f75453cf7c86e71875f9f6d7bee0857061ddeb",
+  "synced_main_commit": "21ae93f8b842b82bc2b666f04c3312b34ac71564",
   "intake_test_sha256": "6d34a428eca7146ae698fee7a39a45e9b0839c2ba9233e3fe4b947333574c3d7"
 }

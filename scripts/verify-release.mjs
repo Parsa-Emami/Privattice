@@ -57,29 +57,29 @@ async function checkPackage(root,identity,observed){
  demand((await measuredBytes(sums)).equals(Buffer.from(checksums)),'RELEASE_CHECKSUM_MISMATCH');
  demand(JSON.stringify(await measureArtifacts(root))===JSON.stringify(observed),'RELEASE_ARTIFACT_CHANGED');
 }
+async function checkInventory(root,expected){
+ const entries=await readdir(root,{withFileTypes:true});
+ demand(entries.length===expected.length&&entries.every(e=>e.isFile()&&expected.includes(e.name)),'RELEASE_ARTIFACT_SET');
+}
 export async function inspectCandidate(directory,sourceCommit,sourceTree){
  demand([sourceCommit,sourceTree].every(x=>typeof x==='string'&&commit.test(x)),'RELEASE_SOURCE_REQUIRED');
  const root=await realpath(directory);
- const inventory=async()=>{
-  const entries=await readdir(root,{withFileTypes:true});
-  demand(entries.length===artifacts.length&&entries.every(e=>e.isFile()&&artifacts.includes(e.name)),'RELEASE_ARTIFACT_SET');
- };
- await inventory();
+ await checkInventory(root,artifacts);
  const identity={source_commit:sourceCommit,source_tree:sourceTree};
  const observed=await measureArtifacts(root);
  await checkPackage(root,identity,observed);
- await inventory();
+ await checkInventory(root,artifacts);
  return {schema_version:1,scope:'unsigned-candidate',...identity,artifacts:observed,
   integrity_checked:true,signature_verified:false,publication_authorized:false};
 }
 export function canonicalManifest(m){
  demand(keys(m,['schema_version','project','channel','platform','source_commit','source_tree','revision','issued_at','expires_at','key_sha256','artifacts']),'RELEASE_MANIFEST_SCHEMA');
  demand(m.schema_version===1&&m.project==='Privattice'&&['candidate','stable'].includes(m.channel)&&m.platform==='linux/amd64','RELEASE_MANIFEST_SCOPE');
- demand(commit.test(m.source_commit)&&commit.test(m.source_tree)&&hex.test(m.key_sha256),'RELEASE_MANIFEST_IDENTITY');
+ demand([m.source_commit,m.source_tree].every(x=>typeof x==='string'&&commit.test(x))&&typeof m.key_sha256==='string'&&hex.test(m.key_sha256),'RELEASE_MANIFEST_IDENTITY');
  demand(integer(m.revision)&&m.revision>0&&integer(m.issued_at)&&integer(m.expires_at)&&m.expires_at>m.issued_at&&m.expires_at-m.issued_at<=90*86400,'RELEASE_MANIFEST_TIME');
  demand(Array.isArray(m.artifacts)&&m.artifacts.length===artifacts.length,'RELEASE_ARTIFACT_SET');
  const files=m.artifacts.map((a,i)=>{
-  demand(keys(a,['name','bytes','sha256'])&&a.name===artifacts[i]&&integer(a.bytes)&&a.bytes>0&&hex.test(a.sha256),'RELEASE_ARTIFACT_SET');
+  demand(keys(a,['name','bytes','sha256'])&&a.name===artifacts[i]&&integer(a.bytes)&&a.bytes>0&&typeof a.sha256==='string'&&hex.test(a.sha256),'RELEASE_ARTIFACT_SET');
   return {name:a.name,bytes:a.bytes,sha256:a.sha256};
  });
  return Buffer.from(JSON.stringify({schema_version:1,project:'Privattice',channel:m.channel,platform:'linux/amd64',source_commit:m.source_commit,source_tree:m.source_tree,revision:m.revision,issued_at:m.issued_at,expires_at:m.expires_at,key_sha256:m.key_sha256,artifacts:files})+'\n');
@@ -89,6 +89,8 @@ export async function verifyRelease(directory,trust,{now=Math.floor(Date.now()/1
  demand(isAbsolute(trust.public_key)&&hex.test(trust.key_sha256)&&commit.test(trust.source_commit)&&commit.test(trust.source_tree)&&integer(trust.last_accepted_revision)&&integer(now),'RELEASE_TRUST_SCHEMA');
  const root=await realpath(directory),keyPath=await realpath(trust.public_key);
  const rel=relative(root,keyPath);demand(rel.startsWith('../')||isAbsolute(rel),'RELEASE_KEY_MUST_BE_INDEPENDENT');
+ const signedFiles=[...artifacts,'release.json','release.sig'];
+ await checkInventory(root,signedFiles);
  const pem=await small(keyPath,16384);
  demand(/^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PUBLIC KEY-----\r?\n?$/.test(pem.toString('latin1')),'RELEASE_PUBLIC_KEY_REQUIRED');
  const key=createPublicKey(pem);
@@ -105,6 +107,9 @@ export async function verifyRelease(directory,trust,{now=Math.floor(Date.now()/1
  const observed=await measureArtifacts(root);
  demand(JSON.stringify(observed)===JSON.stringify(m.artifacts),'RELEASE_ARTIFACT_MISMATCH');
  await checkPackage(root,m,observed);
+ await checkInventory(root,signedFiles);
+ demand(raw.equals(await small(join(root,'release.json'),16384))&&
+  sigText===(await small(join(root,'release.sig'),256)).toString('latin1'),'RELEASE_SIGNATURE_FILES_CHANGED');
  return {verified:true,project:m.project,channel:m.channel,source_commit:m.source_commit,source_tree:m.source_tree,revision:m.revision,key_sha256:m.key_sha256,artifacts:observed,authorization_decision:false};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

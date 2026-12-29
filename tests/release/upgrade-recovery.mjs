@@ -41,6 +41,8 @@ try{
  const oldTrust=trust(previous,previousTree,0),newTrust=trust(current,currentTree,1);
  await seal(oldPkg,previous,previousTree,1);const verifiedOld=await verifyRelease(oldPkg,oldTrust,{now});assert.equal(verifiedOld.revision,1);
  const original=await seal(newPkg,current,currentTree,2);const verifiedNew=await verifyRelease(newPkg,newTrust,{now});assert.equal(verifiedNew.revision,2);
+ const unlisted=join(newPkg,'unexpected.txt');await writeFile(unlisted,'unsigned');
+ await assert.rejects(verifyRelease(newPkg,newTrust,{now}),/ARTIFACT_SET/);await unlink(unlisted);
  const sigPath=join(newPkg,'release.sig'),sig=await readFile(sigPath),payloadPath=join(newPkg,'release.json');
  const wrong=sign(null,original,other.privateKey).toString('base64')+'\n';await writeFile(sigPath,wrong);await assert.rejects(verifyRelease(newPkg,newTrust,{now}),/UNTRUSTED_SIGNATURE/);await writeFile(sigPath,sig);
  await unlink(sigPath);await assert.rejects(verifyRelease(newPkg,newTrust,{now}));await writeFile(sigPath,sig);
