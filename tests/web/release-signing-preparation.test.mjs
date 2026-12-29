@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,generateKeyPairSync,sign} from 'node:crypto';
-import {mkdtemp,mkdir,writeFile,readFile,rm,access} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,rm,access,symlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {prepareCandidateManifest} from '../../scripts/prepare-release-signing.mjs';
@@ -51,6 +51,13 @@ test('C35 owner preparation is candidate-only and interoperates with detached of
   await writeFile(join(pkg,'release.json'),bytes);
   await writeFile(join(pkg,'release.sig'),sign(null,bytes,privateKey).toString('base64')+'\n');
   const proof=await verifyRelease(pkg,trust,{now});assert.equal(proof.verified,true);assert.equal(proof.revision,2);
+  const extra=join(pkg,'.unlisted');
+  for(const create of [()=>writeFile(extra,'unexpected'),()=>mkdir(extra),()=>symlink('release.sig',extra)]){
+   await create();
+   await assert.rejects(verifyRelease(pkg,trust,{now}),/ARTIFACT_SET/);
+   await rm(extra,{recursive:true});
+  }
+  assert.equal((await verifyRelease(pkg,trust,{now})).verified,true);
   const sigPath=join(pkg,'release.sig'),signature=await readFile(sigPath),nonAscii=Buffer.from(signature);
   nonAscii[0]|=128;await writeFile(sigPath,nonAscii);
   await assert.rejects(verifyRelease(pkg,trust,{now}),/SIGNATURE_FORMAT/);
