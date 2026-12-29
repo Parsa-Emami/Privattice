@@ -57,6 +57,8 @@ printf '\n' >> /absolute/trust/release.sig
 
 Transfer the manifest and detached signature, not the private key, to the protected candidate package. Refuse to overwrite an existing release.json or release.sig; verify after copying. Never publish a partially signed bundle.
 
+Keep the signed directory read-only during verification and installation. Its six regular files are `SHA256SUMS.txt`, `package-evidence.json`, `privattice-linux-amd64.tar.gz`, `privattice-source.tar.gz`, `release.json` and `release.sig`. Store reviewer notes and verification output elsewhere. The verifier checks this inventory before and after artifact validation and rereads the detached signature and manifest.
+
 5. A reviewer using the independently authenticated public key, authorized exact commit/tree and revision floor runs:
 
 ```sh
