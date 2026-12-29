@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "Privattice",
-  "readiness": "C34_C35_TECHNICAL_PASS_ACCEPTANCE_BLOCKED",
+  "readiness": "C34_PUBLIC_GUIDE_AND_PRIVATE_REPORTING_VERIFIED",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -303,12 +303,12 @@
     },
     {
       "id": "C34",
-      "status": "blocked",
+      "status": "verified",
       "evidence": [
         "docs/evidence/C34.json"
       ],
-      "source_identity": "sha256:c670e00f7a24a630781c02fe5832ce21ab7cd2900c8b81c84b8c88303c027c3c",
-      "notes": "Technical CI 5/5; maintainer reports private vulnerability reporting enabled and public button visible on 2026-12-14. Independent non-owner confirmation of actual private form remains pending; no report submitted; not verified."
+      "source_identity": "sha256:7afd52cd5520e8c7e0f926683f5d8805e9b7aabde9ed039f5f1ac644add17697",
+      "notes": "VERIFIED N34 on 1bd01095: 5 exact-source workflows, 73 Node, 15 browser, real private guide/restart, race/compatibility/clone/reproducible package; independent AmirRghp confirmation and enabled reporting rechecked 2026-12-20. No report submitted."
     },
     {
       "id": "C35",
@@ -316,8 +316,8 @@
       "evidence": [
         "docs/evidence/C35.json"
       ],
-      "source_identity": "sha256:fe50243a42043a2af37ff46dbce8204c5e15fc6137dfd05bea879fadd0cde55c",
-      "notes": "Exact-source 5/5 CI, 74 Node, 15 browser, race/clone/package, test-signed real upgrade/rollback/forward recovery PASS. C34 reporting and production signer trust unconfirmed."
+      "source_identity": null,
+      "notes": "C34 verified. Previous technical C35 evidence is historical; refreshed committed-source candidate and production signer trust, owner signature, and independent verification are pending."
     },
     {
       "id": "C36",
@@ -325,8 +325,8 @@
       "evidence": [
         "docs/evidence/C36.json"
       ],
-      "source_identity": "sha256:5a5eabf4067954dcd18ee6510394dd9b2776a8430ef7613add8db48dc77b4d96",
-      "notes": "5/5 CI technical pass; clean guide all 11 steps, explicit validation/commit rejection, actual outage/restart and unchanged authority observed. C34/C35 dependencies remain blocked; not verified."
+      "source_identity": null,
+      "notes": "The prior guide-only clean clone passed on its historical tree. Refresh this observation on the C35-integrated tree. Formal C36 acceptance remains blocked by C35; no production or human usability claim."
     },
     {
       "id": "C37",

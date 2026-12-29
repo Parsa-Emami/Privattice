@@ -48,4 +48,4 @@ npm run test:clone
 npm run doctor
 ```
 
-On a full-history checkout, run `npm run test:compatibility` for the pinned previous implementation to current upgrade test. Run `npm run package:full` and `npm run test:package` for the candidate package. Review [C30 evidence](../evidence/C30.json), [C32 evidence](../evidence/C32.json) and [release gates](../../plans/release-gates.json). C33/C34 acceptance and C40 publication remain distinct; no official release status is inferred from a successful setup.
+On a full-history checkout, run `npm run test:compatibility` for the pinned previous implementation to current upgrade test. Run `npm run package:full` and `npm run test:package` for the candidate package. Review [C30 evidence](../evidence/C30.json), [C32 evidence](../evidence/C32.json) and [release gates](../../plans/release-gates.json). C34 acceptance and C40 publication remain distinct; no official release status is inferred from a successful setup.
