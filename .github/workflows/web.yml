@@ -54,3 +54,37 @@ jobs:
           path: dist/release/
           retention-days: 14
           if-no-files-found: error
+
+  independent-onboarding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install pinned Go compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          GO_VERSION="$(jq -r '.runtimes.go.version' docs/engineering/toolchain-lock.json)"
+          GO_URL="$(jq -r '.runtimes.go.artifacts.linux_amd64.url' docs/engineering/toolchain-lock.json)"
+          GO_SHA256="$(jq -r '.runtimes.go.artifacts.linux_amd64.sha256' docs/engineering/toolchain-lock.json)"
+          ARCHIVE="$RUNNER_TEMP/go-$GO_VERSION-linux-amd64.tar.gz"
+          curl --fail --location --retry 3 --output "$ARCHIVE" "$GO_URL"
+          echo "$GO_SHA256  $ARCHIVE" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/privattice-go"
+          tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/privattice-go"
+          echo "$RUNNER_TEMP/privattice-go/go/bin" >> "$GITHUB_PATH"
+      - name: Reproduce public guide in a fresh checkout and caches
+        run: npm run test:clone -- --guide-only --output "$RUNNER_TEMP/c36-onboarding.json" --install-browser-deps
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: c36-onboarding-${{ github.sha }}
+          path: ${{ runner.temp }}/c36-onboarding.json
+          retention-days: 14
+          if-no-files-found: error

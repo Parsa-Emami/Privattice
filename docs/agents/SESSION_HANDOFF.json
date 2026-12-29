@@ -1,8 +1,8 @@
 {
   "project": "Privattice",
   "date": "2026-12-29",
-  "base_commit": "21ae93f8b842b82bc2b666f04c3312b34ac71564",
-  "scope": "C35 signed package verification. Require the exact six regular files, unchanged detached signature and manifest, and string identities. Owner authorization remains pending.",
+  "base_commit": "84deae98e5c33aa2aa17fb324016c989e7eefb3f",
+  "scope": "C36 clean install and guide with C35 signed package inventory checks.",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -43,29 +43,46 @@
     "npm run validate:plan",
     "npm run plan -- next",
     "go test ./...",
-    "node --test tests/web/release*.test.mjs",
     "npm run setup -- --skip-install",
-    "npm test"
+    "npm test",
+    "npm run test:clone -- --guide-only"
   ],
-  "validation_results": "Plan and Go tests passed. Five release tests passed. A run before setup finished reported the engine binary missing. After setup, 78 tests passed with no skips on Go 1.27.5, Node 24.24.0 and npm 11.21.3. Hosted packages, owner signature and independent verification still required.",
+  "validation_results": "See Actions on the exact draft head for current checks. Earlier evidence refers to its recorded revision. Automated guide runs do not establish independent onboarding or owner authorization.",
   "final_source_identity": null,
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C35",
   "next_command": "Run node scripts/inspect-release-candidate.mjs /absolute/package <reviewed-commit> <reviewed-tree> with independent source values from the checkout.",
-  "continuation": "C34 remains verified. C35 technical tooling landed in PR #49. Never issue an owner key in CI. Keep owner signature, independent verification and acceptance separate from engineering changes. Recreate the candidate after any source change.",
+  "continuation": "C34 remains verified. C35 package checks landed in #63. Keep drafts #50–52 separate from the reviewed signing candidate. Use only a freshly built candidate for a new source revision.",
   "blockers": [
     "C35 exact-source candidate and independently verified owner signature pending",
     "C36–C40 acceptance and authorized publication pending"
   ],
   "changed_paths": [
+    ".github/workflows/web.yml",
     "docs/agents/SESSION_HANDOFF.json",
-    "docs/release/OWNER_ACCEPTANCE.md",
-    "scripts/verify-release.mjs",
-    "tests/release/upgrade-recovery.mjs",
-    "tests/web/release-signing-preparation.test.mjs",
-    "tests/web/release-verification.test.mjs"
+    "docs/evidence/C36.json",
+    "docs/product/ONBOARDING_RESULTS.md",
+    "docs/release/USER_GUIDE.md",
+    "plans/progress.json",
+    "plans/project-state.json",
+    "playwright.c36.config.ts",
+    "scripts/clone-smoke.mjs",
+    "scripts/guide-onboarding.mjs",
+    "tests/browser/independent-onboarding.guide.ts",
+    "tests/fixtures/privattice/C36/expected-analysis.json",
+    "tests/fixtures/privattice/C36/expected-branching-query.json",
+    "tests/fixtures/privattice/C36/expected-cycle-query.json",
+    "tests/fixtures/privattice/C36/expected-rebuild.json",
+    "tests/fixtures/privattice/C36/expected-simulation.json",
+    "tests/fixtures/privattice/C36/manifest.json",
+    "tests/fixtures/privattice/C36/snapshot-branching.json",
+    "tests/fixtures/privattice/C36/snapshot-cycle.json",
+    "tests/fixtures/privattice/C36/snapshot-invalid.json",
+    "tests/fixtures/privattice/C36/snapshot-positive.json",
+    "tests/scenarios/clone-to-value.json",
+    "tests/web/independent-onboarding.test.mjs"
   ],
-  "synced_main_commit": "21ae93f8b842b82bc2b666f04c3312b34ac71564",
+  "synced_main_commit": "84deae98e5c33aa2aa17fb324016c989e7eefb3f",
   "intake_test_sha256": "6d34a428eca7146ae698fee7a39a45e9b0839c2ba9233e3fe4b947333574c3d7"
 }

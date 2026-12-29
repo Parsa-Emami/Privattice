@@ -48,6 +48,7 @@
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1",
   "blockers": [
     "C35 exact-source candidate and independently verified owner signature pending",
-    "C36–C40 acceptance and authorized publication pending"
+    "C36–C40 acceptance and authorized publication pending",
+    "C36 guide-only rehearsal does not satisfy the verified C35 entry gate."
   ]
 }
