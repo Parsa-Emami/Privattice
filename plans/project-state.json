@@ -40,7 +40,9 @@
     "Complete Linux amd64 runtime/source package reproducibility and extracted private runtime",
     "C32 VERIFIED: actual local-private network/cache boundaries and restart acceptance.",
     "C33 VERIFIED: full keyboard reference workflow at both viewports, prior implementation durable data and byte-identical report compatibility.",
-    "C34 VERIFIED: public source installation, local-private keyboard guide, synthetic negative cases, licensing/privacy/recovery/support documentation and enabled private vulnerability reporting."
+    "C34 VERIFIED: public source installation, local-private keyboard guide, synthetic negative cases, licensing/privacy/recovery/support documentation and enabled private vulnerability reporting.",
+    "C36 candidate: separate guide-only fresh-clone onboarding harness and CI job; execution and dependency acceptance pending.",
+    "C37 candidate: corrected C36 semantic/strict decoder expectations, guide and mandatory engine/store restart regressions."
   ],
   "engine": "Local Go runtime, durable inventory, bounded adjacency/rebuild, potential path queries, read-only simulation and source-bound exports; unsupported remote and multi-user profiles remain blocked.",
   "next_task": "C35",
@@ -49,6 +51,7 @@
   "blockers": [
     "C35 exact-source candidate and independently verified owner signature pending",
     "C36–C40 acceptance and authorized publication pending",
-    "C36 guide-only rehearsal does not satisfy the verified C35 entry gate."
+    "C36 guide-only rehearsal does not satisfy the verified C35 entry gate.",
+    "Fresh draft checks cannot grant acceptance of C36 or later stages."
   ]
 }

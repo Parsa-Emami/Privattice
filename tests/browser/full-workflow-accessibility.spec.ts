@@ -4,6 +4,7 @@ import {createHash,randomBytes} from 'node:crypto';
 import {mkdtemp,readFile,writeFile,rm,access} from 'node:fs/promises';
 import {createServer} from 'node:net';
 import {once} from 'node:events';
+import {waitForRuntimePortsClosed} from '../helpers/runtime-closure.mjs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -29,7 +30,7 @@ for(const width of [360,1440])test('C33 keyboard reference workflow at '+width+'
  async function stop(){
   if(!child)return;const c=child;child=undefined;
   if(c.exitCode===null&&c.signalCode===null){const exited=once(c,'exit');try{process.kill(-c.pid!,'SIGTERM');}catch{}await Promise.race([exited,sleep(8000).then(()=>{if(c.exitCode===null&&c.signalCode===null){try{process.kill(-c.pid!,'SIGKILL');}catch{}throw Error('shutdown deadline');}})]);}
-  for(const p of [webPort,enginePort]){let closed=false;for(let i=0;i<30;i++){try{await fetch('http://127.0.0.1:'+p+'/healthz',{signal:AbortSignal.timeout(150)});}catch{closed=true;break;}await sleep(100);}expect(closed).toBe(true);}
+  await waitForRuntimePortsClosed([webPort,enginePort]);
  }
  const digest=(raw:Buffer|string)=>'sha256:'+createHash('sha256').update(raw).digest('hex');
  const load=async(name:string)=>JSON.parse(await readFile(join(fixtureDir,name+'.json'),'utf8'));
